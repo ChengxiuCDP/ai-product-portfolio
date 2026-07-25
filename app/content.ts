@@ -1,0 +1,371 @@
+export type ProjectSection = {
+  title: string;
+  body: string[];
+};
+
+export type Project = {
+  slug: string;
+  index: string;
+  title: string;
+  subtitle: string;
+  period: string;
+  role: string;
+  summary: string;
+  capabilities: string[];
+  facts: { value: string; label: string }[];
+  sections: ProjectSection[];
+};
+
+export const capabilityGroups = [
+  {
+    title: "Agent Harness 产品设计",
+    project: "agent-harness",
+    description: "把自主执行过程组织成用户可理解、可控制、可恢复的工作体验。",
+    tags: ["Planning", "Tool Use", "Subagent", "Context Engineering", "Skills"],
+  },
+  {
+    title: "Agent 质量评测",
+    project: "session-eval",
+    description: "从真实轨迹发现问题，用证据、Rubric 与人审校准形成可信判断。",
+    tags: ["Trace", "Rubric", "Judge", "Human Review", "Regression"],
+  },
+  {
+    title: "多模态内容创作",
+    project: "multimodal-creation",
+    description: "把模型能力转译为可控、可编辑、可继续创作的用户路径。",
+    tags: ["Video Gen", "Image Gen", "Canvas", "Storyboarding", "AIGC"],
+  },
+];
+
+export const supportingCapabilities = [
+  "用户研究",
+  "指标拆解",
+  "产品策略",
+  "PE 调试",
+  "Vibe Coding",
+  "工作流验证",
+  "MCP",
+  "Memory",
+  "多 Agent 协作",
+];
+
+export const projects: Project[] = [
+  {
+    slug: "agent-harness",
+    index: "01",
+    title: "MiniMax Hub",
+    subtitle: "Agent Harness 工作体验",
+    period: "2026",
+    role: "AI 产品经理｜主导体验定义与跨团队推进",
+    summary:
+      "围绕长任务中的计划、询问、工具执行、子任务与异常恢复，建立自主性、透明度和用户控制之间的体验契约。",
+    capabilities: [
+      "Agent Harness",
+      "Planning",
+      "Tool Use",
+      "Subagent",
+      "Failure Recovery",
+      "用户反馈",
+    ],
+    facts: [
+      { value: "Plan / Ask / Execute", label: "关键任务状态" },
+      { value: "7 类模块", label: "结构化需求入口" },
+      { value: "10 条", label: "已核实的早期需求提交" },
+    ],
+    sections: [
+      {
+        title: "01｜业务场景与任务",
+        body: [
+          "MiniMax Hub 面向复杂内容创作任务。Agent 会连续思考、调用工具、操作画布并拆分子任务；能力越强，用户越容易失去对“正在做什么、何时需要我、失败后怎么办”的判断。",
+          "我的责任不是增加更多技术日志，而是把执行过程转译成可理解、可控制、可恢复的工作体验，并推动设计、研发、模型与运营围绕同一体验目标协作。",
+        ],
+      },
+      {
+        title: "02｜诊断证据与核心矛盾",
+        body: [
+          "真实 Session、用户反馈和体验走查表明，thinking、tool、media 与 subagent 会把历史消息打碎；内部工具名和参数对普通用户没有意义；确认、取消和失败又可能被普通进度吞没。",
+          "核心矛盾是：执行过程必须足够透明以建立信任，但不能把内部运行细节原样暴露给用户。",
+        ],
+      },
+      {
+        title: "03｜产品判断与方案取舍",
+        body: [
+          "以用户任务状态而不是内部消息类型组织界面：Plan 表达整体路径，Ask 与 Tool Confirm 明确控制点，Timeline 聚合可忽略过程，SubAgent 只呈现有决策价值的子任务。",
+          "取消与失败分开；未解决的问题、确认和错误不自动折叠。错误按用户可修复、账户状态和产品故障分流，而不是统一显示“重试”。",
+        ],
+      },
+      {
+        title: "04｜验证方法",
+        body: [
+          "通过真实 Session 回放、固定状态用例和交互原型验证信息层级，再用 PE 调试与 Vibe Coding 快速复现边界状态，重点检查 streaming、历史回放、取消、工具失败与子任务切换。",
+          "验证目标不是界面是否更“干净”，而是用户能否判断当前阶段、下一控制点和失败后的有效动作。",
+        ],
+      },
+      {
+        title: "05｜产品化",
+        body: [
+          "将体验判断转成状态语义、聚合规则、打断条件、错误动作和恢复策略，使设计语言能够被工程稳定实现。",
+          "同时把产品需求入口从故障反馈链路中拆出：保留成熟入口，但只收集模块、需求描述与参考图片，避免要求用户提交诊断日志。",
+        ],
+      },
+      {
+        title: "06｜评测与迭代",
+        body: [
+          "用用户可感知输出 × 运行状态 × 交互行为建立体验检查框架，并把真实反馈按模块回流。结构化需求入口上线后的早期快照记录到 10 条提交，证明链路可被真实使用，但不把数量等同于需求质量。",
+        ],
+      },
+      {
+        title: "07｜结果与责任边界",
+        body: [
+          "形成了覆盖计划、询问、执行过程、子任务、取消、失败与恢复的 Harness 体验框架，并落地多项关键语义与反馈闭环。",
+          "精确自动折叠、完整状态集合和部分后续 Timeline 重构由团队继续演化；这些后续实现不归为我的个人交付。",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "session-eval",
+    index: "02",
+    title: "Session-Eval",
+    subtitle: "Agent 质量判断体系",
+    period: "2026",
+    role: "产品主导｜联合建设评测标准与校准机制",
+    summary:
+      "把“模型给一个看似合理的总分”重构为从真实 Trace、故障式 Check、Evidence 到 Judge 与人审校准的质量判断流程。",
+    capabilities: [
+      "Agent Trace",
+      "Rubric",
+      "LLM Judge",
+      "Human Review",
+      "Golden Set",
+      "Regression",
+    ],
+    facts: [
+      { value: "5 个维度", label: "过程质量框架" },
+      { value: "19 条 Check", label: "故障式判断单元" },
+      { value: "Check-level", label: "人机校准粒度" },
+    ],
+    sections: [
+      {
+        title: "01｜业务场景与任务",
+        body: [
+          "内容创作 Agent 的成功不能只由最终产物决定：工具可能偶然成功，外部服务也可能导致结果失败。团队需要从真实 Session 中发现过程问题，并判断一次模型或 Harness 调整是否真的改善了质量。",
+          "我在集中产品阶段主导 Session-Eval 的问题定义、产品方案与迭代方向，并与评测、算法、研发共同建设标准。",
+        ],
+      },
+      {
+        title: "02｜诊断证据与核心矛盾",
+        body: [
+          "旧方法把完整 Session 和长 Rubric 一次性交给 Judge，直接生成维度分、总分和理由。结果容易自洽却缺少可定位证据，人工只能修改分数，无法指出哪条行为判断错了。",
+          "核心问题不是 prompt 不够长，而是缺少稳定的中间事实层和可校准的最小判断单元。",
+        ],
+      },
+      {
+        title: "03｜产品判断与方案取舍",
+        body: [
+          "将评分重构为故障式 Check：先判断可观察行为是否发生，再绑定 Trace 证据，维度分与总分由严重度和规则机械派生。",
+          "Outcome 与 Agent 可控行为分开；支持 N/A，避免缺少适用场景时强行扣分。Judge 是初筛与提效层，不能替代人审与发布判断。",
+        ],
+      },
+      {
+        title: "04｜验证方法",
+        body: [
+          "用真实 Session 初筛、Judge 结果和人工复核对照，检查证据是否能回到原始轨迹、同一 Check 是否稳定、人与 Judge 的分歧能否解释。",
+          "通过 PE 调试和可运行工作区原型验证筛选、阅读、证据定位、覆写与校准路径，而不只评审静态 PRD。",
+        ],
+      },
+      {
+        title: "05｜产品化",
+        body: [
+          "沉淀 5 个维度、19 条故障式 Check，以及严重度、N/A、证据约束和版本绑定规则；把真实流量筛选、Judge、人审与 Rubric 管理组织为连续工作区。",
+          "定义 bad case 应如何被确认、泛化为 Case、进入 Benchmark，并被后续 Regression 消费。",
+        ],
+      },
+      {
+        title: "06｜评测与迭代",
+        body: [
+          "以 Check 级人机一致性、证据可定位性和 Golden Session 回归作为校准标准。人工确认或翻转 Check，分数再机械派生，避免“人工改总分、模型改理由”的错位。",
+          "Benchmark 用于候选比较和回归判断；Session-Eval 用于从真实流量发现与解释问题，两者通过 Rubric 和 Case 资产连接。",
+        ],
+      },
+      {
+        title: "07｜结果与责任边界",
+        body: [
+          "完成从一次性 Judge 打分工具到可持续筛选、解释、复核和治理 Rubric 的产品重构，建立了可讨论、可校准、可回归的质量语言。",
+          "Check 目录与部分方法由我联合推动；平台接入、后续功能扩展和线上业务效果属于团队实现或尚未核实，不写作个人结果。",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "multimodal-creation",
+    index: "03",
+    title: "多模态内容创作",
+    subtitle: "可控、可编辑的生成体验",
+    period: "2023—2026",
+    role: "产品经理｜模型能力产品化与交互设计",
+    summary:
+      "把图像、视频与 Canvas 能力从一次性生成接口，转译为可理解、可定位、可继续编辑的创作流程。",
+    capabilities: [
+      "Image Generation",
+      "Video Generation",
+      "Canvas",
+      "Storyboarding",
+      "SAM",
+      "Diffusion",
+    ],
+    facts: [
+      { value: "10 款", label: "生成模型 API 接入" },
+      { value: "4 类", label: "核心创作工具" },
+      { value: "NeurIPS 2024", label: "RECITYGEN 展示" },
+    ],
+    sections: [
+      {
+        title: "01｜业务场景与任务",
+        body: [
+          "内容创作者需要的不是更多模型入口，而是能够从生成、选择、修改到继续创作的稳定路径。不同模型的参数、输入资产和失败方式差异很大，直接暴露 API 会把学习成本留给用户。",
+          "我的任务是统筹模型接入与创作工具设计，并让 Agent 对 Canvas 的操作对用户可解释。",
+        ],
+      },
+      {
+        title: "02｜诊断证据与核心矛盾",
+        body: [
+          "创作流程中，用户经常只看到“更新画布若干次”，无法知道修改了什么；资产未加载或节点被删除时，定位又会失效。模型能力虽强，但缺少连续编辑与上下文承接。",
+          "核心矛盾是生成自由度与创作控制感：一次性好看的结果不等于可用的生产工具。",
+        ],
+      },
+      {
+        title: "03｜产品判断与方案取舍",
+        body: [
+          "将能力按真实创作动作组织，而不是按模型供应方组织；围绕超分、补帧、局部重绘与智能分镜设计输入、预览、编辑和失败恢复。",
+          "Canvas 普通状态只展示稳定可解析的操作与主要对象，隐藏原始参数；定位能力采用资产级保底，并明确节点缺失状态。",
+        ],
+      },
+      {
+        title: "04｜验证方法",
+        body: [
+          "用真实素材、交互原型和端到端调用验证模型限制，再通过 PE 调试与快速前端实现检查资产引用、节点定位、等待反馈和失败恢复。",
+          "早期 RECITYGEN 项目则通过自然语言、Diffusion 与 SAM 的组合，验证非专业参与者能否快速表达空间设计意图。",
+        ],
+      },
+      {
+        title: "05｜产品化",
+        body: [
+          "完成 10 款生成模型 API 的交互规划与协同接入，推动超分、补帧、重绘涂抹和智能分镜等工具从底层能力变成可编辑流程。",
+          "为 Canvas 操作建立用户语义、资产引用和定位规则，使 Agent 行为能够回到具体创作对象。",
+        ],
+      },
+      {
+        title: "06｜评测与迭代",
+        body: [
+          "同时检查模型输出质量与系统可用性：输入是否有效、等待是否可理解、结果能否继续编辑、失败后是否可恢复、Agent 是否正确承接当前资产上下文。",
+        ],
+      },
+      {
+        title: "07｜结果与责任边界",
+        body: [
+          "形成覆盖模型接入、创作工具与 Canvas Agent 交互的多模态产品经验，并把“可控、可编辑、可恢复”沉淀为共同验收标准。",
+          "Canvas 变更自动注入上下文的方案完成了设计和实现验证但未进入主线，因此只作为探索，不写入已交付结果。",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ai-native-delivery",
+    index: "04",
+    title: "AI-Native 产品交付",
+    subtitle: "从产品判断到可运行验证",
+    period: "2025—2026",
+    role: "产品经理｜工作流设计、原型实现与跨角色验收",
+    summary:
+      "把 Agent 编程工具用于缩短产品判断到真实验证的距离，并将验证结论转成工程与算法可执行的产品合同。",
+    capabilities: [
+      "Claude Code",
+      "Codex",
+      "OpenCode",
+      "Multi-Agent",
+      "Worktree",
+      "Vibe Coding",
+    ],
+    facts: [
+      { value: "200+", label: "Agent 辅助改造页面" },
+      { value: "8 → 3 周", label: "UMass 项目周期" },
+      { value: "PRD → Test", label: "端到端验证链" },
+    ],
+    sections: [
+      {
+        title: "01｜业务场景与任务",
+        body: [
+          "复杂 Agent 产品的许多问题只有在真实 streaming、工具状态和数据中才会暴露。仅靠文字 PRD 与静态原型，容易把关键失败留到工程后期。",
+          "我的目标是让产品经理能够独立把关键假设推进到可运行验证，同时保持设计、工程和算法边界清楚。",
+        ],
+      },
+      {
+        title: "02｜诊断证据与核心矛盾",
+        body: [
+          "传统交付中，产品判断经过多次转译后才进入代码，状态边界和验收口径容易丢失；直接让 Agent 自由改代码，又会破坏既有组件和工程约束。",
+          "核心矛盾不是“人工还是 AI”，而是如何让 AI 加速验证且不降低可审查性。",
+        ],
+      },
+      {
+        title: "03｜产品判断与方案取舍",
+        body: [
+          "将工作拆为证据收集、产品合同、隔离实现、测试与人工验收；用共享上下文和明确约束连接不同 Agent，而不是追求无人参与的全自动流水线。",
+          "高风险改动保留人工确认与代码审查；Vibe Coding 主要服务于交互验证、数据探查和边界复现。",
+        ],
+      },
+      {
+        title: "04｜验证方法",
+        body: [
+          "组合 Claude Code、Codex、OpenCode、worktree 与多 Agent 协作：从本地材料和真实运行状态建立事实，再生成原型、实现最小路径、运行测试并回看差异。",
+          "在 UMass 项目中，为 Agent 绑定既有 Tailwind 与组件约束，完成 200+ 页面改造，将原计划 8 周的工作缩短到 3 周。",
+        ],
+      },
+      {
+        title: "05｜产品化",
+        body: [
+          "把验证结论转成状态模型、数据字段、接口约束、Rubric 与验收用例，使研发和算法能够理解“为什么这样做”以及哪些边界不可破坏。",
+          "沉淀从模糊需求、PRD、可运行原型到测试和回归的协作方式，但不把它包装为无需人工判断的一键上线系统。",
+        ],
+      },
+      {
+        title: "06｜评测与迭代",
+        body: [
+          "同时检查交付效率和质量：是否复用既有系统、是否覆盖失败状态、是否可回滚、是否通过测试、是否保留人工审查点，以及验证结论能否回到产品决策。",
+        ],
+      },
+      {
+        title: "07｜结果与责任边界",
+        body: [
+          "形成了能够独立推动复杂 AI 产品从问题定义到可运行验证的工作方式，并在网页改造、Agent 体验和评测产品中反复使用。",
+          "我对产品判断、验证设计和验收负责；生产系统的全部工程实现、发布运维与后续团队迭代不扩大为个人成果。",
+        ],
+      },
+    ],
+  },
+];
+
+export const experiences = [
+  {
+    company: "MiniMax（海螺 AI）",
+    role: "AI 产品经理",
+    period: "2025.12—2026.07",
+    summary: "Agent Harness、Session-Eval、多模态创作与 App 商业化。",
+  },
+  {
+    company: "UMass Boston",
+    role: "技术产品经理",
+    period: "2025.08—2025.11",
+    summary: "Agent 辅助网页开发、设计系统与信息架构重构。",
+  },
+  {
+    company: "Harvard FAS CAMLab",
+    role: "产品经理",
+    period: "2023.09—2025.07",
+    summary: "MR 学习平台、用户研究、实验与内容增长。",
+  },
+];
+
+export function getProject(slug: string) {
+  return projects.find((project) => project.slug === slug);
+}
