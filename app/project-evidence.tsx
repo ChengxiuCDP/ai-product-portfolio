@@ -64,7 +64,6 @@ export function ProjectEvidence({ project }: { project: Project }) {
       </section>
 
       {project.slug === "agent-harness" && <HarnessEvidence project={project} />}
-      {project.slug === "session-eval" && <SessionEvalEvidence project={project} />}
       {project.slug === "multimodal-creation" && (
         <MultimodalEvidence project={project} />
       )}
@@ -430,7 +429,7 @@ function toCheck(values: string[]): Check {
   };
 }
 
-function SessionEvalEvidence({ project }: { project: Project }) {
+export function SessionEvalNarrative({ project }: { project: Project }) {
   const [method, setMethod] = useState<"old" | "new">("new");
   const [dimension, setDimension] = useState(0);
   const [checkIndex, setCheckIndex] = useState(0);
@@ -465,8 +464,27 @@ function SessionEvalEvidence({ project }: { project: Project }) {
   }[screeningRule];
 
   return (
-    <>
+    <div className="case-body case-body--unified">
+      <aside>
+        <p>PRODUCT NARRATIVE</p>
+        <ol>
+          {project.sections.map((section) => (
+            <li key={section.title}>
+              <a href={`#${section.title.slice(0, 2)}`}>
+                {section.title.slice(3)}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+      <div className="case-sections unified-narrative">
+        <header className="narrative-heading">
+          <p className="eyebrow">PRODUCT NARRATIVE / 01</p>
+          <h2>判断与证据在同一条叙事里</h2>
+          <p>每段先说明产品判断，再展开对应的交互证据；不再另设 Evidence Story。</p>
+        </header>
       <EvidenceSection group={groups[0]}>
+        <NarrativeLead section={project.sections[0]} />
         <div className="trace-object">
           <div>
             <p className="eyebrow">WHAT ARE WE EVALUATING?</p>
@@ -488,6 +506,7 @@ function SessionEvalEvidence({ project }: { project: Project }) {
             ))}
           </div>
         </div>
+        <NarrativeLead section={project.sections[1]} />
         <div className="method-toggle">
           <div className="segmented" role="tablist" aria-label="评分方法对比">
             <button
@@ -565,6 +584,19 @@ function SessionEvalEvidence({ project }: { project: Project }) {
       </EvidenceSection>
 
       <EvidenceSection group={groups[1]}>
+        <NarrativeLead section={project.sections[2]} />
+        <div className="decision-compare">
+          <article className="decision-compare__rejected">
+            <span>否决路径</span>
+            <h3>{project.decisionComparisons[0].rejected}</h3>
+          </article>
+          <div className="decision-compare__arrow" aria-hidden="true">→</div>
+          <article className="decision-compare__chosen">
+            <span>最终判断</span>
+            <h3>{project.decisionComparisons[0].chosen}</h3>
+            <p>{project.decisionComparisons[0].reason}</p>
+          </article>
+        </div>
         <div className="check-explorer">
           <div className="check-dimensions" role="tablist" aria-label="评测维度">
             {checkCatalog.map((item, index) => (
@@ -621,6 +653,7 @@ function SessionEvalEvidence({ project }: { project: Project }) {
       </EvidenceSection>
 
       <section className="evidence-section evidence-section--flow">
+        <NarrativeLead section={project.sections[3]} />
         <div className="evidence-section__meta">
           <StatusChip status="已上线" />
           <span>从同一份事实轨迹生成机器判断、系统派生和人工解释。</span>
@@ -649,6 +682,20 @@ function SessionEvalEvidence({ project }: { project: Project }) {
       </section>
 
       <EvidenceSection group={groups[2]}>
+        <NarrativeLead section={project.sections[4]} />
+        <div className="status-boundary">
+          <article>
+            <StatusChip status="已上线" />
+            <h3>当前已确认能力</h3>
+            <p>轨迹阅读、机器 Judge、Rubric、分数/维度级人工修正与校准聚合。</p>
+          </article>
+          <article>
+            <StatusChip status="探索" />
+            <h3>目标态交互</h3>
+            <p>逐 Check 确认、翻转、N/A 后机械重算，并连续回流到 Regression。</p>
+          </article>
+        </div>
+        <NarrativeLead section={project.sections[5]} />
         <div className="calibration-demo">
           <article>
             <p className="eyebrow">MACHINE JUDGMENT</p>
@@ -695,18 +742,6 @@ function SessionEvalEvidence({ project }: { project: Project }) {
                 <b>{verdictContent[3]}</b>对标准的动作
               </span>
             </div>
-          </article>
-        </div>
-        <div className="status-boundary">
-          <article>
-            <StatusChip status="已上线" />
-            <h3>当前已确认能力</h3>
-            <p>轨迹阅读、机器 Judge、Rubric、分数/维度级人工修正与校准聚合。</p>
-          </article>
-          <article>
-            <StatusChip status="探索" />
-            <h3>目标态交互</h3>
-            <p>逐 Check 确认、翻转、N/A 后机械重算，并连续回流到 Regression。</p>
           </article>
         </div>
       </EvidenceSection>
@@ -759,6 +794,7 @@ function SessionEvalEvidence({ project }: { project: Project }) {
           </div>
           <small>* 这是一次已核实的小样本调优案例，不代表长期线上准确率。</small>
         </div>
+        <NarrativeLead section={project.sections[6]} />
         <div className="product-sense-grid">
           {[
             ["01", "把体验问题变成可观察事实", "定位在哪一轮、哪次行动、哪个交付环节出错。"],
@@ -775,7 +811,19 @@ function SessionEvalEvidence({ project }: { project: Project }) {
           ))}
         </div>
       </EvidenceSection>
-    </>
+      </div>
+    </div>
+  );
+}
+
+function NarrativeLead({ section }: { section: Project["sections"][number] }) {
+  return (
+    <header className="unified-narrative__lead" id={section.title.slice(0, 2)}>
+      <h2>{section.title}</h2>
+      {section.body.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+    </header>
   );
 }
 
