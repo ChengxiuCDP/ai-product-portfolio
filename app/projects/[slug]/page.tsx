@@ -5,6 +5,7 @@ import { SiteFooter, SiteHeader, Tag } from "../../components";
 import { getProject, projects } from "../../content";
 import {
   AiNativeNarrative,
+  HarnessNarrative,
   ProjectEvidence,
   SessionEvalNarrative,
   StatusChip,
@@ -108,6 +109,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <SessionEvalNarrative project={project} />
           ) : project.slug === "ai-native-delivery" ? (
             <AiNativeNarrative project={project} />
+          ) : project.slug === "agent-harness" ? (
+            <HarnessNarrative project={project} />
           ) : (
             <>
               <ProjectEvidence project={project} />

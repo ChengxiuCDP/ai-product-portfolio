@@ -96,7 +96,6 @@ export function ProjectEvidence({ project }: { project: Project }) {
         ))}
       </section>
 
-      {project.slug === "agent-harness" && <HarnessEvidence project={project} />}
       {project.slug === "multimodal-creation" && (
         <MultimodalEvidence project={project} />
       )}
@@ -216,7 +215,7 @@ function EvidenceSection({
   );
 }
 
-function HarnessEvidence({ project }: { project: Project }) {
+export function HarnessNarrative({ project }: { project: Project }) {
   const [state, setState] = useState("plan");
   const states = [
     ["plan", "PLAN", "说明任务路径和当前阶段", "保持可见"],
@@ -229,8 +228,16 @@ function HarnessEvidence({ project }: { project: Project }) {
   const groups = project.evidenceGroups;
 
   return (
-    <>
+    <NarrativeShell project={project}>
+      <section className="evidence-section">
+        <NarrativeLead section={project.sections[0]} />
+        <div className="ownership-banner">
+          <strong>个人责任边界</strong>
+          <p>联合推动问题定义、体验语义、方案收敛与验收；底层架构和后续工程演化属于团队成果。</p>
+        </div>
+      </section>
       <EvidenceSection group={groups[0]}>
+        <NarrativeLead section={project.sections[1]} />
         <EvidenceGallery group={groups[0]} />
         <div className="annotation-strip">
           <div>
@@ -252,6 +259,19 @@ function HarnessEvidence({ project }: { project: Project }) {
       </EvidenceSection>
 
       <EvidenceSection group={groups[1]}>
+        <NarrativeLead section={project.sections[2]} />
+        <div className="decision-compare">
+          <article className="decision-compare__rejected">
+            <span>否决路径</span>
+            <h3>{project.decisionComparisons[0].rejected}</h3>
+          </article>
+          <div className="decision-compare__arrow" aria-hidden="true">→</div>
+          <article className="decision-compare__chosen">
+            <span>最终判断</span>
+            <h3>{project.decisionComparisons[0].chosen}</h3>
+            <p>{project.decisionComparisons[0].reason}</p>
+          </article>
+        </div>
         <div className="architecture-shift" aria-label="Agent Harness 从 V1 到 V2 的产品架构演进">
           <article>
             <p className="eyebrow">V1 · EVENT-ORIENTED</p>
@@ -282,10 +302,7 @@ function HarnessEvidence({ project }: { project: Project }) {
             <p>内部事件仍被保留，但界面优先回答“现在到哪、是否需要我、失败后怎么办”。</p>
           </article>
         </div>
-        <div className="ownership-banner">
-          <strong>个人责任边界</strong>
-          <p>联合推动问题定义、体验语义、方案收敛与验收；底层架构和后续工程演化属于团队成果。</p>
-        </div>
+        <NarrativeLead section={project.sections[3]} />
         <div className="harness-anatomy">
           <div className="harness-anatomy__tabs" role="tablist">
             {states.map(([id, label]) => (
@@ -368,9 +385,15 @@ function HarnessEvidence({ project }: { project: Project }) {
             </tbody>
           </table>
         </div>
+        <NarrativeLead section={project.sections[4]} />
+        <div className="boundary-note">
+          <strong>产品化原则</strong>
+          <p>组件形式可以继续演进，但计划、控制点、子任务、失败与恢复的用户语义必须保持稳定。</p>
+        </div>
       </EvidenceSection>
 
       <EvidenceSection group={groups[2]}>
+        <NarrativeLead section={project.sections[5]} />
         <Flow
           steps={[
             ["SIGNAL", "真实 Session / 用户反馈"],
@@ -387,8 +410,13 @@ function HarnessEvidence({ project }: { project: Project }) {
             条需求都高质量，也不用于推导业务增长。
           </p>
         </div>
+        <NarrativeLead section={project.sections[6]} />
+        <div className="ownership-banner">
+          <strong>联合推动，不扩大归因</strong>
+          <p>个人贡献聚焦问题定义、体验语义、方案推动与验收协作；团队架构与后续实现不写作个人独立交付。</p>
+        </div>
       </EvidenceSection>
-    </>
+    </NarrativeShell>
   );
 }
 

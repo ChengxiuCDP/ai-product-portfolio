@@ -270,6 +270,7 @@ Ask、Mode、Mention、Sketch 与反馈类原型已被人工归入 `纯UI过程�
 
 - [x] Agent Harness 依据 V1→V2 材料补充任务语义架构演进图
 - [x] Agent Harness Hero、摘要、正文与结果边界统一表达“联合推动”
+- [x] Agent Harness 证据与交互嵌入统一七段 Product Narrative
 - [ ] 收集并筛选多模态最新产品截图
 - [ ] 用最新截图补足生成→编辑→引用→继续创作
 - [ ] 不在两页复刻已过时的 HTML 界面
@@ -290,7 +291,7 @@ Ask、Mode、Mention、Sketch 与反馈类原型已被人工归入 `纯UI过程�
 | ID | 工作流 | 来源/对象 | Human Review | 开发状态 | 本地 QA | 下一步 |
 |---|---|---|---|---|---|---|
 | S-01 | Session‑Eval | `session-eval-product-story.html` | 已批准：公开、已上线、保留交互 | 统一七段叙事预览完成（`a245f08`） | lint、build、路由渲染与浏览器交互通过；待本人并排验收 | 对比 3000 基线与 3001 新版的长度、结构和信息密度 |
-| H-01 | Agent Harness | `Agent Harness/` 核心材料 | 已批准：公开、联合推动、仅作依据 | 归因与架构演进已更新 | 归因、移动端、构建通过；待本人验收 | 检查联合推动表述 |
+| H-01 | Agent Harness | `Agent Harness/` 核心材料 | 已批准：公开、联合推动、仅作依据 | 统一七段叙事迁移完成 | 待本轮 lint、build、路由与交互回归 | 检查联合推动表述与状态矩阵 |
 | M-01 | 多模态 | 最新产品截图 | 已批准：公开、已上线 | 待收集/筛选 | — | 选择最新截图并脱敏 |
 | M-02 | 多模态 | 旧 Story/Chat HTML | 已批准：仅作依据 | 不接入 | — | 不再复刻旧 UI |
 | A-01 | AI‑Native | `agent-workflow-overview.html` | 已批准：公开、已上线、保留交互 | 统一七段叙事迁移完成 | 待本轮 lint、build、路由与交互回归 | 验收六步流程、工具箱、四层架构与任务路由 |
