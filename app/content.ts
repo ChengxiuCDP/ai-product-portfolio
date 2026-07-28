@@ -331,13 +331,13 @@ export const projects: Project[] = [
       "Video Generation",
       "Canvas",
       "Storyboarding",
-      "SAM",
-      "Diffusion",
+      "Asset Reference",
+      "Context Control",
     ],
     facts: [
       { value: "10 款", label: "生成模型 API 接入" },
       { value: "4 类", label: "核心创作工具" },
-      { value: "NeurIPS 2024", label: "RECITYGEN 展示" },
+      { value: "Chat · Agent · Canvas", label: "连续创作工作区" },
     ],
     statusSummary: [
       { label: "生成模型接入与四类创作工具", status: "已上线" },
@@ -443,7 +443,6 @@ export const projects: Project[] = [
         title: "04｜验证方法",
         body: [
           "用真实素材、交互原型和端到端调用验证模型限制，再通过 PE 调试与快速前端实现检查资产引用、节点定位、等待反馈和失败恢复。",
-          "早期 RECITYGEN 项目则通过自然语言、Diffusion 与 SAM 的组合，验证非专业参与者能否快速表达空间设计意图。",
         ],
       },
       {

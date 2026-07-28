@@ -83,6 +83,12 @@ test("renders every project narrative and the public resume", async () => {
     if (path === "/projects/agent-harness") {
       assert.doesNotMatch(html, /主导体验定义/, path);
     }
+    if (path === "/projects/multimodal-creation") {
+      assert.doesNotMatch(html, /RECITYGEN|NeurIPS|SAM/, path);
+    }
+    if (path === "/resume") {
+      assert.match(html, /RECITYGEN/, path);
+    }
   }
 });
 

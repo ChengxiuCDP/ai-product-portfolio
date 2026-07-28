@@ -858,24 +858,6 @@ function MultimodalEvidence({ project }: { project: Project }) {
         <p className="matrix-footnote">
           10 款 API 在产品层按用户任务归入以上能力，不公开供应商与内部接口名。
         </p>
-        <article className="recitygen-card">
-          <div>
-            <p className="eyebrow">EARLIER EVIDENCE · RECITYGEN</p>
-            <h3>自然语言负责表达意图，SAM 负责提供可视化控制</h3>
-          </div>
-          <div className="recitygen-diagram" aria-label="RECITYGEN 多模态交互流程">
-            <span>Prompt</span>
-            <b>＋</b>
-            <span>Diffusion</span>
-            <b>＋</b>
-            <span>SAM</span>
-            <b>→</b>
-            <strong>可选择、可局部修改的城市方案</strong>
-          </div>
-          <p>
-            这一早期项目证明了同一产品判断：高质量生成只是起点，用户还需要对对象和区域拥有控制权。
-          </p>
-        </article>
       </EvidenceSection>
     </>
   );

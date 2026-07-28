@@ -2152,53 +2152,6 @@ a {
   font: 500 10px/1.5 var(--mono);
 }
 
-.recitygen-card {
-  margin-top: 55px;
-  padding: 38px;
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: white;
-}
-
-.recitygen-card > div:first-child {
-  display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 30px;
-}
-
-.recitygen-card h3 {
-  margin: 0;
-  font: 400 clamp(28px, 4vw, 52px) / 1.2 var(--serif);
-}
-
-.recitygen-diagram {
-  margin: 50px 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  overflow-x: auto;
-}
-
-.recitygen-diagram span,
-.recitygen-diagram strong {
-  min-width: max-content;
-  padding: 16px 18px;
-  border: 1px solid white;
-  font: 700 11px/1.2 var(--mono);
-}
-
-.recitygen-diagram strong {
-  background: var(--acid);
-  color: var(--ink);
-  border-color: var(--acid);
-}
-
-.recitygen-card > p {
-  max-width: 760px;
-  color: #bcbdb7;
-  line-height: 1.7;
-}
-
 .delivery-browser {
   display: grid;
   grid-template-columns: 0.8fr 1.2fr;
