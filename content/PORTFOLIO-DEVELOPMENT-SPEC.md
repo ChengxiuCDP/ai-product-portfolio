@@ -299,7 +299,7 @@ Ask、Mode、Mention、Sketch 与反馈类原型已被人工归入 `纯UI过程�
 | A-01 | AI‑Native | `agent-workflow-overview.html` | 已批准：公开、已上线、保留交互 | 统一七段叙事完成（`4c1bcc7`） | lint、build、路由、任务路由、六步流程与架构切换通过 | 本人验收页面节奏 |
 | SITE-01 | 共用能力 | 图片直连与放大 | 不需要 | 已修复优化器错误 | 已通过直链检查 | 后续回归 |
 | SITE-02 | 共用导航 | 项目页与简历页右上角 | 不需要 | 已增加“返回主页”入口 | 前端重启后验证通过 | 本人本地验收 |
-| SITE-03 | 版本治理 | Git / GitHub 私库 | 不需要 | 基线 `8567e7b`、标签 `portfolio-evidence-v1`、隔离分支与 worktree 已建立；GitHub 网页私库已创建 | 本地主分支未改；CLI PAT 推送返回 403 | 修复 CLI 仓库权限后推送并建立 Draft PR |
+| SITE-03 | 版本治理 | Git / GitHub 私库 | 不需要 | 基线 `8567e7b`、标签 `portfolio-evidence-v1`、`main` 与 `refactor/unified-narrative` 已推送私库 | GitHub OAuth 具备 `repo` 权限；主分支仍保持基线 | 通过 Draft PR 审阅，未经四页最终验收不合并 |
 | SITE-04 | 项目边界 | MiniMax 多模态 / RECITYGEN | 不需要 | 已从多模态页移除 RECITYGEN、NeurIPS 与 SAM（`4159526`）；简历独立项目保留 | lint、build、路由与边界断言通过 | 随统一叙事迁移继续回归 |
 
 状态词统一使用：`待审阅 / 待本人确认 / 已批准 / 已脱敏 / 开发中 / 待验收 / 已验收 / 排除`。
@@ -345,6 +345,7 @@ Ask、Mode、Mention、Sketch 与反馈类原型已被人工归入 `纯UI过程�
 | 2026-07-28 | Session‑Eval 模板通过本人验收，迁移其余三页 | 单页验证已确认长度、结构与信息密度方向可用 |
 | 2026-07-28 | 四页共用 NarrativeShell 与单一项目分发入口 | 删除旧 Evidence Map 和重复正文渲染路径，避免结构再次分叉 |
 | 2026-07-28 | AI‑Native、Agent Harness、多模态按独立提交完成迁移 | 保持每页可单独回滚，并让最终验收能够定位具体变化 |
+| 2026-07-28 | GitHub OAuth 权限修复并完成私库备份 | `main`、基线标签和重构分支均已推送；后续通过 Draft PR 审阅，不直接合并 |
 
 ## 10. 更新规则
 
