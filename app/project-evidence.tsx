@@ -47,80 +47,11 @@ function NarrativeShell({
   );
 }
 
-export function ProjectEvidence({ project }: { project: Project }) {
-  return (
-    <div className="evidence-story">
-      <section className="evidence-index" aria-labelledby="evidence-index-title">
-        <SectionHead
-          kicker="EVIDENCE MAP / 01"
-          title="这不是截图集，而是一条产品证据链"
-          description="每组材料只回答一个问题：问题如何被发现、为什么做出这个判断、如何验证，以及结果边界在哪里。"
-          id="evidence-index-title"
-        />
-        <div className="evidence-index__grid">
-          {project.evidenceGroups.map((group, index) => (
-            <a href={`#evidence-${group.id}`} key={group.id}>
-              <span>0{index + 1}</span>
-              <div>
-                <StatusChip status={group.status} />
-                <h3>{group.title}</h3>
-                <p>{group.purpose}</p>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section className="decision-block" aria-labelledby="decision-title">
-        <SectionHead
-          kicker="KEY DECISION / 02"
-          title="关键不在做了什么，而在为什么这样做"
-          description={project.coreDecision}
-          id="decision-title"
-        />
-        {project.decisionComparisons.map((decision) => (
-          <div className="decision-compare" key={decision.chosen}>
-            <article className="decision-compare__rejected">
-              <span>否决路径</span>
-              <h3>{decision.rejected}</h3>
-            </article>
-            <div className="decision-compare__arrow" aria-hidden="true">
-              →
-            </div>
-            <article className="decision-compare__chosen">
-              <span>最终判断</span>
-              <h3>{decision.chosen}</h3>
-              <p>{decision.reason}</p>
-            </article>
-          </div>
-        ))}
-      </section>
-
-      {project.slug === "multimodal-creation" && (
-        <MultimodalEvidence project={project} />
-      )}
-    </div>
-  );
-}
-
-function SectionHead({
-  kicker,
-  title,
-  description,
-  id,
-}: {
-  kicker: string;
-  title: string;
-  description: string;
-  id: string;
-}) {
-  return (
-    <div className="evidence-heading">
-      <p className="eyebrow">{kicker}</p>
-      <h2 id={id}>{title}</h2>
-      <p>{description}</p>
-    </div>
-  );
+export function ProjectNarrative({ project }: { project: Project }) {
+  if (project.slug === "session-eval") return <SessionEvalNarrative project={project} />;
+  if (project.slug === "ai-native-delivery") return <AiNativeNarrative project={project} />;
+  if (project.slug === "agent-harness") return <HarnessNarrative project={project} />;
+  return <MultimodalNarrative project={project} />;
 }
 
 function EvidenceGallery({
@@ -866,7 +797,7 @@ function NarrativeLead({ section }: { section: Project["sections"][number] }) {
   );
 }
 
-function MultimodalEvidence({ project }: { project: Project }) {
+export function MultimodalNarrative({ project }: { project: Project }) {
   const groups = project.evidenceGroups;
   const capabilities = [
     ["图像生成", "文生图、参考图、角色与场景设定", "生成"],
@@ -878,9 +809,11 @@ function MultimodalEvidence({ project }: { project: Project }) {
   ];
 
   return (
-    <>
+    <NarrativeShell project={project}>
       <EvidenceSection group={groups[0]}>
+        <NarrativeLead section={project.sections[0]} />
         <EvidenceGallery group={groups[0]} layout="feature" />
+        <NarrativeLead section={project.sections[1]} />
         <div className="annotation-strip">
           <div>
             <span>MODEL</span>
@@ -901,6 +834,19 @@ function MultimodalEvidence({ project }: { project: Project }) {
       </EvidenceSection>
 
       <EvidenceSection group={groups[1]}>
+        <NarrativeLead section={project.sections[2]} />
+        <div className="decision-compare">
+          <article className="decision-compare__rejected">
+            <span>否决路径</span>
+            <h3>{project.decisionComparisons[0].rejected}</h3>
+          </article>
+          <div className="decision-compare__arrow" aria-hidden="true">→</div>
+          <article className="decision-compare__chosen">
+            <span>最终判断</span>
+            <h3>{project.decisionComparisons[0].chosen}</h3>
+            <p>{project.decisionComparisons[0].reason}</p>
+          </article>
+        </div>
         <Flow
           steps={[
             ["01", "生成候选"],
@@ -911,6 +857,7 @@ function MultimodalEvidence({ project }: { project: Project }) {
             ["06", "交付 / 再编辑"],
           ]}
         />
+        <NarrativeLead section={project.sections[3]} />
         <EvidenceGallery group={groups[1]} />
         <div className="recovery-grid">
           <article>
@@ -932,6 +879,7 @@ function MultimodalEvidence({ project }: { project: Project }) {
       </EvidenceSection>
 
       <EvidenceSection group={groups[2]}>
+        <NarrativeLead section={project.sections[4]} />
         <EvidenceGallery group={groups[2]} />
         <div className="capability-matrix">
           {capabilities.map(([title, description, type]) => (
@@ -945,8 +893,18 @@ function MultimodalEvidence({ project }: { project: Project }) {
         <p className="matrix-footnote">
           10 款 API 在产品层按用户任务归入以上能力，不公开供应商与内部接口名。
         </p>
+        <NarrativeLead section={project.sections[5]} />
+        <div className="boundary-note">
+          <strong>共同验收标准</strong>
+          <p>同时检查输入有效性、等待反馈、继续编辑、失败恢复，以及 Agent 是否正确承接当前资产上下文。</p>
+        </div>
+        <NarrativeLead section={project.sections[6]} />
+        <div className="ownership-banner">
+          <strong>结果边界</strong>
+          <p>Canvas 变化自动注入上下文仅作为已验证探索；未进入主线的方案不写作已上线成果。</p>
+        </div>
       </EvidenceSection>
-    </>
+    </NarrativeShell>
   );
 }
 

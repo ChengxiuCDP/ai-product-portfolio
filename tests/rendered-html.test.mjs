@@ -137,6 +137,22 @@ test("renders every project narrative and the public resume", async () => {
     }
     if (path === "/projects/multimodal-creation") {
       assert.doesNotMatch(html, /RECITYGEN|NeurIPS|SAM/, path);
+      assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
+      for (const chapter of [
+        "01｜业务场景与任务",
+        "02｜诊断证据与核心矛盾",
+        "03｜产品判断与方案取舍",
+        "04｜验证方法",
+        "05｜产品化",
+        "06｜评测与迭代",
+        "07｜结果与责任边界",
+      ]) {
+        assert.equal(
+          (html.match(new RegExp(`<h2>${chapter}</h2>`, "g")) ?? []).length,
+          1,
+          chapter,
+        );
+      }
     }
     if (path === "/resume") {
       assert.match(html, /RECITYGEN/, path);
