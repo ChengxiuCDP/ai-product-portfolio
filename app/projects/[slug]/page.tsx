@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader, Tag } from "../../components";
 import { getProject, projects } from "../../content";
 import {
+  AiNativeNarrative,
   ProjectEvidence,
   SessionEvalNarrative,
   StatusChip,
@@ -105,6 +106,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
           {project.slug === "session-eval" ? (
             <SessionEvalNarrative project={project} />
+          ) : project.slug === "ai-native-delivery" ? (
+            <AiNativeNarrative project={project} />
           ) : (
             <>
               <ProjectEvidence project={project} />

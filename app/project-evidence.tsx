@@ -14,6 +14,39 @@ export function StatusChip({ status }: { status: ProjectStatus }) {
   return <span className={`status-chip ${statusClass[status]}`}>{status}</span>;
 }
 
+function NarrativeShell({
+  project,
+  children,
+}: {
+  project: Project;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="case-body case-body--unified">
+      <aside>
+        <p>PRODUCT NARRATIVE</p>
+        <ol>
+          {project.sections.map((section) => (
+            <li key={section.title}>
+              <a href={`#${section.title.slice(0, 2)}`}>
+                {section.title.slice(3)}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+      <div className="case-sections unified-narrative">
+        <header className="narrative-heading">
+          <p className="eyebrow">PRODUCT NARRATIVE / 01</p>
+          <h2>判断与证据在同一条叙事里</h2>
+          <p>每段先说明产品判断，再展开对应的交互证据；不再另设 Evidence Story。</p>
+        </header>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function ProjectEvidence({ project }: { project: Project }) {
   return (
     <div className="evidence-story">
@@ -66,9 +99,6 @@ export function ProjectEvidence({ project }: { project: Project }) {
       {project.slug === "agent-harness" && <HarnessEvidence project={project} />}
       {project.slug === "multimodal-creation" && (
         <MultimodalEvidence project={project} />
-      )}
-      {project.slug === "ai-native-delivery" && (
-        <AiNativeEvidence project={project} />
       )}
     </div>
   );
@@ -464,25 +494,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
   }[screeningRule];
 
   return (
-    <div className="case-body case-body--unified">
-      <aside>
-        <p>PRODUCT NARRATIVE</p>
-        <ol>
-          {project.sections.map((section) => (
-            <li key={section.title}>
-              <a href={`#${section.title.slice(0, 2)}`}>
-                {section.title.slice(3)}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </aside>
-      <div className="case-sections unified-narrative">
-        <header className="narrative-heading">
-          <p className="eyebrow">PRODUCT NARRATIVE / 01</p>
-          <h2>判断与证据在同一条叙事里</h2>
-          <p>每段先说明产品判断，再展开对应的交互证据；不再另设 Evidence Story。</p>
-        </header>
+    <NarrativeShell project={project}>
       <EvidenceSection group={groups[0]}>
         <NarrativeLead section={project.sections[0]} />
         <div className="trace-object">
@@ -811,8 +823,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
           ))}
         </div>
       </EvidenceSection>
-      </div>
-    </div>
+    </NarrativeShell>
   );
 }
 
@@ -911,7 +922,7 @@ function MultimodalEvidence({ project }: { project: Project }) {
   );
 }
 
-function AiNativeEvidence({ project }: { project: Project }) {
+export function AiNativeNarrative({ project }: { project: Project }) {
   const groups = project.evidenceGroups;
   const [task, setTask] = useState(0);
   const [deliveryStep, setDeliveryStep] = useState(0);
@@ -1035,8 +1046,111 @@ function AiNativeEvidence({ project }: { project: Project }) {
   ];
 
   return (
-    <>
+    <NarrativeShell project={project}>
+      <section className="evidence-section">
+        <NarrativeLead section={project.sections[0]} />
+        <div className="boundary-note">
+          <strong>任务边界</strong>
+          <p>目标不是让 Agent 替代产品与工程决策，而是缩短产品判断到可运行验证的距离。</p>
+        </div>
+      </section>
+
+      <EvidenceSection group={groups[1]}>
+        <NarrativeLead section={project.sections[1]} />
+        <div className="context-bus">
+          <div className="context-bus__center">
+            <span>SHARED CONTEXT</span>
+            <strong>同一份产品判断</strong>
+            <small>目标 · 范围 · 状态 · 风险 · 验收</small>
+          </div>
+          {[
+            ["需求证据", "为什么要做"],
+            ["PRD / 合同", "什么算完成"],
+            ["可运行原型", "交互是否成立"],
+            ["测试 / Review", "边界是否守住"],
+          ].map(([title, description], index) => (
+            <article className={`context-node context-node--${index + 1}`} key={title}>
+              <span>0{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+        <div className="artifact-triptych">
+          <article>
+            <span>INPUT</span>
+            <h3>原始问题</h3>
+            <p>“长任务执行过程太碎，用户不知道 Agent 还在做什么。”</p>
+          </article>
+          <article>
+            <span>PROTOTYPE</span>
+            <h3>可运行验证</h3>
+            <p>构造 streaming、工具重复、确认和失败状态，验证聚合与打断规则。</p>
+          </article>
+          <article>
+            <span>CONTRACT</span>
+            <h3>工程验收</h3>
+            <p>主回复开始、未解决控制点、历史回放与恢复状态成为明确验收条件。</p>
+          </article>
+        </div>
+      </EvidenceSection>
+
+      <EvidenceSection group={groups[2]}>
+        <NarrativeLead section={project.sections[2]} />
+        <div className="decision-compare">
+          <article className="decision-compare__rejected">
+            <span>否决路径</span>
+            <h3>{project.decisionComparisons[0].rejected}</h3>
+          </article>
+          <div className="decision-compare__arrow" aria-hidden="true">→</div>
+          <article className="decision-compare__chosen">
+            <span>最终判断</span>
+            <h3>{project.decisionComparisons[0].chosen}</h3>
+            <p>{project.decisionComparisons[0].reason}</p>
+          </article>
+        </div>
+        <div className="decision-gates" aria-label="不可自动化的三个决策闸门">
+          {[
+            ["01", "产品范式", "方向未拍板时，Agent 只能提供证据和备选方案。"],
+            ["02", "需求边界", "范围、成功标准与风险由产品和工程共同确认。"],
+            ["03", "发布与回滚", "Agent 可准备检查，但不能替代最终发布决定。"],
+          ].map(([index, title, description]) => (
+            <article key={index}>
+              <span>{index}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+        <div className="task-router">
+          <div role="tablist" aria-label="Agent 任务路由">
+            {tasks.map(([name], index) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={task === index}
+                className={task === index ? "is-active" : ""}
+                onClick={() => setTask(index)}
+                key={name}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <article role="tabpanel">
+            <p className="eyebrow">TASK ROUTING</p>
+            <h3>{tasks[task][0]}</h3>
+            <dl>
+              <div><dt>输入状态</dt><dd>{tasks[task][1]}</dd></div>
+              <div><dt>验证方式</dt><dd>{tasks[task][2]}</dd></div>
+              <div><dt>关键护栏</dt><dd>{tasks[task][3]}</dd></div>
+            </dl>
+          </article>
+        </div>
+      </EvidenceSection>
+
       <EvidenceSection group={groups[0]}>
+        <NarrativeLead section={project.sections[3]} />
         <div className="delivery-browser">
           <div className="delivery-browser__steps" role="tablist" aria-label="AI-Native 六步交付流程">
             {deliverySteps.map((step, index) => (
@@ -1077,6 +1191,7 @@ function AiNativeEvidence({ project }: { project: Project }) {
       </EvidenceSection>
 
       <EvidenceSection group={groups[1]}>
+        <NarrativeLead section={project.sections[4]} />
         <div className="toolbox-browser">
           <div className="toolbox-browser__tabs" role="tablist" aria-label="AI-Native 能力工具箱">
             {toolStages.map((stage, index) => (
@@ -1125,95 +1240,15 @@ function AiNativeEvidence({ project }: { project: Project }) {
             <p>{architectureLayers[architectureLayer][2]}</p>
           </article>
         </div>
-        <div className="context-bus">
-          <div className="context-bus__center">
-            <span>SHARED CONTEXT</span>
-            <strong>同一份产品判断</strong>
-            <small>目标 · 范围 · 状态 · 风险 · 验收</small>
-          </div>
-          {[
-            ["需求证据", "为什么要做"],
-            ["PRD / 合同", "什么算完成"],
-            ["可运行原型", "交互是否成立"],
-            ["测试 / Review", "边界是否守住"],
-          ].map(([title, description], index) => (
-            <article className={`context-node context-node--${index + 1}`} key={title}>
-              <span>0{index + 1}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
-        <div className="artifact-triptych">
-          <article>
-            <span>INPUT</span>
-            <h3>原始问题</h3>
-            <p>“长任务执行过程太碎，用户不知道 Agent 还在做什么。”</p>
-          </article>
-          <article>
-            <span>PROTOTYPE</span>
-            <h3>可运行验证</h3>
-            <p>构造 streaming、工具重复、确认和失败状态，验证聚合与打断规则。</p>
-          </article>
-          <article>
-            <span>CONTRACT</span>
-            <h3>工程验收</h3>
-            <p>主回复开始、未解决控制点、历史回放与恢复状态成为明确验收条件。</p>
-          </article>
-        </div>
-      </EvidenceSection>
-
-      <EvidenceSection group={groups[2]}>
-        <div className="decision-gates" aria-label="不可自动化的三个决策闸门">
-          {[
-            ["01", "产品范式", "方向未拍板时，Agent 只能提供证据和备选方案。"],
-            ["02", "需求边界", "范围、成功标准与风险由产品和工程共同确认。"],
-            ["03", "发布与回滚", "Agent 可准备检查，但不能替代最终发布决定。"],
-          ].map(([index, title, description]) => (
-            <article key={index}>
-              <span>{index}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
-        <div className="task-router">
-          <div role="tablist" aria-label="Agent 任务路由">
-            {tasks.map(([name], index) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={task === index}
-                className={task === index ? "is-active" : ""}
-                onClick={() => setTask(index)}
-                key={name}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <article role="tabpanel">
-            <p className="eyebrow">TASK ROUTING</p>
-            <h3>{tasks[task][0]}</h3>
-            <dl>
-              <div>
-                <dt>输入状态</dt>
-                <dd>{tasks[task][1]}</dd>
-              </div>
-              <div>
-                <dt>验证方式</dt>
-                <dd>{tasks[task][2]}</dd>
-              </div>
-              <div>
-                <dt>关键护栏</dt>
-                <dd>{tasks[task][3]}</dd>
-              </div>
-            </dl>
-          </article>
-        </div>
       </EvidenceSection>
 
       <EvidenceSection group={groups[3]}>
+        <NarrativeLead section={project.sections[5]} />
+        <div className="boundary-note">
+          <strong>迭代检查</strong>
+          <p>同时检查复用、失败状态、可回滚性、测试覆盖、人工审查点，以及验证结论能否回到产品决策。</p>
+        </div>
+        <NarrativeLead section={project.sections[6]} />
         <div className="external-proof">
           <div>
             <span>200+</span>
@@ -1234,7 +1269,7 @@ function AiNativeEvidence({ project }: { project: Project }) {
           已实现全自动发布。
         </p>
       </EvidenceSection>
-    </>
+    </NarrativeShell>
   );
 }
 
