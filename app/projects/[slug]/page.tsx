@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader, Tag } from "../../components";
 import { getProject, projects } from "../../content";
+import { ProjectEvidence, StatusChip } from "../../project-evidence";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -69,9 +70,40 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             ))}
           </section>
 
+          <section className="case-summary" aria-labelledby="case-summary-title">
+            <div className="case-summary__heading">
+              <p className="eyebrow">30-SECOND SUMMARY</p>
+              <h2 id="case-summary-title">先看结论，再进入证据</h2>
+            </div>
+            <div className="case-summary__grid">
+              <article>
+                <span>我的职责</span>
+                <p>{project.ownership}</p>
+              </article>
+              <article>
+                <span>核心判断</span>
+                <p>{project.coreDecision}</p>
+              </article>
+              <article>
+                <span>体系产出</span>
+                <p>{project.outcome}</p>
+              </article>
+            </div>
+            <div className="case-status-list" aria-label="项目状态边界">
+              {project.statusSummary.map((item) => (
+                <div key={item.label}>
+                  <StatusChip status={item.status} />
+                  <span>{item.label}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <ProjectEvidence project={project} />
+
           <div className="case-body">
             <aside>
-              <p>PRODUCT NARRATIVE</p>
+              <p>FULL NARRATIVE</p>
               <ol>
                 {project.sections.map((section) => (
                   <li key={section.title}>
@@ -83,6 +115,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               </ol>
             </aside>
             <div className="case-sections">
+              <header className="narrative-heading">
+                <p className="eyebrow">PRODUCT NARRATIVE / 03</p>
+                <h2>完整产品叙事与责任边界</h2>
+                <p>
+                  证据模块负责证明关键判断；以下正文保留完整的问题定义、验证方法和归因边界。
+                </p>
+              </header>
               {project.sections.map((section) => (
                 <section id={section.title.slice(0, 2)} key={section.title}>
                   <h2>{section.title}</h2>

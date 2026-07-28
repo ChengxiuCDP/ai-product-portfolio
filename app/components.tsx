@@ -9,6 +9,7 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
         YC<span>·</span>PM
       </Link>
       <nav aria-label="主要导航">
+        {compact && <Link href="/">返回主页</Link>}
         <Link href="/#map">能力地图</Link>
         <Link href="/#work">重点项目</Link>
         <Link href="/resume">简历</Link>

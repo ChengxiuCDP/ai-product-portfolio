@@ -3,6 +3,27 @@ export type ProjectSection = {
   body: string[];
 };
 
+export type ProjectStatus = "已上线" | "已验证" | "探索";
+
+export type EvidenceGroup = {
+  id: string;
+  title: string;
+  purpose: string;
+  status: ProjectStatus;
+  assets?: {
+    src: string;
+    alt: string;
+    caption: string;
+    redaction: string;
+  }[];
+};
+
+export type DecisionComparison = {
+  rejected: string;
+  chosen: string;
+  reason: string;
+};
+
 export type Project = {
   slug: string;
   index: string;
@@ -13,6 +34,13 @@ export type Project = {
   summary: string;
   capabilities: string[];
   facts: { value: string; label: string }[];
+  statusSummary: { label: string; status: ProjectStatus }[];
+  ownership: string;
+  coreDecision: string;
+  outcome: string;
+  evidenceGroups: EvidenceGroup[];
+  decisionComparisons: DecisionComparison[];
+  interactiveModules: string[];
   sections: ProjectSection[];
 };
 
@@ -56,7 +84,7 @@ export const projects: Project[] = [
     title: "MiniMax Hub",
     subtitle: "Agent Harness 工作体验",
     period: "2026",
-    role: "AI 产品经理｜主导体验定义与跨团队推进",
+    role: "AI 产品经理｜联合推动体验定义与跨团队落地",
     summary:
       "围绕长任务中的计划、询问、工具执行、子任务与异常恢复，建立自主性、透明度和用户控制之间的体验契约。",
     capabilities: [
@@ -72,12 +100,62 @@ export const projects: Project[] = [
       { value: "7 类模块", label: "结构化需求入口" },
       { value: "10 条", label: "已核实的早期需求提交" },
     ],
+    statusSummary: [
+      { label: "任务状态语义与反馈入口", status: "已上线" },
+      { label: "真实 Session 与边界状态验证", status: "已验证" },
+      { label: "部分精确折叠与后续重构", status: "探索" },
+    ],
+    ownership: "联合推动体验问题定义、产品语义、方案收敛与验收；与设计、研发、模型和运营共同落地。",
+    coreDecision: "按用户任务状态组织执行过程，而不是把内部 Message / Tool Type 直接呈现给用户。",
+    outcome: "形成覆盖计划、询问、执行、子任务、取消、失败与恢复的 Harness 体验框架。",
+    evidenceGroups: [
+      {
+        id: "timeline-before-after",
+        title: "从技术日志到任务进度",
+        purpose: "证明信息降噪不是隐藏过程，而是重新定义用户需要理解的执行语义。",
+        status: "已上线",
+        assets: [
+          {
+            src: "/evidence/harness-before.png",
+            alt: "旧版对话中英文工具名和重复 Canvas 更新记录混杂在正文之间",
+            caption: "Before｜工具名、Thinking 和重复更新把任务过程打碎。",
+            redaction: "截图不含用户身份、内部地址或账号信息。",
+          },
+          {
+            src: "/evidence/harness-after.png",
+            alt: "新版对话将编辑、思考和视频 Agent 等过程按任务语义聚合",
+            caption: "After｜过程按编辑、思考与子任务语义聚合，主回复保持连续。",
+            redaction: "截图不含用户身份、内部地址或账号信息。",
+          },
+        ],
+      },
+      {
+        id: "state-contract",
+        title: "执行状态体验契约",
+        purpose: "明确哪些过程可以聚合，哪些交互必须打断并等待用户。",
+        status: "已验证",
+      },
+      {
+        id: "feedback-loop",
+        title: "反馈到产品决策的闭环",
+        purpose: "把真实 Session 与需求信号转成模块化机会点，而不是堆积未分类工单。",
+        status: "已上线",
+      },
+    ],
+    decisionComparisons: [
+      {
+        rejected: "按内部工具类型逐条展示，依赖字数阈值自动折叠。",
+        chosen: "按任务语义聚合，Confirm / Question / Error 等未解决状态强制打断。",
+        reason: "技术事件数量不等于用户价值；控制点不能被信息降噪吞没。",
+      },
+    ],
+    interactiveModules: ["HarnessStateMap", "CollapseMatrix", "FeedbackLoop"],
     sections: [
       {
         title: "01｜业务场景与任务",
         body: [
           "MiniMax Hub 面向复杂内容创作任务。Agent 会连续思考、调用工具、操作画布并拆分子任务；能力越强，用户越容易失去对“正在做什么、何时需要我、失败后怎么办”的判断。",
-          "我的责任不是增加更多技术日志，而是把执行过程转译成可理解、可控制、可恢复的工作体验，并推动设计、研发、模型与运营围绕同一体验目标协作。",
+          "我在联合推进中负责体验问题定义、状态语义、方案取舍与验收协作：不是增加更多技术日志，而是把执行过程转译成可理解、可控制、可恢复的工作体验。",
         ],
       },
       {
@@ -117,8 +195,8 @@ export const projects: Project[] = [
       {
         title: "07｜结果与责任边界",
         body: [
-          "形成了覆盖计划、询问、执行过程、子任务、取消、失败与恢复的 Harness 体验框架，并落地多项关键语义与反馈闭环。",
-          "精确自动折叠、完整状态集合和部分后续 Timeline 重构由团队继续演化；这些后续实现不归为我的个人交付。",
+          "与团队共同形成覆盖计划、询问、执行过程、子任务、取消、失败与恢复的 Harness 体验框架，并推动多项关键语义与反馈闭环落地。",
+          "这是联合推动的团队成果；我负责的问题定义、体验语义、方案推进与验收协作可归为个人贡献，架构实现、精确自动折叠、完整状态集合和后续 Timeline 演化不归为个人独立交付。",
         ],
       },
     ],
@@ -145,6 +223,48 @@ export const projects: Project[] = [
       { value: "19 条 Check", label: "故障式判断单元" },
       { value: "Check-level", label: "人机校准粒度" },
     ],
+    statusSummary: [
+      { label: "轨迹阅读、Judge、Rubric 与分数级人审", status: "已上线" },
+      { label: "5 维 19 Check 与证据约束", status: "已验证" },
+      { label: "Check-level 翻转与完整回归回流", status: "探索" },
+    ],
+    ownership: "主导 Session-Eval 问题定义与产品方向；联合建设 Check 目录、证据和校准口径。",
+    coreDecision: "让模型判断可核验故障，让系统机械派生分数，让人审守住判断边界。",
+    outcome: "从一次性 Judge 页面演进为能够筛选、解释、复核和治理标准的评测工作区。",
+    evidenceGroups: [
+      {
+        id: "scoring-shift",
+        title: "旧评分为什么失效",
+        purpose: "展示从 LLM 直接给总分，到 Check + Evidence + Derive 的方法重构。",
+        status: "已验证",
+      },
+      {
+        id: "check-catalog",
+        title: "5 维 19 条故障式 Check",
+        purpose: "用可点击目录展示判断单元、证据要求与适用边界。",
+        status: "已验证",
+      },
+      {
+        id: "calibration",
+        title: "机器 × 人的校准单位",
+        purpose: "证明人审应该修正具体判断，而不是手调一个无法解释的总分。",
+        status: "探索",
+      },
+      {
+        id: "traffic-loop",
+        title: "真实流量到 Regression",
+        purpose: "连接问题发现、深度评测、Case 资产与后续回归。",
+        status: "探索",
+      },
+    ],
+    decisionComparisons: [
+      {
+        rejected: "完整 Session + 长 Rubric 一次性交给 Judge，直接返回维度分和总分。",
+        chosen: "逐 Check 判断、绑定 Trace Evidence，再由严重度规则机械派生分数。",
+        reason: "分数必须可复算、证据必须可定位、人机分歧必须落到同一判断单元。",
+      },
+    ],
+    interactiveModules: ["ScoringMethodToggle", "CheckExplorer", "CalibrationDemo"],
     sections: [
       {
         title: "01｜业务场景与任务",
@@ -219,6 +339,84 @@ export const projects: Project[] = [
       { value: "4 类", label: "核心创作工具" },
       { value: "NeurIPS 2024", label: "RECITYGEN 展示" },
     ],
+    statusSummary: [
+      { label: "生成模型接入与四类创作工具", status: "已上线" },
+      { label: "Canvas 操作解释与资产定位", status: "已验证" },
+      { label: "Canvas 变化自动注入上下文", status: "探索" },
+    ],
+    ownership: "负责模型能力产品化、交互路径与跨团队协同；主导 Canvas 操作解释和验收。",
+    coreDecision: "按用户创作动作组织能力，而不是按模型供应商或 API 列表组织产品。",
+    outcome: "建立从生成、选择、编辑、资产引用到继续创作的多模态工作流。",
+    evidenceGroups: [
+      {
+        id: "workspace",
+        title: "从模型入口到连续创作工作区",
+        purpose: "展示 Chat、Agent、资产与 Canvas 如何承接同一个创作任务。",
+        status: "已上线",
+        assets: [
+          {
+            src: "/evidence/multimodal-workspace.png",
+            alt: "多模态创作对话中视频 Agent、图片 Agent、文件读取和 Canvas 更新共同协作",
+            caption: "同一创作任务中的模型调用、子 Agent、资产与 Canvas 操作。",
+            redaction: "截图不含用户身份、内部地址或账号信息。",
+          },
+          {
+            src: "/evidence/canvas-cursor.png",
+            alt: "Canvas 光标体验从复杂高对比样式调整为更轻量的指针",
+            caption: "Canvas 交互细节也服务于长期编辑的清晰度与控制感。",
+            redaction: "纯界面设计对比，不含业务数据。",
+          },
+        ],
+      },
+      {
+        id: "creation-path",
+        title: "可控、可编辑、可恢复的创作路径",
+        purpose: "把单次生成结果变成可以继续修改和复用的生产资料。",
+        status: "已验证",
+        assets: [
+          {
+            src: "/evidence/canvas-layout-before.png",
+            alt: "较低缩放比例下的 Canvas 中脚本、角色图片与下载提示分散排列",
+            caption: "Before｜创作资产分散在大画布中，脚本与生成结果难以连续阅读。",
+            redaction: "示例内容不含用户身份、内部地址或账号信息。",
+          },
+          {
+            src: "/evidence/canvas-layout-after.png",
+            alt: "优化后的 Canvas 将脚本、分镜、视频、图片与音频按创作关系组织",
+            caption: "After｜脚本、分镜、视频和音频形成可追踪的连续创作关系。",
+            redaction: "隐藏无关内部标识；示例素材不含用户身份信息。",
+          },
+        ],
+      },
+      {
+        id: "capability-matrix",
+        title: "匿名多模态能力矩阵",
+        purpose: "按创作任务而不是供应商归类 10 款模型 API。",
+        status: "已上线",
+        assets: [
+          {
+            src: "/evidence/audio-edit-before.png",
+            alt: "英文界面的 Canvas 音频节点包含剪辑、语音处理和存为资产等工具",
+            caption: "Before｜功能存在，但操作语言、播放状态和资产动作缺少一致性。",
+            redaction: "示例文件名为非用户身份的演示素材，不含内部 URL 或账号。",
+          },
+          {
+            src: "/evidence/audio-edit-after.png",
+            alt: "优化后的中文 Canvas 音频节点展示剪辑、人声去噪、存为资产和播放进度",
+            caption: "After｜剪辑、去噪、保存和播放状态被组织成一致的创作动作。",
+            redaction: "示例文件名为非用户身份的演示素材，不含内部 URL 或账号。",
+          },
+        ],
+      },
+    ],
+    decisionComparisons: [
+      {
+        rejected: "按模型名称堆入口，把参数理解和模型选择成本留给创作者。",
+        chosen: "按生成、增强、编辑与编排组织任务，并由 Agent 承接资产上下文。",
+        reason: "用户目标是完成内容，不是学习底层模型目录。",
+      },
+    ],
+    interactiveModules: ["CreationPath", "CapabilityMatrix", "RecoveryCases"],
     sections: [
       {
         title: "01｜业务场景与任务",
@@ -292,6 +490,48 @@ export const projects: Project[] = [
       { value: "8 → 3 周", label: "UMass 项目周期" },
       { value: "PRD → Test", label: "端到端验证链" },
     ],
+    statusSummary: [
+      { label: "Agent 辅助交付与隔离验证", status: "已上线" },
+      { label: "PRD—原型—测试协作链", status: "已验证" },
+      { label: "无人参与的全自动发布", status: "探索" },
+    ],
+    ownership: "负责工作流产品设计、上下文组织、原型验证和关键验收；工程发布保留人工闸门。",
+    coreDecision: "Agent 加速证据整理和可运行验证，PM 与工程在范式、范围和发布节点继续拍板。",
+    outcome: "形成从模糊需求到可运行验证，再到工程/算法产品合同的协作方式。",
+    evidenceGroups: [
+      {
+        id: "delivery-flow",
+        title: "六段式交付链",
+        purpose: "把“全自动上线”纠偏为具备人工决策闸门的 Agent 协作流程。",
+        status: "已验证",
+      },
+      {
+        id: "context-bus",
+        title: "共享上下文而不是孤立工具",
+        purpose: "解释需求证据、PRD、原型、测试与 Review 如何保持同一产品判断。",
+        status: "已验证",
+      },
+      {
+        id: "task-routing",
+        title: "四类任务、四种验证路径",
+        purpose: "展示探索、UI 执行、新功能和 Bug 修复不能使用同一种 Agent 策略。",
+        status: "已验证",
+      },
+      {
+        id: "external-proof",
+        title: "UMass 外部交付案例",
+        purpose: "用独立项目证明约束式 Agent 工作流能够提升大规模页面改造效率。",
+        status: "已上线",
+      },
+    ],
+    decisionComparisons: [
+      {
+        rejected: "让 Agent 自由修改并直接推向生产，把自动化程度当作效率。",
+        chosen: "证据收集、隔离实现、测试、Review 和人工发布闸门组成可审查链路。",
+        reason: "效率必须建立在约束、可回滚和责任可判断的基础上。",
+      },
+    ],
+    interactiveModules: ["DeliveryFlow", "ContextBus", "TaskRouter"],
     sections: [
       {
         title: "01｜业务场景与任务",

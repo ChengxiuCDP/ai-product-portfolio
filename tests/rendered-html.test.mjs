@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 async function render(path = "/") {
@@ -38,20 +39,73 @@ test("renders the capability-map homepage", async () => {
 
 test("renders every project narrative and the public resume", async () => {
   const routes = [
-    ["/projects/agent-harness", /自主性、透明度和用户控制/],
-    ["/projects/session-eval", /19 条故障式 Check/],
-    ["/projects/multimodal-creation", /可控、可编辑/],
-    ["/projects/ai-native-delivery", /从产品判断到可运行验证/],
-    ["/resume", /联系方式见投递版简历/],
+    [
+      "/projects/agent-harness",
+      /执行状态体验契约/,
+      /从技术日志到任务进度/,
+      /联合推动体验定义与跨团队落地/,
+      /V1 · EVENT-ORIENTED/,
+    ],
+    [
+      "/projects/session-eval",
+      /5 维 19 条故障式 Check/,
+      /Trace → Decision/,
+      /初筛只负责召回，不负责最终定罪/,
+    ],
+    [
+      "/projects/multimodal-creation",
+      /可控、可编辑、可恢复的创作路径/,
+      /匿名多模态能力矩阵/,
+    ],
+    [
+      "/projects/ai-native-delivery",
+      /六段式交付链/,
+      /共享上下文而不是孤立工具/,
+      /AI-Native 六步交付流程/,
+      /不可自动化的三个决策闸门/,
+    ],
+    ["/resume", /联系方式见投递版简历/, /返回主页/],
   ];
 
-  for (const [path, expected] of routes) {
+  for (const [path, ...expectedPatterns] of routes) {
     const response = await render(path);
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.match(html, expected, path);
+    for (const expected of expectedPatterns) {
+      assert.match(html, expected, path);
+    }
     assert.doesNotMatch(html, /15201025762|1452549837@qq\.com/, path);
+    assert.doesNotMatch(
+      html,
+      /gitlab|merge request|hilo-|mavis|139b4af|xaminim|user_id|ticket_id|\/Users\//i,
+      path,
+    );
+    if (path === "/projects/agent-harness") {
+      assert.doesNotMatch(html, /主导体验定义/, path);
+    }
   }
+});
+
+test("keeps the interactive evidence catalogs complete", async () => {
+  const source = await readFile(
+    new URL("../app/project-evidence.tsx", import.meta.url),
+    "utf8",
+  );
+
+  const catalogStart = source.indexOf("const checkCatalog");
+  const catalogEnd = source.indexOf("function toCheck", catalogStart);
+  const checkCatalog = source.slice(catalogStart, catalogEnd);
+  assert.equal(
+    (checkCatalog.match(/\["(?:严重|次要)"/g) ?? []).length,
+    19,
+    "Session-Eval must keep exactly 19 checks",
+  );
+
+  assert.match(source, /const deliverySteps = \[/);
+  assert.match(source, /const architectureLayers = \[/);
+  assert.match(source, /const toolStages = \[/);
+  assert.match(source, /setScreeningRule/);
+  assert.match(source, /三个无法回答的问题/);
 });
 
 test("uses the custom not-found page", async () => {
