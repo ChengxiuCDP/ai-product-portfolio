@@ -79,7 +79,7 @@ test("renders every project narrative and the public resume", async () => {
       /11 个行为与对话信号/,
       /19 条可验证检查项/,
       /UI／UX 方案对比 skill/,
-      /过程呈现与状态收束/,
+      /Agent 任务进度与异常恢复/,
       /工具确认与用户控制/,
       /Agent 过程体验设计/,
       /主修课程：/,

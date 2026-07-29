@@ -55,7 +55,7 @@ export default function ResumePage() {
           >
             <ResumeGroup title="MiniMax Hub｜Agent Harness">
               <ResumeProblemSolution
-                title="过程呈现与状态收束"
+                title="Agent 任务进度与异常恢复"
                 problem="多步骤任务执行时，用户只能看到零散工具日志，无法判断当前进展、是否需要自己确认，也不知道失败后还能做什么。"
                 solution="判断是把“运行日志”转成“可行动的任务过程”：将同类操作聚合、在最终答复开始时收束已完成过程，并明确保留待处理的确认、提问和错误状态；同时定义子任务层级、取消／失败后的恢复动作，以及画布操作到 Agent 上下文的回流。"
               />
@@ -67,14 +67,14 @@ export default function ResumePage() {
             </ResumeGroup>
             <ResumeGroup title="MiniMax Hub｜Session-Eval">
               <ResumeProblemSolution
-                title="真实会话评测与校准"
+                title="线上真实任务质量评测"
                 problem="Hub 每天产生约 1 万条真实会话，团队很难从海量记录中稳定找出影响任务完成的失败案例；仅有总分也无法说明问题发生在哪一步。"
                 solution="设计 11 个行为与对话信号，逐层筛出高风险会话进入评测；再把过程质量拆为 19 条可验证检查项和 5 个维度，要求每项结论返回对应证据，并落地人工复核、标签与校准工作台，让问题可以被定位、讨论和持续回归。"
               />
             </ResumeGroup>
             <ResumeGroup title="MiniMax Hub｜AI-Native 产品交付">
               <ResumeProblemSolution
-                title="团队复用的方案验证"
+                title="AI-Native 交互方案验证"
                 problem="复杂交互方案往往停留在口头讨论或静态稿，团队难以在同一语境下比较信息层级、边界状态和真实操作成本。"
                 solution="沉淀可复用的 UI／UX 方案对比 skill：把候选方向快速转为并排、可操作的原型，再结合测试验证关键状态；团队据此讨论取舍，而不是围绕抽象描述反复对齐。"
               />
