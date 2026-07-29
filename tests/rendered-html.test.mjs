@@ -64,7 +64,26 @@ test("renders every project narrative and the public resume", async () => {
       /AI-Native 六步交付流程/,
       /不可自动化的三个决策闸门/,
     ],
-    ["/resume", /联系方式见投递版简历/, /返回主页/],
+    [
+      "/resume",
+      /打印版显示联系方式/,
+      /返回作品集/,
+      /NeurIPS 2024｜RECITYGEN/,
+      /Creative AI Track/,
+      /MiniMax Hub｜Agent Harness/,
+      /MiniMax Hub｜Session-Eval/,
+      /多步骤任务执行时/,
+      /通用工具确认/,
+      /子任务层级/,
+      /模式切换、确认触发/,
+      /11 个行为与对话信号/,
+      /19 条可验证检查项/,
+      /UI／UX 方案对比 skill/,
+      /过程呈现与状态收束/,
+      /工具确认与用户控制/,
+      /Agent 过程体验设计/,
+      /主修课程：/,
+    ],
   ];
 
   for (const [path, ...expectedPatterns] of routes) {

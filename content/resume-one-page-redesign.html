@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent Harness resume — content direction</title>
+    <style>
+      :root { --paper:#faf9f5; --ink:#161813; --muted:#62645d; --line:#c8c8be; --blue:#2447ff; --mono:"SFMono-Regular","SF Mono","Roboto Mono",ui-monospace,monospace; --sans:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+      * { box-sizing:border-box; } body { margin:0; padding:32px 24px; background:#ddddd5; color:var(--ink); font-family:var(--sans); }
+      .sheet { width:min(900px,100%); margin:auto; padding:0 46px 38px; background:var(--paper); box-shadow:0 20px 70px rgba(22,24,19,.12); }
+      .header { padding:34px 0 20px; display:flex; justify-content:space-between; gap:28px; border-bottom:3px solid var(--ink); } h1 { margin:0 0 5px; font-size:44px; letter-spacing:-.06em; } .title { margin:0; font-size:14px; font-weight:700; } .public { align-self:end; color:var(--muted); font:600 9px/1.4 var(--mono); text-align:right; }
+      /* 左列为 section label，右列为正文区：100px + 16px 间距。 */
+      .section { display:grid; grid-template-columns:100px 1fr; gap:16px; padding:12px 0; border-bottom:1px solid var(--ink); } h2 { margin:0; color:var(--blue); font:700 10px/1.2 var(--mono); } h3 { margin:0; font-size:12px; } h4 { margin:0; color:var(--blue); font:700 10px/1.2 var(--mono); text-transform:none; } h5 { margin:3px 0 1px; font-size:11px; line-height:1.35; } .problem p strong { display:none; }
+      .summary { margin:0; font-size:11px; line-height:1.55; } .tags { margin-top:7px; display:flex; flex-wrap:wrap; gap:4px; } .tags span { border:1px solid var(--line); padding:4px 5px; font:600 8px/1 var(--mono); }
+      .item + .item { margin-top:10px; } .item > header { display:flex; justify-content:space-between; gap:16px; } time { flex:none; font:600 8px/1.4 var(--mono); } .group + .group { margin-top:6px; } .problem { margin-top:3px; } .problem + .problem { margin-top:6px; } .problem p,.line { margin:0 0 3px; font-size:10px; line-height:1.48; } .education { display:grid; gap:6px; } .muted { color:var(--muted); }
+      @media (max-width:620px) { body { padding:10px; } .sheet { padding:0 22px 30px; } .header,.section { display:block; } .public { margin-top:10px; text-align:left; } .section { gap:10px; } .item > header { display:block; } time { display:block; margin-top:3px; } }
+    </style>
+  </head>
+  <body>
+    <main class="sheet">
+      <header class="header"><div><h1>尹承修</h1><p class="title">AI 产品经理｜Agent 体验 · 质量评测 · 多模态产品化</p></div><p class="public">网站公开版<br />打印版显示联系方式</p></header>
+      <section class="section"><h2>个人简介</h2><div><p class="summary">AI 产品经理，聚焦将模型能力转化为可理解、可控制、可评估的真实产品体验；有 Agent 过程设计、线上 Session 评测、多模态产品化与 AI 辅助交付经验。</p><div class="tags"><span>Agent 过程体验设计</span><span>工具确认与用户控制</span><span>Agent 质量评测与校准</span><span>AI-Native 产品交付</span><span>多模态产品化</span></div></div></section>
+      <section class="section"><h2>工作经历</h2><div>
+        <article class="item"><header><h3>MiniMax｜AI 产品经理</h3><time>2025.12—2026.07</time></header>
+          <section class="group"><h4>MiniMax Hub｜Agent Harness</h4><div class="problem"><h5>过程呈现与状态收束</h5><p><strong>问题：</strong>多步骤任务执行时，用户只能看到零散工具日志，无法判断当前进展、是否需要自己确认，也不知道失败后还能做什么。</p><p><strong>判断与落地：</strong>把“运行日志”转成“可行动的任务过程”：将同类操作聚合、在最终答复开始时收束已完成过程，并明确保留待处理的确认、提问和错误状态；同时定义子任务层级、取消／失败后的恢复动作，以及画布操作到 Agent 上下文的回流。</p></div><div class="problem"><h5>工具确认与用户控制</h5><p><strong>问题：</strong>通用工具确认会把底层参数直接交给用户；用户既难理解差异，也无法判断确认后会改变什么。</p><p><strong>判断与落地：</strong>以“用户是否理解选择、是否能感知结果变化”为展示标准，重做确认时机与参数层级；为模式切换、确认触发和工具成败建立事件口径，使后续能用真实使用数据复盘人工干预与任务闸门。</p></div></section>
+          <section class="group"><h4>MiniMax Hub｜Session-Eval</h4><div class="problem"><h5>真实会话评测与校准</h5><p><strong>问题：</strong>Hub 每天产生约 1 万条真实会话，团队很难从海量记录中稳定找出影响任务完成的失败案例；仅有总分也无法说明问题发生在哪一步。</p><p><strong>判断与落地：</strong>设计 11 个行为与对话信号，逐层筛出高风险会话进入评测；再把过程质量拆为 19 条可验证检查项和 5 个维度，要求每项结论返回对应证据，并落地人工复核、标签与校准工作台，让问题可以被定位、讨论和持续回归。</p></div></section>
+          <section class="group"><h4>MiniMax Hub｜AI-Native 产品交付</h4><div class="problem"><h5>团队复用的方案验证</h5><p><strong>问题：</strong>复杂交互方案往往停留在口头讨论或静态稿，团队难以在同一语境下比较信息层级、边界状态和真实操作成本。</p><p><strong>判断与落地：</strong>沉淀可复用的 UI／UX 方案对比 skill：把候选方向快速转为并排、可操作的原型，再结合测试验证关键状态；团队据此讨论取舍，而不是围绕抽象描述反复对齐。</p></div></section>
+          <section class="group"><h4>海螺 AI App</h4><div class="problem"><h5>多模态创作链路</h5><p><strong>问题：</strong>不同生成能力的输入、结果和可编辑方式差异很大，用户难以把模型能力直接转成一条连续的创作流程。</p><p><strong>判断与落地：</strong>统筹 10 款生成模型 API 的交互规划与协同接入，将视频超分、补帧、重绘涂抹和智能分镜等能力按创作任务组织，推动其进入可理解、可操作的 App 创作链路。</p></div><div class="problem"><h5>订阅体验与商业化</h5><p><strong>问题：</strong>订阅权益与 SKU 展示分散，用户难在付费决策时理解不同方案的价值和差异。</p><p><strong>判断与落地：</strong>主导订阅体验与 SKU 展示重构，以动态实验和灰度数据持续调整表达与转化路径；业务记录显示全量上线首日增长超过 50%，当月 App 收入约 3 倍增长。</p></div></section>
+        </article>
+        <article class="item"><header><h3>UMass Boston｜技术产品经理</h3><time>2025.08—2025.11</time></header><div class="problem"><h5>Agent 网页开发工作流</h5><p><strong>问题：</strong>艺术节官网有 200+ 页面，既有信息架构让用户查找活动信息耗时，完整改版的原计划周期也难以满足上线节奏。</p><p><strong>判断与落地：</strong>在既有设计系统约束下，用 AI Agent 辅助完成页面重构与发布流程；将计划周期从 8 周缩短至 3 周，用户信息查找时间由 3.2 分钟降至 1.1 分钟，跳出率由 58% 降至 35%。</p></div></article>
+        <article class="item"><header><h3>Harvard FAS CAMLab｜产品经理</h3><time>2023.09—2025.07</time></header><div class="problem"><h5>产品设计与用户增长</h5><p><strong>问题：</strong>MR 学习平台存在可访问性与理解门槛，课程内容也缺少稳定的用户触达和增长路径。</p><p><strong>判断与落地：</strong>通过 25 次访谈、140 份问卷和 5 轮实验定位并迭代核心流程；项目记录显示用户满意度达 90%、课程完成率提升 20%。另制定暑期课程增长策略，两个月完成 Instagram 从 0 到 1500 粉丝冷启动。</p></div></article>
+      </div></section>
+      <section class="section"><h2>代表项目</h2><article class="item"><header><h3>NeurIPS 2024｜RECITYGEN</h3><time>2023.05—2024.02</time></header><div class="problem"><h5>NeurIPS 2024 Creative AI Track</h5><p><strong>问题：</strong>传统城市设计工具的表达门槛高，非专业用户难以把空间意见转化为可讨论的设计方案。</p><p><strong>判断与落地：</strong>集成 Diffusion 与 Segment Anything Model，以自然语言和可视化交互支持方案生成与编辑；项目入选 NeurIPS 2024 Creative AI Track，并于温哥华会议现场展示。</p></div></article></section>
+      <section class="section"><h2>教育与荣誉</h2><div class="education"><p class="line"><strong>哥伦比亚大学｜计算设计 硕士</strong>　2024.05—2025.11　GPA 3.6 / 4.0（前 10%）　<span class="muted">课程：数据可视化、网页设计、机器学习基础、人机交互等</span></p><p class="line"><strong>中央美术学院｜产品设计 本科</strong>　2020.09—2024.05　GPA 3.61 / 4.0（前 5%）　<span class="muted">课程：UI/UX、参数化设计、AI 产品策略等</span></p><p class="line">iF Design Award 2025 · OPPO RENOVATORS 全球青年创享计划艺术创新奖</p></div></section>
+    </main>
+  </body>
+</html>
