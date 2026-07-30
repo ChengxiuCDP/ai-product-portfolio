@@ -56,13 +56,13 @@ export default function ResumePage() {
             <ResumeGroup title="MiniMax Hub｜Agent Harness">
               <ResumeProblemSolution
                 title="Agent 任务进度与异常恢复"
-                problem="创作任务会经过思考、工具调用、素材生成和子任务等多个环节；零散过程信息让用户只知道“任务仍在运行”，无法判断进度、何时需要介入，也不知道失败后如何继续。"
-                solution="围绕用户任务状态而非内部消息类型重组过程呈现：聚合可忽略的重复操作，在完成时收束已结束过程，保留待处理的确认、提问和错误；同时明确子任务层级、取消／失败后的恢复动作，并让画布修改能回流为 Agent 可理解的上下文。"
+                problem="明确 Hub 的核心创作链路：用户通过对话发起目标，由 Agent 理解规划并调用资产、插件、Skill 与剪辑能力，在画布组织产物、支持持续修改，最终沉淀为可复用资产。现有 Agent 不能充分感知画布变化，用户修改后仍需回到对话手动解释，导致 agent-first 创作闭环断裂。"
+                solution="负责 Agent 对话、任务状态、过程反馈、失败原因与重试／恢复路径，并协调设计和研发推动关键交互落地；通过任务目标与阶段呈现、子任务层级、取消／失败恢复和画布上下文回流，让用户理解 Agent 正在做什么，也能继续追问、补充信息或调整方向。"
               />
               <ResumeProblemSolution
                 title="工具确认与用户控制"
-                problem="Agent 调用工具时，通用确认会直接暴露底层参数；用户难以理解自己需要决定什么，也无法预判确认后会带来哪些结果变化。"
-                solution="按“是否影响用户选择、是否能感知结果变化”重构 ToolConfirm 的触发时机与信息层级，只展示必要的确认信息；补齐模式切换、确认与工具成败的记录，为后续基于真实使用判断人工介入和任务闸门是否有效提供依据。"
+                problem="长任务和复杂工具链会同时产生规划、执行、普通消息与待确认操作；如果按底层日志平铺，用户既分不清任务进度，也难以在关键节点判断自己需要做什么。"
+                solution="制定过程信息的展示、隐藏与打断规则：将底层工具名称、参数和运行日志翻译为用户语义，聚合同类动作、静默无须关注的过程，同时保留确认、提问、错误和取消等不能被吞掉的状态；按“是否影响用户选择、是否能感知结果变化”重构 ToolConfirm，使用户能确认参数、补充信息或调整方向。"
               />
               <ResumeProblemSolution
                 title="线上真实任务质量评测"
@@ -72,7 +72,7 @@ export default function ResumePage() {
               <ResumeProblemSolution
                 title="AI-Native 产品交付工作流"
                 problem="运营和设计同学的产品想法常以一句需求、截图或未结构化文档出现，研发需要明确的功能边界和可执行的工程输入；我搭建从模糊想法、需求探索到工程可读 PRD 的前段工作流，使关键判断在进入开发前被显式化。"
-                solution="其中，个人主导设计 replicate-ui-prototype：在方向未定、多组件联动或需跨权限沟通时，基于已有组件、design token 和 UI 规范产出可并排比较、可分享的 HTML 原型，帮助团队先完成方案判断再落地。进入 Hub 后，参与研发主导的开发、Review 与 MR Gate 工作流，在既定工程规则下推进方案验证与交付。"
+                solution="其中，个人主导设计 replicate-ui-prototype：在方向未定、多组件联动或需跨权限沟通时，基于已有组件、design token 和 UI 规范产出可并排比较、可分享的 HTML 原型，帮助团队先完成方案判断再落地。进入 Hub 后，参与研发主导的项目级 AI 协作体系：以仓库规则、可执行 Skill、Agent 角色和 MCP 能力共享需求、代码与验证上下文，由 Harness 串联任务分解、实现、测试、Review、MR Gate 与回滚，并在关键决策保留人工审核。"
               />
             </ResumeGroup>
             <ResumeGroup title="海螺 AI">
@@ -87,28 +87,6 @@ export default function ResumePage() {
                 solution="主导订阅体验与 SKU 展示重构，以动态实验和灰度数据持续调整表达与转化路径；业务记录显示全量上线首日增长超过 50%，当月 App 收入约 3 倍增长。"
               />
             </ResumeGroup>
-          </ResumeItem>
-
-          <ResumeItem
-            title="UMass Boston｜技术产品经理"
-            period="2025.08—2025.11"
-          >
-            <ResumeProblemSolution
-              title="Agent 网页开发工作流"
-              problem="艺术节官网有 200+ 页面，既有信息架构让用户查找活动信息耗时，完整改版的原计划周期也难以满足上线节奏。"
-              solution="在既有设计系统约束下，用 AI Agent 辅助完成页面重构与发布流程；将计划周期从 8 周缩短至 3 周，用户信息查找时间由 3.2 分钟降至 1.1 分钟，跳出率由 58% 降至 35%。"
-            />
-          </ResumeItem>
-
-          <ResumeItem
-            title="Harvard FAS CAMLab｜产品经理"
-            period="2023.09—2025.07"
-          >
-            <ResumeProblemSolution
-              title="产品设计与用户增长"
-              problem="MR 学习平台存在可访问性与理解门槛，课程内容也缺少稳定的用户触达和增长路径。"
-              solution="通过 25 次访谈、140 份问卷和 5 轮实验定位并迭代核心流程；项目记录显示用户满意度达 90%、课程完成率提升 20%。另制定暑期课程增长策略，两个月完成 Instagram 从 0 到 1500 粉丝冷启动。"
-            />
           </ResumeItem>
         </ResumeSection>
 
