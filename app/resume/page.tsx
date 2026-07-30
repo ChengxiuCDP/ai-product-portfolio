@@ -39,7 +39,7 @@ export default function ResumePage() {
           <h2>个人简介</h2>
           <p>
             AI 产品经理，聚焦将模型能力转化为可理解、可控制、可评估的真实产品体验；
-            有 Agent 过程设计、线上 Session 评测、多模态产品化与 AI 辅助交付经验。
+            有 Agent 过程体验设计、线上真实 Session 评测、多模态产品化与 AI‑Native 产品交付经验。
           </p>
           <div className="resume-tags">
             {coreCapabilities.map((capability) => (
@@ -56,30 +56,26 @@ export default function ResumePage() {
             <ResumeGroup title="MiniMax Hub｜Agent Harness">
               <ResumeProblemSolution
                 title="Agent 任务进度与异常恢复"
-                problem="多步骤任务执行时，用户只能看到零散工具日志，无法判断当前进展、是否需要自己确认，也不知道失败后还能做什么。"
-                solution="判断是把“运行日志”转成“可行动的任务过程”：将同类操作聚合、在最终答复开始时收束已完成过程，并明确保留待处理的确认、提问和错误状态；同时定义子任务层级、取消／失败后的恢复动作，以及画布操作到 Agent 上下文的回流。"
+                problem="创作任务会经过思考、工具调用、素材生成和子任务等多个环节；零散过程信息让用户只知道“任务仍在运行”，无法判断进度、何时需要介入，也不知道失败后如何继续。"
+                solution="围绕用户任务状态而非内部消息类型重组过程呈现：聚合可忽略的重复操作，在完成时收束已结束过程，保留待处理的确认、提问和错误；同时明确子任务层级、取消／失败后的恢复动作，并让画布修改能回流为 Agent 可理解的上下文。"
               />
               <ResumeProblemSolution
                 title="工具确认与用户控制"
-                problem="通用工具确认会把底层参数直接交给用户；用户既难理解差异，也无法判断确认后会改变什么。"
-                solution="以“用户是否理解选择、是否能感知结果变化”为展示标准，重做确认时机与参数层级；为模式切换、确认触发和工具成败建立事件口径，使后续能用真实使用数据复盘人工干预与任务闸门。"
+                problem="Agent 调用工具时，通用确认会直接暴露底层参数；用户难以理解自己需要决定什么，也无法预判确认后会带来哪些结果变化。"
+                solution="按“是否影响用户选择、是否能感知结果变化”重构 ToolConfirm 的触发时机与信息层级，只展示必要的确认信息；补齐模式切换、确认与工具成败的记录，为后续基于真实使用判断人工介入和任务闸门是否有效提供依据。"
               />
-            </ResumeGroup>
-            <ResumeGroup title="MiniMax Hub｜Session-Eval">
               <ResumeProblemSolution
                 title="线上真实任务质量评测"
-                problem="Hub 每天产生约 1 万条真实会话，团队很难从海量记录中稳定找出影响任务完成的失败案例；仅有总分也无法说明问题发生在哪一步。"
-                solution="设计 11 个行为与对话信号，逐层筛出高风险会话进入评测；再把过程质量拆为 19 条可验证检查项和 5 个维度，要求每项结论返回对应证据，并落地人工复核、标签与校准工作台，让问题可以被定位、讨论和持续回归。"
+                problem="早期评测主要依赖 benchmark 模拟任务和人工查看最终视频／图片产物，能够判断结果质量，却难以持续发现真实创作过程中的问题；在线上每天约 1 万条真实 Session 中，团队也缺少稳定筛选、回看和讨论案例的工作台。"
+                solution="基于真实 Session 搭建评测工作台，完成问题 case 筛选、过程与结果评测、结构化标注和人工复核；设计 11 个筛选信号、19 条可验证 check 与 5 维派生分，并将证据定位和标签回流接入同一流程，把用户数据转成可定位的能力短板和迭代优先级，形成“真实任务→评测判断→问题归因→Agent 改进→再验证”的闭环。"
               />
-            </ResumeGroup>
-            <ResumeGroup title="MiniMax Hub｜AI-Native 产品交付">
               <ResumeProblemSolution
-                title="AI-Native 交互方案验证"
-                problem="复杂交互方案往往停留在口头讨论或静态稿，团队难以在同一语境下比较信息层级、边界状态和真实操作成本。"
-                solution="沉淀可复用的 UI／UX 方案对比 skill：把候选方向快速转为并排、可操作的原型，再结合测试验证关键状态；团队据此讨论取舍，而不是围绕抽象描述反复对齐。"
+                title="AI-Native 产品交付工作流"
+                problem="运营和设计同学的产品想法常以一句需求、截图或未结构化文档出现，研发需要明确的功能边界和可执行的工程输入；我搭建从模糊想法、需求探索到工程可读 PRD 的前段工作流，使关键判断在进入开发前被显式化。"
+                solution="其中，个人主导设计 replicate-ui-prototype：在方向未定、多组件联动或需跨权限沟通时，基于已有组件、design token 和 UI 规范产出可并排比较、可分享的 HTML 原型，帮助团队先完成方案判断再落地。进入 Hub 后，参与研发主导的开发、Review 与 MR Gate 工作流，在既定工程规则下推进方案验证与交付。"
               />
             </ResumeGroup>
-            <ResumeGroup title="海螺 AI App">
+            <ResumeGroup title="海螺 AI">
               <ResumeProblemSolution
                 title="多模态创作链路"
                 problem="不同生成能力的输入、结果和可编辑方式差异很大，用户难以把模型能力直接转成一条连续的创作流程。"

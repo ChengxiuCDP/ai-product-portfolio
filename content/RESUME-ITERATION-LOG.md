@@ -14,7 +14,7 @@
 
 ### 内容与结构
 
-- 不删除已经确认的一级产品线标题。
+- 不删除已经确认的一级产品线标题。MiniMax 就业经历仅保留“MiniMax Hub｜Agent Harness”与“海螺 AI”两条总产品线；Hub 下以模块 subtitle 区分 Harness、Session‑Eval 与 AI‑Native 工作。
 - 不删除模块 subtitle。模块标题用于让招聘者快速扫描每个子项目的重点。
 - 每个模块保持“模块标题 + 两段自然正文”：第一段交代真实用户、业务或协作问题；第二段交代判断、落地和结果。
 - 正文不自动添加“问题：”“判断与落地：”等机械前缀。
@@ -85,8 +85,8 @@
 
 ## 4. 单一来源与三种输出
 
-- 内容唯一来源：app/resume/page.tsx。
-- 可读 Markdown 镜像：content/尹承修_新版简历.md。
+- 内容定稿稿：content/尹承修_新版简历.md；经确认后同步至 app/resume/page.tsx。
+- 最终网页渲染源：app/resume/page.tsx。
 - PDF 视觉投递版：/resume 使用同一 JSX，通过 @media print 处理 A4、分页和联系方式。
 - DOCX 网申默认版：单栏、普通标题、连续文本，不使用表格、文本框或复杂浮动布局。
 - TXT 解析备用版：保留公司、职位、时间、产品线、模块标题和正文顺序，不依赖颜色、加粗或布局。
@@ -108,11 +108,9 @@
 - MiniMax Hub｜Agent Harness
   - Agent 任务进度与异常恢复
   - 工具确认与用户控制
-- MiniMax Hub｜Session-Eval
   - 线上真实任务质量评测
-- MiniMax Hub｜AI-Native 产品交付
-  - AI-Native 交互方案验证
-- 海螺 AI App
+  - AI-Native 产品交付工作流
+- 海螺 AI
   - 多模态创作链路
   - 订阅体验与商业化
 

@@ -71,14 +71,14 @@ test("renders every project narrative and the public resume", async () => {
       /NeurIPS 2024｜RECITYGEN/,
       /Creative AI Track/,
       /MiniMax Hub｜Agent Harness/,
-      /MiniMax Hub｜Session-Eval/,
-      /多步骤任务执行时/,
-      /通用工具确认/,
+      /海螺 AI/,
+      /创作任务会经过思考、工具调用、素材生成和子任务/,
+      /Agent 调用工具时，通用确认会直接暴露底层参数/,
       /子任务层级/,
-      /模式切换、确认触发/,
-      /11 个行为与对话信号/,
-      /19 条可验证检查项/,
-      /UI／UX 方案对比 skill/,
+      /模式切换、确认与工具成败/,
+      /11 个筛选信号/,
+      /19 条可验证 check/,
+      /replicate-ui-prototype/,
       /Agent 任务进度与异常恢复/,
       /工具确认与用户控制/,
       /Agent 过程体验设计/,
@@ -100,6 +100,9 @@ test("renders every project narrative and the public resume", async () => {
       path,
     );
     if (path === "/projects/agent-harness") {
+      assert.match(html, /用户任务语义/, path);
+      assert.match(html, /折叠与打断状态矩阵/, path);
+      assert.match(html, /Confirm|Question|Error/, path);
       assert.doesNotMatch(html, /主导体验定义/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       for (const chapter of [
@@ -119,6 +122,10 @@ test("renders every project narrative and the public resume", async () => {
       }
     }
     if (path === "/projects/session-eval") {
+      assert.match(html, /评分方法对比/, path);
+      assert.match(html, /评测维度/, path);
+      assert.match(html, /同意命中/, path);
+      assert.match(html, /初筛规则版本/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       for (const chapter of [
         "01｜业务场景与任务",
@@ -137,6 +144,9 @@ test("renders every project narrative and the public resume", async () => {
       }
     }
     if (path === "/projects/ai-native-delivery") {
+      assert.match(html, /AI-Native 六步交付流程/, path);
+      assert.match(html, /工具箱/, path);
+      assert.match(html, /AI-Native 四层架构/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       for (const chapter of [
         "01｜业务场景与任务",
