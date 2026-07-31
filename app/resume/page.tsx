@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 };
 
 const coreCapabilities = [
-  "Agent 过程体验设计",
-  "工具确认与用户控制",
-  "Agent 质量评测与校准",
-  "AI-Native 产品交付",
-  "多模态产品化",
+  "Agent Loop & Tool Use",
+  "Context Engineering",
+  "Human-in-the-Loop",
+  "LLM-as-a-Judge & Human Calibration",
+  "Vibe Coding",
 ];
 
 export default function ResumePage() {
@@ -27,7 +27,7 @@ export default function ResumePage() {
         <header className="resume-header">
           <div>
             <h1>尹承修</h1>
-            <p>AI 产品经理｜Agent 体验 · 质量评测 · 多模态产品化</p>
+            <p>AI 产品经理｜Agent Harness · AI Evals · AI‑Native Product</p>
           </div>
           <div className="resume-contact">
             <span>网站公开版</span>
@@ -38,8 +38,8 @@ export default function ResumePage() {
         <section className="resume-summary">
           <h2>个人简介</h2>
           <p>
-            AI 产品经理，聚焦将模型能力转化为可理解、可控制、可评估的真实产品体验；
-            有 Agent 过程体验设计、线上真实 Session 评测、多模态产品化与 AI‑Native 产品交付经验。
+            AI 产品经理，聚焦将模型的规划、工具调用和生成能力转化为可完成、可持续修改的真实创作任务；
+            以线上行为信号、人工复核和版本验证定义质量，并通过 AI 协作工作流将产品判断快速推进到可用交付。
           </p>
           <div className="resume-tags">
             {coreCapabilities.map((capability) => (
@@ -55,24 +55,33 @@ export default function ResumePage() {
           >
             <ResumeGroup title="MiniMax Hub｜Agent Harness">
               <ResumeProblemSolution
-                title="Agent 任务进度与异常恢复"
-                problem="明确 Hub 的核心创作链路：用户通过对话发起目标，由 Agent 理解规划并调用资产、插件、Skill 与剪辑能力，在画布组织产物、支持持续修改，最终沉淀为可复用资产。现有 Agent 不能充分感知画布变化，用户修改后仍需回到对话手动解释，导致 agent-first 创作闭环断裂。"
-                solution="负责 Agent 对话、任务状态、过程反馈、失败原因与重试／恢复路径，并协调设计和研发推动关键交互落地；通过任务目标与阶段呈现、子任务层级、取消／失败恢复和画布上下文回流，让用户理解 Agent 正在做什么，也能继续追问、补充信息或调整方向。"
+                title="多模态 Agent 创作主链路"
+                paragraphs={[
+                  "1. 明确agent-first闭环：用户通过对话发起目标，由 Agent 理解规划并调用资产、插件、Skill 与剪辑能力，在画布组织产物、支持持续修改，最终沉淀为可复用资产。",
+                  "2. 负责 Agent 对话、任务状态、过程反馈、失败原因与重试／恢复路径，并推动一系列关键需求落地；通过任务目标与阶段呈现、子任务层级、取消／失败恢复和画布上下文回流，让用户轻松理解 Agent 的状态，能确认参数、补充信息或调整方向。",
+                ]}
               />
               <ResumeProblemSolution
-                title="工具确认与用户控制"
-                problem="长任务和复杂工具链会同时产生规划、执行、普通消息与待确认操作；如果按底层日志平铺，用户既分不清任务进度，也难以在关键节点判断自己需要做什么。"
-                solution="制定过程信息的展示、隐藏与打断规则：将底层工具名称、参数和运行日志翻译为用户语义，聚合同类动作、静默无须关注的过程，同时保留确认、提问、错误和取消等不能被吞掉的状态；按“是否影响用户选择、是否能感知结果变化”重构 ToolConfirm，使用户能确认参数、补充信息或调整方向。"
+                title="Agent 信息降噪与可控性"
+                paragraphs={[
+                  "1. 负责复杂工具链、长任务和多 Agent 协作过程的用户可理解性，制定过程信息的展示、隐藏与打断规则：将底层工具名称、参数和运行日志翻译为用户语义，聚合同类动作、静默无须关注的过程。",
+                  "2. 让Agent 充分感知产品层的用户操作，在每轮对话中通过diff注入提高素材、画布节点与 Agent 操作之间的上下文连续性，推动多模态产物的可解释与可控制体验，并从对话过程回到具体创作对象。",
+                ]}
               />
               <ResumeProblemSolution
-                title="线上真实任务质量评测"
-                problem="早期评测主要依赖 benchmark 模拟任务和人工查看最终视频／图片产物，能够判断结果质量，却难以持续发现真实创作过程中的问题；在线上每天约 1 万条真实 Session 中，团队也缺少稳定筛选、回看和讨论案例的工作台。"
-                solution="基于真实 Session 搭建评测工作台，完成问题 case 筛选、过程与结果评测、结构化标注和人工复核；设计 11 个筛选信号、19 条可验证 check 与 5 维派生分，并将证据定位和标签回流接入同一流程，把用户数据转成可定位的能力短板和迭代优先级，形成“真实任务→评测判断→问题归因→Agent 改进→再验证”的闭环。"
+                title="Agent Trace、Rubric 与 Session-Eval 基建"
+                paragraphs={[
+                  "问题：早期评测主要依赖 benchmark 模拟任务和人工查看最终视频／图片产物，能够判断结果质量，却难以持续发现真实创作过程中的问题；在线上每天约 1 万条真实 Session 中，团队也缺少稳定筛选、回看和讨论案例的工作台。",
+                  "落地：基于真实 Session 搭建评测工作台，完成badcase 筛选、trace评测、结构化标注和人工复核；设计 11 个筛选信号、19 条可验证 check构成的rubric，并将证据定位和标签回流接入同一流程，把用户数据转成可定位的能力短板和迭代优先级，形成“真实任务→评测判断→问题归因→Agent 改进→再验证”的闭环。",
+                ]}
               />
               <ResumeProblemSolution
-                title="AI-Native 产品交付工作流"
-                problem="运营和设计同学的产品想法常以一句需求、截图或未结构化文档出现，研发需要明确的功能边界和可执行的工程输入；我搭建从模糊想法、需求探索到工程可读 PRD 的前段工作流，使关键判断在进入开发前被显式化。"
-                solution="其中，个人主导设计 replicate-ui-prototype：在方向未定、多组件联动或需跨权限沟通时，基于已有组件、design token 和 UI 规范产出可并排比较、可分享的 HTML 原型，帮助团队先完成方案判断再落地。进入 Hub 后，参与研发主导的项目级 AI 协作体系：以仓库规则、可执行 Skill、Agent 角色和 MCP 能力共享需求、代码与验证上下文，由 Harness 串联任务分解、实现、测试、Review、MR Gate 与回滚，并在关键决策保留人工审核。"
+                title="AI-Native 产品迭代工作流"
+                paragraphs={[
+                  "1. 搭建从模糊想法、需求探索到工程可读 PRD 的前段工作流，使非产品同学的需求可以结构化，交付给研发明确的功能边界和可执行的工程输入。",
+                  "2. 参与研发主导的项目级 AI 协作体系：以仓库规则、可执行 Skill、Agent 角色和 MCP 能力共享需求、代码与验证上下文，由 Harness 串联任务分解、实现、测试、Review、MR Gate 与回滚，并在关键决策保留最终人工审核。",
+                  "3. 个人主导replicate-ui-prototype：在方向未定、多组件联动或需跨权限沟通时，基于已有组件、design token 和 UI 规范产出可并排比较、可分享的 HTML 原型并一键部署到内网链接，帮助团队快速对齐方案。",
+                ]}
               />
             </ResumeGroup>
             <ResumeGroup title="海螺 AI">
@@ -92,13 +101,12 @@ export default function ResumePage() {
 
         <ResumeSection title="代表项目">
           <ResumeItem
-            title="NeurIPS 2024｜RECITYGEN"
-            period="2023.05—2024.02"
+            title="NeurIPS｜RECITYGEN"
           >
             <ResumeProblemSolution
               title="NeurIPS 2024 Creative AI Track"
               problem="传统城市设计工具的表达门槛高，非专业用户难以把空间意见转化为可讨论的设计方案。"
-              solution="集成 Diffusion 与 Segment Anything Model，以自然语言和可视化交互支持方案生成与编辑；项目入选 NeurIPS 2024 Creative AI Track，并于温哥华会议现场展示。"
+              solution="集成 Diffusion 与 Segment Anything Model，以自然语言和可视化交互支持方案生成与编辑；论文入选 NeurIPS，于2024年12月温哥华会议现场session5&6进行了两轮演讲。"
             />
           </ResumeItem>
         </ResumeSection>
@@ -155,14 +163,14 @@ function ResumeItem({
   children,
 }: {
   title: string;
-  period: string;
+  period?: string;
   children: React.ReactNode;
 }) {
   return (
     <article className="resume-item">
       <header>
         <h3>{title}</h3>
-        <span>{period}</span>
+        {period ? <span>{period}</span> : null}
       </header>
       {children}
     </article>
@@ -188,16 +196,21 @@ function ResumeProblemSolution({
   title,
   problem,
   solution,
+  paragraphs,
 }: {
   title: string;
-  problem: string;
-  solution: string;
+  problem?: string;
+  solution?: string;
+  paragraphs?: string[];
 }) {
+  const content = paragraphs ?? [problem, solution].filter(Boolean);
+
   return (
     <div className="resume-problem-solution">
       <h5>{title}</h5>
-      <p>{problem}</p>
-      <p>{solution}</p>
+      {content.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
     </div>
   );
 }

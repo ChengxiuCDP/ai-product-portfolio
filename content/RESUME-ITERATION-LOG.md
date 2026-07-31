@@ -26,7 +26,7 @@
 - 不新增未经材料支持的指标、上线状态、模型能力或个人职责。
 - 指标需要保留来源限定，例如“业务记录显示”“项目记录显示”。
 - 不把团队交付、后续工程实现或协作成果写成个人独立完成。
-- 不把 RECITYGEN 的“入选 Creative AI Track 并现场展示”扩写成“正式发表”，除非有可核对的正式材料。
+- RECITYGEN 已有可核对的 NeurIPS 2024 邀请函与 Short Presentation 元数据，可表述为“论文入选 NeurIPS，并于 2024 年 12 月温哥华会议 Session 5、6 完成两轮演讲”。
 - 不将海螺 AI App 的多模态和商业化成果归入 MiniMax Hub Harness。
 
 ### 术语与表达
@@ -106,10 +106,10 @@
 当前 MiniMax 模块：
 
 - MiniMax Hub｜Agent Harness
-  - Agent 任务进度与异常恢复
-  - 工具确认与用户控制
-  - 线上真实任务质量评测
-  - AI-Native 产品交付工作流
+  - 多模态 Agent 创作主链路
+  - Agent 信息降噪与可控性
+  - Agent Trace、Rubric 与 Session-Eval 基建
+  - AI-Native 产品迭代工作流
 - 海螺 AI
   - 多模态创作链路
   - 订阅体验与商业化
