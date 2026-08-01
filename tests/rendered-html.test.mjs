@@ -68,25 +68,38 @@ test("renders every project narrative and the public resume", async () => {
       "/resume",
       /打印版显示联系方式/,
       /返回作品集/,
-      /NeurIPS｜RECITYGEN/,
-      /Creative AI Track/,
+      /NeurIPS 2024｜Creative AI Track/,
+      /RECITYGEN 是一个集成 Diffusion 与 Segment Anything Model 的 AIGC 设计工具/,
+      /「创造性人工智能」分会场 session 5&amp;6 连续两天进行演讲/,
       /论文入选 NeurIPS/,
-      /session5&amp;6进行了两轮演讲/,
       /MiniMax Hub｜Agent Harness/,
       /海螺 AI/,
       /AI 产品经理｜Agent Harness · AI Evals · AI‑Native Product/,
-      /Agent Loop &amp; Tool Use/,
+      /class="resume-tags"><span>Agent Loop &amp; Tool Use<\/span><span>Context Engineering<\/span><span>Vibe Coding<\/span><span>多模态 Agent<\/span><span>Agent 产品体验设计<\/span>/,
+      /class="resume-paragraph-marker">·<\/span>/,
+      /class="resume-paragraph-marker">问题：<\/span>/,
+      /class="resume-paragraph-marker">落地：<\/span>/,
+      /Context Engineering/,
+      /Agent 产品体验设计/,
       /多模态 Agent 创作主链路/,
-      /agent-first闭环/,
+      /agent-first 创作闭环/,
       /子任务层级/,
       /Agent 信息降噪与可控性/,
+      /长任务与子任务协作过程/,
       /过程信息的展示、隐藏与打断规则/,
-      /11 个筛选信号/,
+      /仅展示需用户理解或介入的信息/,
+      /真实用户数据回流与 Agent 迭代/,
+      /最终产物（outcome）/,
+      /任务过程（trace）/,
+      /评测标准（rubric）/,
+      /11 个信号筛选待评 case/,
       /19 条可验证 check/,
+      /LLM-as-a-Judge 初判与人工复核／校准/,
+      /问题：/,
+      /落地：/,
       /replicate-ui-prototype/,
       /项目级 AI 协作体系/,
-      /LLM-as-a-Judge &amp; Human Calibration/,
-      /Vibe Coding/,
+      /将仓库规则、可执行 Skill、Agent 角色与 MCP 能力纳入需求、实现与验证流程/,
       /主修课程：/,
     ],
   ];
@@ -99,6 +112,23 @@ test("renders every project narrative and the public resume", async () => {
       assert.match(html, expected, path);
     }
     assert.doesNotMatch(html, /15201025762|1452549837@qq\.com/, path);
+    if (path === "/resume") {
+      assert.doesNotMatch(
+        html,
+        /Human-in-the-Loop|Planning &amp; Reasoning|LLM-as-a-Judge &amp; Human Calibration|多 Agent 协作过程|MCP Tool 为需求、代码和验证提供共享上下文/,
+        path,
+      );
+      assert.doesNotMatch(
+        html,
+        /Neural Information Processing Systems 2024 Creative AI Track|NeurIPS｜RECITYGEN|真实 Session Agent Evals/,
+        path,
+      );
+      assert.doesNotMatch(
+        html,
+        /class="resume-paragraph-marker">\d+\.<\/span>/,
+        path,
+      );
+    }
     assert.doesNotMatch(
       html,
       /gitlab|merge request|hilo-|mavis|139b4af|xaminim|user_id|ticket_id|\/Users\//i,
@@ -192,6 +222,30 @@ test("renders every project narrative and the public resume", async () => {
       assert.match(html, /RECITYGEN/, path);
     }
   }
+});
+
+test("keeps the approved resume presentation tokens", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const page = await readFile(new URL("../app/resume/page.tsx", import.meta.url), "utf8");
+
+  for (const token of [
+    "--resume-name-size: 38px",
+    "--resume-summary-size: 11.5px",
+    "--resume-body-size: 11.5px",
+    "--resume-section-label-width: 66px",
+    "--resume-section-gap: 12px",
+    "--resume-item-gap: 12px",
+    "grid-template-columns: 24px 1fr",
+    "column-gap: 6px",
+    "white-space: nowrap",
+  ]) {
+    assert.match(css, new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), token);
+  }
+
+  assert.match(css, /\.resume-header \{[\s\S]*border-bottom: 1px solid var\(--ink\);/);
+  assert.match(css, /\.resume-sheet > \.resume-section:last-child \{[\s\S]*border-bottom: 0;/);
+  assert.match(css, /\.resume-item--representative-project h3 \{[\s\S]*font-size: var\(--resume-module-title-size\);[\s\S]*font-weight: 700;[\s\S]*line-height: 1\.35;/);
+  assert.match(page, /className="resume-item--representative-project"/);
 });
 
 test("keeps the interactive evidence catalogs complete", async () => {

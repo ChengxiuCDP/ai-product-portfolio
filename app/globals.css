@@ -758,37 +758,42 @@ a {
   --resume-sheet-max-width: 920px; /* 屏幕上简历纸面最大宽度 */
   --resume-sheet-padding-x: 46px; /* 纸面左右内边距 */
   --resume-sheet-padding-bottom: 38px; /* 纸面底部留白 */
-  --resume-header-padding-top: 34px; /* 姓名区顶部留白 */
-  --resume-header-padding-bottom: 22px; /* 姓名区到底部粗线的距离 */
+  --resume-header-padding-top: 26px; /* 姓名区顶部留白 */
+  --resume-header-padding-bottom: 16px; /* 姓名区到底部分隔线的距离 */
   --resume-header-gap: 28px; /* 姓名与右侧联系提示之间的最小距离 */
-  --resume-section-padding-y: 12px; /* 每个 section 上下留白：调小可压缩一页 */
-  --resume-section-label-width: 100px; /* 左侧“工作经历”等 section label 宽度 */
-  --resume-section-gap: 16px; /* 左侧 section label 与右侧“正文区”的横向间距 */
-  --resume-item-gap: 10px; /* 两段独立经历之间的纵向间距 */
-  --resume-group-gap: 6px; /* MiniMax 内相邻产品线模块之间的间距 */
-  --resume-name-size: 46px; /* 姓名字号 */
+  --resume-accent: #4682B4; /* 简历页唯一强调色 */
+  --resume-section-padding-y: 8px; /* 每个 section 上下留白：调小可压缩一页 */
+  --resume-section-label-width: 66px; /* 左侧“工作经历”等 section label 宽度 */
+  --resume-section-gap: 12px; /* 左侧 section label 与右侧“正文区”的横向间距 */
+  --resume-item-gap: 12px; /* 两段独立经历之间的纵向间距 */
+  --resume-group-gap: 4px; /* MiniMax 内相邻产品线模块之间的间距 */
+  --resume-name-size: 38px; /* 姓名字号 */
   --resume-header-subtitle-size: 16px; /* 姓名下方职位标题字号 */
   --resume-section-label-size: 11px; /* 左侧 section label 字号 */
   --resume-item-title-size: 13px; /* 公司／项目名称字号 */
   --resume-period-size: 10px; /* 右侧时间字号 */
-  --resume-group-label-size: var(--resume-section-label-size); /* 一级产品线与“工作经历”等 section label 同字号 */
-  --resume-group-label-color: var(--blue); /* 一级产品线与 section label 同色 */
-  --resume-module-title-size: 11px; /* 加粗模块标题字号，如“过程呈现与状态收束” */
-  --resume-summary-size: 11px; /* 个人简介字号 */
-  --resume-body-size: 11px; /* 经历、项目、教育正文的字号 */
-  --resume-body-line-height: 1.48; /* 正文行距；压缩时建议不低于 1.4 */
+  --resume-group-label-size: 14px; /* 一级产品线标题：明显高于模块标题与正文 */
+  --resume-group-label-color: var(--resume-accent); /* 一级产品线与 section label 同色 */
+  --resume-module-title-size: 12px; /* 模块标题字号，如“Agent 信息降噪与可控性” */
+  --resume-summary-size: 11.5px; /* 个人简介字号 */
+  --resume-body-size: 11.5px; /* 经历、项目、教育正文的字号 */
+  --resume-body-line-height: 1.42; /* 正文行距；压缩时建议不低于 1.4 */
   --resume-tag-size: 9px; /* 能力标签字号 */
   --resume-contact-size: 10px; /* 右上角公开／打印联系方式提示字号 */
   --resume-list-indent: 14px; /* 项目符号左缩进 */
-  --resume-list-top: 4px; /* 加粗模块标题与第一条 bullet 的间距 */
-  --resume-paragraph-gap: 3px; /* 连续正文段的默认段后间距 */
-  --resume-tag-gap: 6px; /* 个人简介能力标签之间的间距 */
-  --resume-tag-padding-y: 4px; /* 能力标签上下内边距 */
-  --resume-tag-padding-x: 6px; /* 能力标签左右内边距 */
+  --resume-list-top: 2px; /* 加粗模块标题与第一条 bullet 的间距 */
+  --resume-paragraph-gap: 2px; /* 连续正文段的默认段后间距 */
+  --resume-tag-gap: 4px; /* 个人简介能力标签之间的间距 */
+  --resume-tag-padding-y: 2px; /* 能力标签上下内边距 */
+  --resume-tag-padding-x: 5px; /* 能力标签左右内边距 */
 
   min-height: 100vh;
   padding: 20px 0 56px; /* 页面在灰色背景中的上下留白 */
   background: #ddddd5;
+}
+
+.resume-page .wordmark span {
+  color: var(--resume-accent);
 }
 
 .resume-actions {
@@ -816,7 +821,7 @@ a {
   display: flex;
   justify-content: space-between;
   gap: var(--resume-header-gap);
-  border-bottom: 3px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
 }
 
 .resume-header h1 {
@@ -850,18 +855,22 @@ a {
   border-bottom: 1px solid var(--ink);
 }
 
+.resume-sheet > .resume-section:last-child {
+  border-bottom: 0;
+}
+
 .resume-summary h2,
 .resume-section > h2 {
   margin: 0;
   font: 700 var(--resume-section-label-size) / 1.2 var(--mono);
-  color: var(--blue);
+  color: var(--resume-accent);
   text-transform: uppercase;
 }
 
 .resume-summary > p {
   margin: 0;
   font-size: var(--resume-summary-size);
-  line-height: 1.55;
+  line-height: 1.45;
 }
 
 .resume-tags {
@@ -892,6 +901,12 @@ a {
   font-size: var(--resume-item-title-size);
 }
 
+.resume-item--representative-project h3 {
+  font-size: var(--resume-module-title-size);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
 .resume-item header span {
   flex: none;
   font: 600 var(--resume-period-size) / 1.5 var(--mono);
@@ -915,7 +930,7 @@ a {
 }
 
 .resume-group h4 {
-  margin: 0;
+  margin: 3px 0 2px;
   color: var(--resume-group-label-color);
   font: 700 var(--resume-group-label-size) / 1.35 var(--mono);
   letter-spacing: -0.01em;
@@ -928,7 +943,22 @@ a {
 .resume-problem-solution h5 {
   margin: 3px 0 1px;
   font-size: var(--resume-module-title-size);
+  font-weight: 700;
   line-height: 1.35;
+}
+
+.resume-problem-solution p {
+  margin-bottom: var(--resume-paragraph-gap);
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  column-gap: 6px;
+}
+
+.resume-paragraph-marker {
+  color: var(--ink);
+  font: 700 10px / var(--resume-body-line-height) var(--mono);
+  text-align: left;
+  white-space: nowrap;
 }
 
 .resume-problem-solution p + p {
