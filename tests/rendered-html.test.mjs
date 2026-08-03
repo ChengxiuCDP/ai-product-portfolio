@@ -66,41 +66,53 @@ test("renders every project narrative and the public resume", async () => {
     ],
     [
       "/resume",
-      /打印版显示联系方式/,
       /返回作品集/,
+      /src="\/resume-avatar.png"/,
+      /alt="尹承修职业头像"/,
+      /电话／微信：<\/strong>\+86 15201025762/,
+      /邮箱：<\/strong>1452549837@qq\.com/,
+      /年龄：<\/strong>24/,
       /NeurIPS 2024｜Creative AI Track/,
       /RECITYGEN 是一个集成 Diffusion 与 Segment Anything Model 的 AIGC 设计工具/,
-      /「创造性人工智能」分会场 session 5&amp;6 连续两天进行演讲/,
-      /论文入选 NeurIPS/,
+      /于 2024 年 12 月温哥华现场「创造性人工智能」session5&amp;6 进行论文演讲/,
       /MiniMax Hub｜Agent Harness/,
       /海螺 AI/,
       /AI 产品经理｜Agent Harness · AI Evals · AI‑Native Product/,
       /class="resume-tags"><span>Agent Loop &amp; Tool Use<\/span><span>Context Engineering<\/span><span>Vibe Coding<\/span><span>多模态 Agent<\/span><span>Agent 产品体验设计<\/span>/,
-      /class="resume-paragraph-marker">·<\/span>/,
-      /class="resume-paragraph-marker">问题：<\/span>/,
-      /class="resume-paragraph-marker">落地：<\/span>/,
+      /class="resume-paragraph-marker resume-paragraph-marker--bullet">·<\/span>/,
+      /class="resume-paragraph-marker resume-paragraph-marker--label">问题：<\/span>/,
+      /class="resume-paragraph-marker resume-paragraph-marker--label">落地：<\/span>/,
       /Context Engineering/,
       /Agent 产品体验设计/,
+      /聚焦 Agent 产品体验、真实用户数据闭环与多模态产品化/,
+      /哥伦比亚大学｜计算机设计硕士（交叉学科）/,
       /多模态 Agent 创作主链路/,
-      /agent-first 创作闭环/,
+      /<strong>agent-first 创作闭环<\/strong>/,
       /子任务层级/,
       /Agent 信息降噪与可控性/,
       /长任务与子任务协作过程/,
-      /过程信息的展示、隐藏与打断规则/,
+      /过程信息的<strong>展示、隐藏与打断规则<\/strong>/,
       /仅展示需用户理解或介入的信息/,
-      /真实用户数据回流与 Agent 迭代/,
-      /最终产物（outcome）/,
-      /任务过程（trace）/,
-      /评测标准（rubric）/,
-      /11 个信号筛选待评 case/,
-      /19 条可验证 check/,
-      /LLM-as-a-Judge 初判与人工复核／校准/,
+      /Agent Eval 基建/,
+      /原 Benchmark 仅模拟重点任务、由人工比较最终产物/,
+      /品类负责人复盘线上记录依赖离线表/,
+      /传统日志将对话、任务、素材与多媒体产物割裂/,
+      /从 0 到 1 主导产品方案：包括评测、信息架构及关键交互/,
+      /用户对话session整合为可查看、可筛选、可回放的评测资产/,
+      /<strong>11 个信号<\/strong>初筛 500 条待评 Session／天/,
+      /<strong>5 个评测维度、细化为 19 条可追溯 check 的 Rubric<\/strong>/,
+      /<strong>LLM-as-a-Judge<\/strong> 初判，并结合人工复核与证据定位校准评分/,
       /问题：/,
       /落地：/,
       /replicate-ui-prototype/,
+      /自动适配开发仓库组件、Design-spec 等规范，一键内网部署高保真 HTML 交互原型/,
       /项目级 AI 协作体系/,
       /将仓库规则、可执行 Skill、Agent 角色与 MCP 能力纳入需求、实现与验证流程/,
-      /主修课程：/,
+      /AIGC 基础体验与多模态模型落地/,
+      /<strong>20\+前沿生成式模型 API<\/strong>/,
+      /App 商业化体系重构/,
+      /动态 A\/B 测试/,
+      /<strong>全量上线首日增长超过 50%<\/strong>/,
     ],
   ];
 
@@ -111,7 +123,9 @@ test("renders every project narrative and the public resume", async () => {
     for (const expected of expectedPatterns) {
       assert.match(html, expected, path);
     }
-    assert.doesNotMatch(html, /15201025762|1452549837@qq\.com/, path);
+    if (path !== "/resume") {
+      assert.doesNotMatch(html, /15201025762|1452549837@qq\.com/, path);
+    }
     if (path === "/resume") {
       assert.doesNotMatch(
         html,
@@ -120,7 +134,7 @@ test("renders every project narrative and the public resume", async () => {
       );
       assert.doesNotMatch(
         html,
-        /Neural Information Processing Systems 2024 Creative AI Track|NeurIPS｜RECITYGEN|真实 Session Agent Evals/,
+        /网站公开版|打印版显示联系方式|Neural Information Processing Systems 2024 Creative AI Track|NeurIPS｜RECITYGEN|线上真实 Session 的 Agent Eval 基建|真实 Session Agent Evals|真实用户数据回流与 Agent 迭代|主修课程：|计算设计 硕士|分会场 session 5&amp;6 连续两天进行演讲|论文入选 NeurIPS|待评 case|高质量用户query|Agent／Knowledge/,
         path,
       );
       assert.doesNotMatch(
@@ -220,6 +234,10 @@ test("renders every project narrative and the public resume", async () => {
     }
     if (path === "/resume") {
       assert.match(html, /RECITYGEN/, path);
+      assert.ok(
+        html.indexOf("Agent Eval 基建") < html.indexOf("多模态 Agent 创作主链路"),
+        "the real-session eval module must lead the MiniMax Hub modules",
+      );
     }
   }
 });
@@ -234,7 +252,10 @@ test("keeps the approved resume presentation tokens", async () => {
     "--resume-body-size: 11.5px",
     "--resume-section-label-width: 66px",
     "--resume-section-gap: 12px",
-    "--resume-item-gap: 12px",
+    "--resume-section-padding-y: 10px",
+    "--resume-item-gap: 16px",
+    "--resume-group-gap: 6px",
+    "--resume-paragraph-gap: 3px",
     "grid-template-columns: 24px 1fr",
     "column-gap: 6px",
     "white-space: nowrap",
@@ -245,6 +266,17 @@ test("keeps the approved resume presentation tokens", async () => {
   assert.match(css, /\.resume-header \{[\s\S]*border-bottom: 1px solid var\(--ink\);/);
   assert.match(css, /\.resume-sheet > \.resume-section:last-child \{[\s\S]*border-bottom: 0;/);
   assert.match(css, /\.resume-item--representative-project h3 \{[\s\S]*font-size: var\(--resume-module-title-size\);[\s\S]*font-weight: 700;[\s\S]*line-height: 1\.35;/);
+  assert.match(css, /\.resume-paragraph-marker \{[\s\S]*font: 700 12px/);
+  assert.match(css, /\.resume-paragraph-marker--label \{[\s\S]*font-size: 11\.5px;/);
+  assert.match(css, /\.education-list \{[\s\S]*gap: 3px;/);
+  assert.match(css, /--resume-header-padding-top: 18px/);
+  assert.match(css, /--resume-contact-height: 44px/);
+  assert.match(css, /--resume-avatar-size: 68px/);
+  assert.match(css, /\.resume-contact \{[\s\S]*display: flex;[\s\S]*justify-content: flex-start;[\s\S]*height: var\(--resume-contact-height\);/);
+  assert.match(css, /\.resume-avatar \{[\s\S]*width: var\(--resume-avatar-size\);[\s\S]*height: var\(--resume-avatar-size\);[\s\S]*border: 0;/);
+  assert.match(css, /@media print \{[\s\S]*\.resume-sheet \{[\s\S]*background: white;/);
+  assert.doesNotMatch(css, /\.resume-contact::after/);
+  assert.match(css, /@media print \{[\s\S]*\.resume-page \{[\s\S]*--resume-section-padding-y: 8px;[\s\S]*--resume-item-gap: 12px;[\s\S]*--resume-group-gap: 4px;[\s\S]*--resume-paragraph-gap: 2px;/);
   assert.match(page, /className="resume-item--representative-project"/);
 });
 

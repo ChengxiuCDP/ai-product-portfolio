@@ -758,17 +758,19 @@ a {
   --resume-sheet-max-width: 920px; /* 屏幕上简历纸面最大宽度 */
   --resume-sheet-padding-x: 46px; /* 纸面左右内边距 */
   --resume-sheet-padding-bottom: 38px; /* 纸面底部留白 */
-  --resume-header-padding-top: 26px; /* 姓名区顶部留白 */
+  --resume-header-padding-top: 18px; /* 姓名、联系方式与头像共享的页首顶部留白 */
   --resume-header-padding-bottom: 16px; /* 姓名区到底部分隔线的距离 */
-  --resume-header-gap: 28px; /* 姓名与右侧联系提示之间的最小距离 */
+  --resume-header-gap: 28px; /* 姓名区与右侧头像之间的最小距离 */
   --resume-accent: #4682B4; /* 简历页唯一强调色 */
-  --resume-section-padding-y: 8px; /* 每个 section 上下留白：调小可压缩一页 */
+  --resume-section-padding-y: 10px; /* 每个 section 上下留白：保留 A4 底部余量，提升分区呼吸感 */
   --resume-section-label-width: 66px; /* 左侧“工作经历”等 section label 宽度 */
   --resume-section-gap: 12px; /* 左侧 section label 与右侧“正文区”的横向间距 */
-  --resume-item-gap: 12px; /* 两段独立经历之间的纵向间距 */
-  --resume-group-gap: 4px; /* MiniMax 内相邻产品线模块之间的间距 */
+  --resume-item-gap: 16px; /* 两段独立经历之间的纵向间距 */
+  --resume-group-gap: 6px; /* MiniMax 内相邻产品线模块之间的间距 */
   --resume-name-size: 38px; /* 姓名字号 */
   --resume-header-subtitle-size: 16px; /* 姓名下方职位标题字号 */
+  --resume-header-subtitle-line-height: 19px; /* 职位定位行高度 */
+  --resume-header-row-gap: 5px; /* 姓名／联系方式行与职位定位行间距 */
   --resume-section-label-size: 11px; /* 左侧 section label 字号 */
   --resume-item-title-size: 13px; /* 公司／项目名称字号 */
   --resume-period-size: 10px; /* 右侧时间字号 */
@@ -779,10 +781,13 @@ a {
   --resume-body-size: 11.5px; /* 经历、项目、教育正文的字号 */
   --resume-body-line-height: 1.42; /* 正文行距；压缩时建议不低于 1.4 */
   --resume-tag-size: 9px; /* 能力标签字号 */
-  --resume-contact-size: 10px; /* 右上角公开／打印联系方式提示字号 */
+  --resume-contact-size: 10px; /* 姓名右侧联系方式字号 */
+  --resume-contact-line-height: 14px; /* 三行联系方式的单行高度 */
+  --resume-contact-height: 44px; /* 三行联系方式（含行间距）的总高度 */
+  --resume-avatar-size: 68px; /* 联系方式 44px + 间距 5px + 职位定位行 19px */
   --resume-list-indent: 14px; /* 项目符号左缩进 */
   --resume-list-top: 2px; /* 加粗模块标题与第一条 bullet 的间距 */
-  --resume-paragraph-gap: 2px; /* 连续正文段的默认段后间距 */
+  --resume-paragraph-gap: 3px; /* 连续正文段的默认段后间距 */
   --resume-tag-gap: 4px; /* 个人简介能力标签之间的间距 */
   --resume-tag-padding-y: 2px; /* 能力标签上下内边距 */
   --resume-tag-padding-x: 5px; /* 能力标签左右内边距 */
@@ -824,26 +829,54 @@ a {
   border-bottom: 1px solid var(--ink);
 }
 
+.resume-header__identity {
+  min-width: 0;
+}
+
+.resume-header__name-row {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+}
+
 .resume-header h1 {
-  margin: 0 0 5px;
+  margin: 0;
   font-size: var(--resume-name-size);
+  line-height: 1;
   letter-spacing: -0.06em;
 }
 
 .resume-header p {
-  margin: 0;
+  margin: var(--resume-header-row-gap) 0 0;
   font-size: var(--resume-header-subtitle-size);
+  line-height: var(--resume-header-subtitle-line-height);
   font-weight: 700;
 }
 
 .resume-contact {
   display: flex;
   flex-direction: column;
-  align-items: end;
-  justify-content: end;
-  gap: 3px;
+  justify-content: flex-start;
+  height: var(--resume-contact-height);
+  gap: 1px;
   color: var(--muted);
-  font: 600 var(--resume-contact-size) / 1.4 var(--mono);
+  white-space: nowrap;
+  font: 600 var(--resume-contact-size) / var(--resume-contact-line-height) var(--mono);
+}
+
+.resume-contact strong {
+  color: var(--ink);
+}
+
+.resume-avatar {
+  flex: none;
+  align-self: start;
+  display: block;
+  width: var(--resume-avatar-size);
+  height: var(--resume-avatar-size);
+  object-fit: cover;
+  object-position: center 24%;
+  border: 0;
 }
 
 .resume-summary,
@@ -956,9 +989,13 @@ a {
 
 .resume-paragraph-marker {
   color: var(--ink);
-  font: 700 10px / var(--resume-body-line-height) var(--mono);
+  font: 700 12px / var(--resume-body-line-height) var(--mono);
   text-align: left;
   white-space: nowrap;
+}
+
+.resume-paragraph-marker--label {
+  font-size: 11.5px;
 }
 
 .resume-problem-solution p + p {
@@ -971,7 +1008,7 @@ a {
 
 .education-list {
   display: grid;
-  gap: var(--resume-group-gap); /* 两段教育经历之间的间距 */
+  gap: 3px; /* 教育信息较短，两校间距独立于工作经历模块收紧 */
 }
 
 .education-list .resume-item + .resume-item {
@@ -3100,8 +3137,12 @@ a {
     display: grid;
   }
 
-  .resume-contact {
-    align-items: start;
+  .resume-avatar {
+    justify-self: end;
+  }
+
+  .resume-header__name-row {
+    flex-wrap: wrap;
   }
 
   .resume-item header {
@@ -3376,6 +3417,14 @@ a {
     margin: 8mm; /* 打印机实际可打印区域不同，若被裁切可调为 10–12mm */
   }
 
+  .resume-page {
+    /* 屏幕版保留模块呼吸感；打印版回收最近放大的纵向留白，避免教育区被单独推到第二页。 */
+    --resume-section-padding-y: 8px;
+    --resume-item-gap: 12px;
+    --resume-group-gap: 4px;
+    --resume-paragraph-gap: 2px;
+  }
+
   body {
     background: white;
   }
@@ -3394,22 +3443,12 @@ a {
     /* A4 版取消屏幕纸面阴影与额外内边距；正文密度沿用上方手调面板。 */
     width: 100%;
     padding: 0;
+    background: white;
     box-shadow: none;
   }
 
   .resume-header {
     padding-top: 0;
-  }
-
-  .resume-contact > span {
-    display: none;
-  }
-
-  .resume-contact::after {
-    content: "电话／微信：+86 15201025762\A邮箱：1452549837@qq.com";
-    display: block;
-    white-space: pre;
-    text-align: right;
   }
 
   .resume-group,
