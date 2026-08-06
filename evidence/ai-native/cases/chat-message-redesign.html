@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hub Chat Message 重构 — 4 方向原型对照</title>
+<style>
+/* ===== Hub Design Tokens（直接搬自 app/desktop/src/renderer/index.css） ===== */
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0.002 280);
+  --foreground: oklch(0.145 0.003 280);
+  --card: oklch(1 0.002 280);
+  --card-foreground: oklch(0.145 0.003 280);
+  --popover: oklch(1 0.002 280);
+  --popover-foreground: oklch(0.145 0.003 280);
+  --primary: oklch(0.205 0.003 280);
+  --primary-foreground: oklch(0.985 0.002 280);
+  --secondary: oklch(0.97 0.003 280);
+  --secondary-foreground: oklch(0.205 0.003 280);
+  --muted: oklch(0.97 0.003 280);
+  --muted-foreground: oklch(0.556 0.005 280);
+  --accent: oklch(0.97 0.003 280);
+  --accent-foreground: oklch(0.205 0.003 280);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0.002 280);
+  --warning: oklch(0.75 0.183 55);
+  --success: oklch(0.60 0.19 145);
+  --border: oklch(0.922 0.003 280);
+  --input: oklch(0.922 0.003 280);
+  --ring: oklch(0.708 0.005 280);
+  --brand-accent: #6D6CFF;
+  --scrollbar-thumb: rgba(0, 0, 0, 0.08);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.20);
+  --island-radius: 0.75rem;
+}
+.dark {
+  --background: oklch(0.145 0.003 280);
+  --foreground: oklch(0.985 0.002 280);
+  --card: oklch(0.205 0.003 280);
+  --card-foreground: oklch(0.985 0.002 280);
+  --popover: oklch(0.205 0.003 280);
+  --popover-foreground: oklch(0.985 0.002 280);
+  --primary: oklch(0.922 0.003 280);
+  --primary-foreground: oklch(0.205 0.003 280);
+  --secondary: oklch(0.269 0.003 280);
+  --secondary-foreground: oklch(0.985 0.002 280);
+  --muted: oklch(0.269 0.003 280);
+  --muted-foreground: oklch(0.708 0.005 280);
+  --accent: oklch(0.269 0.003 280);
+  --accent-foreground: oklch(0.985 0.002 280);
+  --destructive: oklch(0.704 0.191 22.216);
+  --warning: oklch(0.80 0.15 75);
+  --success: oklch(0.70 0.17 150);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0.005 280);
+  --brand-accent: #8B8AFF;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.25);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  font-size: 12px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* ===== Top bar ===== */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 24px;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+.topbar-title .dot { width: 8px; height: 8px; background: var(--brand-accent); }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.btn-toggle {
+  height: 28px; padding: 0 12px;
+  background: transparent; color: var(--foreground);
+  border: 1px solid var(--border); cursor: pointer;
+  font-family: 'Inter Variable', sans-serif; font-size: 11px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: background 100ms;
+}
+.btn-toggle:hover { background: var(--muted); }
+
+/* ===== Page wrap ===== */
+.wrap { padding: 24px; max-width: 1900px; margin: 0 auto; }
+.section-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px; font-weight: 600;
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-title .num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px;
+  background: var(--foreground); color: var(--background);
+  font-size: 11px; font-weight: 700; font-family: 'Inter Variable', monospace;
+}
+.section-sub { font-size: 12px; color: var(--muted-foreground); margin-bottom: 16px; }
+
+/* ===== Scenario banner ===== */
+.scenario {
+  padding: 14px 18px; margin-bottom: 24px;
+  background: var(--muted); border: 1px solid var(--border);
+  display: flex; gap: 14px; align-items: center;
+}
+.scenario .label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted-foreground); padding: 2px 8px;
+  background: var(--background); border: 1px solid var(--border);
+}
+.scenario .text { font-size: 12px; color: var(--foreground); }
+.scenario .text b { font-weight: 600; }
+
+/* ===== Baseline (full width) ===== */
+.baseline-frame {
+  background: var(--card); border: 1px solid var(--border);
+  padding: 18px; margin-bottom: 36px;
+}
+.baseline-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--destructive); background: oklch(from var(--destructive) l c h / 0.08);
+  padding: 3px 8px; margin-bottom: 12px;
+}
+.baseline-note { font-size: 11px; color: var(--muted-foreground); margin-bottom: 12px; }
+
+/* ===== 4-column grid ===== */
+.variants-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+}
+@media (max-width: 1500px) { .variants-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 900px)  { .variants-grid { grid-template-columns: 1fr; } }
+
+.variant {
+  background: var(--card); border: 1px solid var(--border);
+  display: flex; flex-direction: column; min-height: 700px;
+}
+.variant-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--secondary);
+}
+.variant-head .badge {
+  display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--brand-accent); padding: 2px 8px; background: oklch(from var(--brand-accent) l c h / 0.10);
+  margin-bottom: 6px;
+}
+.variant-head h3 {
+  font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600;
+  margin-bottom: 4px;
+}
+.variant-head .ref {
+  font-size: 11px; color: var(--muted-foreground);
+}
+.variant-head .summary {
+  font-size: 11px; color: var(--foreground); margin-top: 8px; line-height: 1.5;
+}
+.variant-body {
+  padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 10px;
+  overflow-y: auto; max-height: 720px;
+}
+
+/* ===== Common chat constructs ===== */
+.user-bubble {
+  align-self: flex-end; max-width: 88%;
+  padding: 8px 12px; background: var(--secondary); color: var(--foreground);
+  font-size: 12px; line-height: 1.55;
+}
+.user-bubble .who {
+  font-size: 10px; color: var(--muted-foreground); margin-bottom: 2px;
+}
+
+/* small icon */
+.ic { width: 14px; height: 14px; flex-shrink: 0; }
+.ic-sm { width: 12px; height: 12px; flex-shrink: 0; }
+.ic-lg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ============================================================ */
+/* BASELINE (Hub 现状) — 全展开 + emoji + 裸 args + 同权重 */
+/* ============================================================ */
+.bl-stream {
+  display: flex; flex-direction: column; gap: 8px;
+  font-size: 12px; color: var(--foreground);
+}
+.bl-user, .bl-text, .bl-think, .bl-tool, .bl-todo, .bl-err {
+  padding: 10px 12px; border: 1px solid var(--border); background: var(--background);
+}
+.bl-user { background: var(--secondary); align-self: flex-end; max-width: 80%; }
+.bl-text {}
+.bl-think { color: var(--muted-foreground); font-size: 11px; }
+.bl-think::before { content: "💡 思考过程: "; font-weight: 600; color: var(--foreground); }
+.bl-tool { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted-foreground); }
+.bl-tool .tool-name { color: var(--foreground); font-weight: 600; }
+.bl-tool .args { display: block; margin-top: 4px; white-space: pre-wrap; word-break: break-all; }
+.bl-todo {}
+.bl-todo .todo-title { font-weight: 600; margin-bottom: 6px; font-size: 11px; }
+.bl-todo .todo-line { padding: 2px 0; font-size: 11.5px; }
+.bl-todo .done { color: var(--muted-foreground); text-decoration: line-through; }
+.bl-err {
+  border: 1px solid var(--destructive);
+  background: oklch(from var(--destructive) l c h / 0.06); color: var(--destructive);
+  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.5;
+}
+
+/* ============================================================ */
+/* RECOMMENDED — B 审批 dock × C 节点 chip 合体 */
+/* ============================================================ */
+.vrec-section { margin-bottom: 40px; }
+.vrec-frame {
+  background: var(--card); border: 1px solid var(--border); padding: 22px;
+  position: relative;
+}
+.vrec-frame::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--brand-accent);
+}
+.vrec-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--brand-accent); padding: 3px 10px;
+  background: oklch(from var(--brand-accent) l c h / 0.10);
+  margin-bottom: 10px;
+}
+.vrec-h { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.vrec-sub { font-size: 12px; color: var(--muted-foreground); margin-bottom: 18px; line-height: 1.65; }
+.vrec-sub b { color: var(--foreground); }
+.vrec-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; }
+@media (max-width: 1100px) { .vrec-grid { grid-template-columns: 1fr; } }
+
+.vrec-stream { display: flex; flex-direction: column; gap: 10px; }
+.vrec-user { align-self: flex-end; padding: 8px 12px; background: var(--secondary); max-width: 75%; font-size: 12px; }
+.vrec-text { padding: 4px 0; font-size: 13px; line-height: 1.65; }
+.vrec-thought-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
+  font-size: 11px; color: var(--muted-foreground);
+  background: var(--muted); align-self: flex-start; cursor: pointer;
+}
+.vrec-tool-mini {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--muted-foreground); padding: 4px 10px;
+  background: var(--muted); align-self: flex-start;
+}
+.vrec-tool-mini svg { color: var(--success); }
+
+/* plan card — C 的节点骨架 */
+.vrec-plan {
+  background: var(--background); border: 1px solid var(--border);
+  padding: 14px;
+}
+.vrec-plan-head {
+  display: flex; align-items: center; gap: 8px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border); margin-bottom: 10px;
+  font-size: 12px; font-weight: 600;
+}
+.vrec-plan-head .progress {
+  margin-left: auto; font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--muted-foreground); font-weight: 500;
+}
+.vrec-node {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; margin-bottom: 5px;
+  background: var(--secondary); border: 1px solid var(--border);
+  font-size: 12px;
+}
+.vrec-node .dot { width: 6px; height: 6px; background: var(--muted-foreground); flex-shrink: 0; }
+.vrec-node.done .dot { background: var(--success); }
+.vrec-node.running .dot { background: var(--brand-accent); animation: pulse 1.4s ease-in-out infinite; }
+.vrec-node .ic { color: var(--muted-foreground); }
+.vrec-node .name { flex: 1; color: var(--foreground); font-weight: 500; }
+.vrec-node.done .name { color: var(--muted-foreground); text-decoration: line-through; }
+.vrec-node.running .name { color: var(--foreground); }
+.vrec-node .chip {
+  font-size: 10px; font-weight: 600; padding: 2px 7px;
+  background: var(--background); border: 1px solid var(--border);
+}
+.vrec-node .chip.text  { color: oklch(0.55 0.15 145); border-color: oklch(0.55 0.15 145 / 0.4); background: oklch(0.55 0.15 145 / 0.08); }
+.vrec-node .chip.image { color: oklch(0.55 0.15 280); border-color: oklch(0.55 0.15 280 / 0.4); background: oklch(0.55 0.15 280 / 0.08); }
+.vrec-node .chip.video { color: oklch(0.55 0.20 30); border-color: oklch(0.55 0.20 30 / 0.4); background: oklch(0.55 0.20 30 / 0.08); }
+.vrec-node .chip.audio { color: oklch(0.55 0.15 200); border-color: oklch(0.55 0.15 200 / 0.4); background: oklch(0.55 0.15 200 / 0.08); }
+.vrec-node .chip.fx    { color: var(--muted-foreground); }
+.vrec-node .meta-mini {
+  font-size: 10px; color: var(--muted-foreground); padding-right: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* 底部审批 dock — B 的语言 */
+.vrec-approval {
+  margin-top: 14px; padding: 12px 14px;
+  background: oklch(from var(--brand-accent) l c h / 0.08);
+  border: 1px solid oklch(from var(--brand-accent) l c h / 0.25);
+  display: flex; align-items: center; gap: 14px;
+}
+.vrec-approval .msg {
+  flex: 1; font-size: 11.5px; color: var(--foreground); line-height: 1.55;
+}
+.vrec-approval .msg b { color: var(--brand-accent); font-weight: 600; }
+.vrec-approval .msg .meta {
+  font-size: 10.5px; color: var(--muted-foreground); margin-top: 2px; display: block;
+}
+.vrec-approval .actions { display: flex; gap: 8px; align-items: center; }
+.vrec-approval .btn-always {
+  font-size: 10.5px; color: var(--muted-foreground); padding: 4px 10px;
+  background: transparent; border: 1px solid var(--border); cursor: pointer;
+  transition: all 100ms;
+}
+.vrec-approval .btn-always:hover { background: var(--background); color: var(--foreground); }
+.vrec-approval .btn-confirm {
+  height: 32px; padding: 0 16px;
+  background: var(--brand-accent); color: white;
+  font-size: 12px; font-weight: 600; border: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: filter 100ms;
+}
+.vrec-approval .btn-confirm:hover { filter: brightness(1.08); }
+.vrec-approval .btn-confirm svg { width: 14px; height: 14px; }
+
+/* 错误条 */
+.vrec-err {
+  padding: 12px 14px; background: oklch(from var(--destructive) l c h / 0.06);
+  border: 1px solid var(--destructive); border-left-width: 3px;
+}
+.vrec-err .ttl { font-size: 12px; color: var(--destructive); font-weight: 600; margin-bottom: 4px; display: flex; gap: 6px; align-items: center; }
+.vrec-err .desc { font-size: 11.5px; color: var(--foreground); margin-bottom: 8px; }
+.vrec-err .actions { display: flex; gap: 6px; }
+.vrec-err .btn { height: 26px; padding: 0 12px; font-size: 11px; font-weight: 500; border: 1px solid var(--border); background: var(--background); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.vrec-err .btn.primary { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+
+/* 右侧设计要点 */
+.vrec-spec {
+  background: var(--secondary); padding: 18px; border: 1px solid var(--border);
+}
+.vrec-spec h5 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px; font-weight: 600; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.vrec-spec ul { list-style: none; padding: 0; }
+.vrec-spec li {
+  padding: 8px 0; font-size: 11.5px; line-height: 1.6;
+  border-bottom: 1px dashed var(--border); display: flex; gap: 10px;
+}
+.vrec-spec li:last-child { border-bottom: none; }
+.vrec-spec li .key {
+  font-weight: 600; color: var(--brand-accent); flex-shrink: 0; min-width: 70px;
+}
+.vrec-spec li .val { color: var(--foreground); }
+.vrec-spec li .val code { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; background: var(--background); padding: 0px 4px; border: 1px solid var(--border); }
+
+/* ============================================================ */
+/* VARIANT A — Runway / Poe 极简风 */
+/* ============================================================ */
+.va-stream { display: flex; flex-direction: column; gap: 8px; }
+.va-user { align-self: flex-end; padding: 8px 12px; background: var(--secondary); max-width: 85%; font-size: 12px; }
+.va-text { padding: 6px 0; font-size: 13px; color: var(--foreground); line-height: 1.65; }
+.va-tag-row { display: flex; gap: 6px; flex-wrap: wrap; padding: 2px 0; }
+.va-status-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; font-size: 10.5px; color: var(--muted-foreground);
+  background: var(--muted); border: 1px solid var(--border);
+}
+.va-status-tag.done svg { color: var(--success); }
+.va-status-tag.running svg { color: var(--brand-accent); animation: spin 1.4s linear infinite; }
+.va-thought {
+  font-size: 11px; color: var(--muted-foreground); padding: 4px 0;
+  display: flex; align-items: center; gap: 6px; cursor: pointer;
+}
+.va-thought:hover { color: var(--foreground); }
+.va-artifact {
+  margin: 6px 0; padding: 10px 12px; background: var(--secondary); border: 1px solid var(--border);
+  display: flex; gap: 10px; align-items: center; font-size: 12px;
+}
+.va-artifact .thumb { width: 36px; height: 36px; background: var(--muted); flex-shrink: 0; }
+.va-artifact .meta { flex: 1; }
+.va-artifact .meta .name { font-weight: 500; font-size: 12px; }
+.va-artifact .meta .type { font-size: 10.5px; color: var(--muted-foreground); }
+.va-err {
+  padding: 10px 12px; background: oklch(from var(--destructive) l c h / 0.06);
+  border-left: 2px solid var(--destructive); font-size: 12px; color: var(--destructive-foreground);
+}
+.dark .va-err { color: var(--foreground); }
+.va-err .ttl { font-weight: 600; color: var(--destructive); display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.va-err .desc { font-size: 11.5px; color: var(--foreground); margin-bottom: 8px; }
+.va-err .actions { display: flex; gap: 6px; }
+.va-err .btn-retry, .va-err .btn-link {
+  height: 24px; padding: 0 10px; font-size: 11px; font-weight: 500;
+  background: var(--background); border: 1px solid var(--border); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.va-err .btn-retry { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+.va-todolist {
+  background: var(--background); border: 1px solid var(--border); padding: 10px 12px;
+}
+.va-todo-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px; font-size: 11px; font-weight: 600;
+}
+.va-todo-head .progress {
+  font-family: 'JetBrains Mono', monospace; color: var(--muted-foreground); font-weight: 500;
+}
+.va-todo-line {
+  display: flex; align-items: center; gap: 8px; padding: 4px 0;
+  font-size: 11.5px;
+}
+.va-todo-line .check {
+  width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--border); flex-shrink: 0;
+}
+.va-todo-line.done .check { background: var(--success); border-color: var(--success); }
+.va-todo-line.done .check svg { color: white; }
+.va-todo-line.running .check { border-color: var(--brand-accent); }
+.va-todo-line.running .check svg { color: var(--brand-accent); animation: spin 1.4s linear infinite; }
+.va-todo-line.done .label { color: var(--muted-foreground); text-decoration: line-through; }
+.va-todo-line .label { flex: 1; }
+
+/* ============================================================ */
+/* VARIANT B — Monica / Anthropic 审批风 */
+/* ============================================================ */
+.vb-stream { display: flex; flex-direction: column; gap: 8px; }
+.vb-user { align-self: flex-end; padding: 8px 12px; background: var(--secondary); max-width: 85%; font-size: 12px; }
+.vb-text { padding: 4px 0; font-size: 13px; line-height: 1.65; }
+.vb-thought-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px;
+  font-size: 11px; color: var(--muted-foreground);
+  background: var(--muted); align-self: flex-start; cursor: pointer;
+}
+.vb-thought-pill:hover { background: var(--background); }
+.vb-tool-line {
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  background: var(--muted); border-left: 2px solid var(--muted-foreground);
+  font-size: 11.5px;
+}
+.vb-tool-line .ic { color: var(--muted-foreground); }
+.vb-tool-line .name { font-weight: 500; }
+.vb-tool-line .state { margin-left: auto; font-size: 10.5px; color: var(--muted-foreground); }
+.vb-tool-line.done .state { color: var(--success); }
+.vb-plan-card {
+  background: var(--background); border: 1px solid var(--border); padding: 12px;
+}
+.vb-plan-head {
+  display: flex; align-items: center; gap: 8px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--border); margin-bottom: 8px;
+  font-size: 12px; font-weight: 600;
+}
+.vb-plan-head .count {
+  margin-left: auto; font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--muted-foreground); font-weight: 500;
+}
+.vb-plan-step {
+  display: flex; align-items: center; gap: 8px; padding: 5px 0;
+  font-size: 11.5px;
+}
+.vb-plan-step .num {
+  width: 16px; height: 16px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 600;
+  background: var(--muted); color: var(--muted-foreground);
+}
+.vb-plan-step.done .num { background: var(--success); color: white; }
+.vb-plan-step.done .label { color: var(--muted-foreground); text-decoration: line-through; }
+.vb-plan-step.running .num { background: var(--brand-accent); color: white; }
+.vb-plan-step .label { flex: 1; }
+.vb-plan-step .chip {
+  font-size: 10px; font-weight: 600; padding: 1px 6px;
+  background: var(--secondary); color: var(--muted-foreground);
+}
+/* approval dock */
+.vb-approval {
+  margin-top: 10px; padding: 10px 12px;
+  background: oklch(from var(--brand-accent) l c h / 0.08);
+  border: 1px solid oklch(from var(--brand-accent) l c h / 0.3);
+  display: flex; align-items: center; gap: 12px;
+}
+.vb-approval .msg { flex: 1; font-size: 11.5px; }
+.vb-approval .msg b { color: var(--brand-accent); }
+.vb-approval .actions { display: flex; gap: 6px; align-items: center; }
+.vb-approval .btn-always {
+  font-size: 10.5px; color: var(--muted-foreground); padding: 4px 8px;
+  background: transparent; border: 1px solid var(--border); cursor: pointer;
+}
+.vb-approval .btn-approve {
+  height: 28px; padding: 0 14px;
+  background: var(--brand-accent); color: white;
+  font-size: 11.5px; font-weight: 600; border: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.vb-err {
+  padding: 10px 12px; background: oklch(from var(--destructive) l c h / 0.06);
+  border: 1px solid var(--destructive); border-left-width: 3px;
+}
+.vb-err .ttl { font-size: 12px; color: var(--destructive); font-weight: 600; margin-bottom: 4px; display: flex; gap: 6px; align-items: center; }
+.vb-err .desc { font-size: 11.5px; color: var(--foreground); margin-bottom: 8px; }
+.vb-err .actions { display: flex; gap: 6px; }
+.vb-err .btn { height: 26px; padding: 0 12px; font-size: 11px; font-weight: 500; border: 1px solid var(--border); background: var(--background); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.vb-err .btn.primary { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+
+/* ============================================================ */
+/* VARIANT C — rhtv 节点卡片化 */
+/* ============================================================ */
+.vc-stream { display: flex; flex-direction: column; gap: 10px; }
+.vc-user { align-self: flex-end; padding: 8px 12px; background: var(--secondary); max-width: 85%; font-size: 12px; }
+.vc-text { padding: 4px 0; font-size: 13px; line-height: 1.65; }
+.vc-thought {
+  font-size: 11px; color: var(--muted-foreground); display: flex; align-items: center; gap: 6px;
+  cursor: pointer;
+}
+.vc-plan-block {
+  background: var(--background); border: 1px solid var(--border); padding: 12px;
+}
+.vc-plan-title {
+  font-size: 11.5px; color: var(--muted-foreground); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.vc-node {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; margin-bottom: 4px;
+  background: var(--secondary); border: 1px solid var(--border);
+}
+.vc-node .dot { width: 6px; height: 6px; background: var(--muted-foreground); flex-shrink: 0; }
+.vc-node.done .dot { background: var(--success); }
+.vc-node.running .dot { background: var(--brand-accent); animation: pulse 1.4s ease-in-out infinite; }
+.vc-node .ic { color: var(--muted-foreground); }
+.vc-node .name { font-size: 12px; flex: 1; color: var(--foreground); font-weight: 500; }
+.vc-node.done .name { color: var(--muted-foreground); }
+.vc-node .type-chip {
+  font-size: 10px; font-weight: 600; padding: 2px 7px;
+  background: var(--background); border: 1px solid var(--border); color: var(--muted-foreground);
+}
+.vc-node .type-chip.text { color: oklch(0.55 0.15 145); border-color: oklch(0.55 0.15 145 / 0.4); background: oklch(0.55 0.15 145 / 0.06); }
+.vc-node .type-chip.image { color: oklch(0.55 0.15 280); border-color: oklch(0.55 0.15 280 / 0.4); background: oklch(0.55 0.15 280 / 0.06); }
+.vc-node .type-chip.video { color: oklch(0.55 0.20 30); border-color: oklch(0.55 0.20 30 / 0.4); background: oklch(0.55 0.20 30 / 0.06); }
+.vc-node .type-chip.audio { color: oklch(0.55 0.15 200); border-color: oklch(0.55 0.15 200 / 0.4); background: oklch(0.55 0.15 200 / 0.06); }
+.vc-node .type-chip.fx { color: var(--muted-foreground); }
+.vc-confirm-btn {
+  margin-top: 10px; width: 100%;
+  height: 36px; padding: 0 16px;
+  background: var(--brand-accent); color: white;
+  font-size: 12px; font-weight: 600; border: none; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.vc-confirm-btn:hover { filter: brightness(1.08); }
+.vc-confirm-btn svg { width: 14px; height: 14px; }
+.vc-err {
+  padding: 10px 12px; border: 1px solid var(--destructive);
+  background: oklch(from var(--destructive) l c h / 0.06);
+}
+.vc-err .ttl { font-size: 12px; color: var(--destructive); font-weight: 600; margin-bottom: 4px; display: flex; gap: 6px; align-items: center; }
+.vc-err .desc { font-size: 11.5px; color: var(--foreground); }
+.vc-err .actions { margin-top: 8px; display: flex; gap: 6px; }
+.vc-err .btn { height: 26px; padding: 0 12px; font-size: 11px; font-weight: 500; border: 1px solid var(--border); background: var(--background); cursor: pointer; }
+.vc-err .btn.primary { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+
+/* ============================================================ */
+/* VARIANT D — 拟人化创作流 + 4 档严格分层 */
+/* ============================================================ */
+.vd-stream { display: flex; flex-direction: column; gap: 12px; }
+.vd-user { align-self: flex-end; padding: 8px 12px; background: var(--secondary); max-width: 85%; font-size: 12px; }
+.vd-agent-msg {
+  display: flex; gap: 10px; padding: 4px 0;
+}
+.vd-agent-msg .avatar {
+  width: 24px; height: 24px; background: var(--brand-accent);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 600; color: white;
+  flex-shrink: 0;
+}
+.vd-agent-msg .content { flex: 1; }
+.vd-agent-msg .who {
+  font-size: 10.5px; color: var(--muted-foreground); margin-bottom: 2px;
+  font-weight: 500;
+}
+.vd-agent-msg .who b { color: var(--foreground); font-weight: 600; }
+.vd-agent-msg .text { font-size: 13px; line-height: 1.65; color: var(--foreground); }
+.vd-collapse {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 0; font-size: 10.5px; color: var(--muted-foreground); cursor: pointer;
+  font-style: italic;
+}
+.vd-toolbar {
+  display: flex; align-items: center; gap: 8px; padding: 6px 0;
+  font-size: 11px; color: var(--muted-foreground);
+}
+.vd-toolbar .lbl { font-weight: 500; }
+.vd-toolbar .ic { color: var(--muted-foreground); }
+.vd-artifact {
+  margin: 4px 0; padding: 12px; background: var(--background);
+  border: 1px solid var(--border);
+  display: flex; gap: 10px;
+}
+.vd-artifact .thumb {
+  width: 56px; height: 56px; background: var(--muted); flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.vd-artifact .thumb svg { color: var(--muted-foreground); width: 22px; height: 22px; }
+.vd-artifact .meta { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.vd-artifact .name { font-size: 12px; font-weight: 500; }
+.vd-artifact .tags { display: flex; gap: 4px; }
+.vd-artifact .tags .tag {
+  font-size: 10px; padding: 1px 6px; background: var(--secondary); color: var(--muted-foreground);
+}
+.vd-planblock {
+  background: var(--background); border: 1px solid var(--border);
+  padding: 12px;
+}
+.vd-planblock .ttl {
+  font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 600;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.vd-planblock .ttl .progress {
+  margin-left: auto; font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px; font-weight: 500; color: var(--muted-foreground);
+}
+.vd-phase {
+  display: flex; gap: 8px; padding: 5px 0; align-items: center;
+  font-size: 11.5px;
+}
+.vd-phase .icon-box {
+  width: 18px; height: 18px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--muted);
+}
+.vd-phase.done .icon-box { background: var(--success); }
+.vd-phase.done .icon-box svg { color: white; }
+.vd-phase.running .icon-box { background: var(--brand-accent); }
+.vd-phase.running .icon-box svg { color: white; animation: spin 1.4s linear infinite; }
+.vd-phase .lbl { flex: 1; }
+.vd-phase.done .lbl { color: var(--muted-foreground); text-decoration: line-through; }
+.vd-phase .chip {
+  font-size: 9.5px; font-weight: 600; padding: 1px 6px;
+  background: var(--secondary); color: var(--muted-foreground);
+  letter-spacing: 0.02em;
+}
+.vd-err {
+  padding: 10px 12px; background: oklch(from var(--destructive) l c h / 0.08);
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.vd-err .avatar { width: 24px; height: 24px; background: var(--destructive); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.vd-err .avatar svg { color: white; width: 14px; height: 14px; }
+.vd-err .content { flex: 1; }
+.vd-err .ttl { font-size: 11.5px; font-weight: 600; color: var(--destructive); margin-bottom: 4px; }
+.vd-err .desc { font-size: 11.5px; color: var(--foreground); margin-bottom: 8px; }
+.vd-err .actions { display: flex; gap: 6px; }
+.vd-err .btn { height: 24px; padding: 0 10px; font-size: 11px; font-weight: 500; border: 1px solid var(--border); background: var(--background); cursor: pointer; }
+.vd-err .btn.primary { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+.vd-chip-row {
+  display: flex; gap: 6px; flex-wrap: wrap; padding: 4px 0;
+}
+.vd-chip-row .sg-chip {
+  font-size: 10.5px; padding: 3px 9px; background: var(--secondary);
+  color: var(--muted-foreground); cursor: pointer; border: 1px solid var(--border);
+}
+.vd-chip-row .sg-chip:hover { background: var(--background); color: var(--foreground); }
+
+/* ===== Decision pin (bottom) ===== */
+.decisions {
+  margin-top: 40px; padding: 18px;
+  background: var(--secondary); border: 1px solid var(--border);
+}
+.decisions h4 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px; font-weight: 600; margin-bottom: 10px;
+}
+.decisions ol { padding-left: 22px; font-size: 12px; line-height: 1.7; }
+.decisions ol li { margin-bottom: 8px; }
+.decisions code {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  background: var(--background); padding: 1px 6px; border: 1px solid var(--border);
+}
+
+/* ===== animations ===== */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+/* scrollbar custom */
+.variant-body::-webkit-scrollbar { width: 8px; }
+.variant-body::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+.variant-body::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+</style>
+</head>
+
+<body class="dark">
+
+<header class="topbar">
+  <div class="topbar-title">
+    <span class="dot"></span>
+    Hub Chat Message 重构 · 4 方向原型对照
+  </div>
+  <div class="topbar-actions">
+    <button class="btn-toggle" id="themeBtn">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      切 Light
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Scenario -->
+  <div class="scenario">
+    <span class="label">演示场景</span>
+    <span class="text">用户问 <b>「帮我做一个 10 秒日本旅游短片」</b> → Agent 思考、查工具、列计划（5 步：文生图 / 文生视频 / 旁白 / 后期）、中途遇到一个 API 报错。下面 5 列同一场景，对比当前 Hub 渲染 vs 4 个改造方向。</span>
+  </div>
+
+  <!-- BASELINE -->
+  <section style="margin-bottom: 40px;">
+    <div class="section-title"><span class="num">0</span>当前现状（基准）</div>
+    <p class="section-sub">基于 <code style="font-family: 'JetBrains Mono', monospace; font-size: 11px;">app/desktop/src/renderer/pages/workspace/components/chat/messages/</code> 的 14 个组件直接渲染 — Thought / Response / Tool Call / Todo 全平铺，emoji 状态，tool args 裸露，报错全英文。</p>
+
+    <div class="baseline-frame">
+      <div class="baseline-tag">
+        <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        DEBUG-LOG-LIKE · 用户体感
+      </div>
+      <div class="baseline-note">问题：信息同权重堆叠 · 思考默认全展开 · 工具参数 (<code>hub_canvas_list_nodes</code> / <code>glob pattern: **/*.png</code>) 直接暴露给用户 · 待办用 emoji · 报错是英文技术栈 + 长 request id + 无重试按钮</div>
+
+      <div class="bl-stream">
+        <div class="bl-user">帮我做一个 10 秒日本旅游短片</div>
+        <div class="bl-think">用户想要一个短视频，10 秒钟。我应该先看看画布上有没有相关素材，让我先调用 hub_canvas_list_nodes 看看现有节点，然后再考虑要不要新生成。让我先看看…</div>
+        <div class="bl-tool">
+          <span class="tool-name">hub_canvas_list_nodes</span>
+          <code class="args">{
+  "session_id": "ses_abc123",
+  "include_metadata": true,
+  "filter": null
+}</code>
+        </div>
+        <div class="bl-text">让我获取更多信息。画布上有 2 张图片节点指向同一个文件，但都不是日本主题。我打算重新生成所有素材。</div>
+        <div class="bl-tool">
+          <span class="tool-name">glob</span>
+          <code class="args">{ "pattern": "**/*.png" }</code>
+        </div>
+        <div class="bl-text">现在我打算调用 todowrite 工具，把任务拆解成 5 个步骤…</div>
+        <div class="bl-tool">
+          <span class="tool-name">todowrite</span>
+          <code class="args">{ "todos": [...] }</code>
+        </div>
+        <div class="bl-todo">
+          <div class="todo-title">待办列表 1/5</div>
+          <div class="todo-line done">✅ Step 1: 分析策划 - 确定主题、风格、时长</div>
+          <div class="todo-line">⏳ Step 2: 创建分镜脚本 - 4 个场景的日本旅游片段</div>
+          <div class="todo-line">⬜ Step 3: 生成场景图片 - 通过 image agent 生成首帧</div>
+          <div class="todo-line">⬜ Step 4: 生成旁白音频 - 通过 speech agent 生成中文旁白</div>
+          <div class="todo-line">⬜ Step 5: 后期合成 - 通过 editing agent 拼接配乐</div>
+        </div>
+        <div class="bl-tool">
+          <span class="tool-name">hub_seedance_image_to_video</span>
+          <code class="args">{
+  "image_path": "/tmp/scene01.png",
+  "prompt": "Cherry blossoms in slow motion...",
+  "duration": 5,
+  "model": "seedance-pro"
+}</code>
+        </div>
+        <div class="bl-err">messages.95: 'tool_use' ids ['toolu_vrtx_xxx'] in 'assistant' messages must have matching 'tool_result' blocks in 'user' messages following them. request_id: req_abc123def456ghi789jkl012mno345pqr</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ⭐ RECOMMENDED — B + C 合体 -->
+  <section class="vrec-section">
+    <div class="section-title"><span class="num" style="background: var(--brand-accent); color: white;">★</span>推荐合体方案 · B 审批 Dock × C 节点 Chip</div>
+    <p class="section-sub">把方向 B 的「阻塞 + 蓝色审批 dock + Confirm &amp; run」和方向 C 的「节点 chip 化 + 类型色系」合在一起。骨架用 C，决策入口用 B —— 既看清类型分布，又有强决策时机。</p>
+
+    <div class="vrec-frame">
+      <div class="vrec-tag">
+        <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        合体推荐 · 一阶段就能落地
+      </div>
+
+      <div class="vrec-grid">
+
+        <!-- LEFT: 实际渲染 -->
+        <div class="vrec-stream">
+          <div class="vrec-user">帮我做一个 10 秒日本旅游短片</div>
+
+          <span class="vrec-thought-pill">
+            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="6" x2="12" y2="12"/><polyline points="12 12 16 14"/></svg>
+            思考了 5 秒
+          </span>
+
+          <span class="vrec-tool-mini">
+            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            查看画布素材 · 查询本地图片
+          </span>
+
+          <div class="vrec-text">已为你拆成 5 个生成步骤，<b>请审一下方案 ↓</b></div>
+
+          <div class="vrec-plan">
+            <div class="vrec-plan-head">
+              <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              执行计划
+              <span class="progress">5 步 · 预计 2-3 min</span>
+            </div>
+
+            <div class="vrec-node">
+              <span class="dot"></span>
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+              <span class="name">分镜脚本 · 4 个场景</span>
+              <span class="chip text">文生文</span>
+              <span class="meta-mini">Claude</span>
+            </div>
+            <div class="vrec-node">
+              <span class="dot"></span>
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span class="name">生成 4 张首帧 · 樱花 / 神社 / 街景 / 富士山</span>
+              <span class="chip image">文生图</span>
+              <span class="meta-mini">香蕉 2</span>
+            </div>
+            <div class="vrec-node">
+              <span class="dot"></span>
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14"/></svg>
+              <span class="name">视频片段 · 4 段拼接</span>
+              <span class="chip video">图生视频</span>
+              <span class="meta-mini">Seedance</span>
+            </div>
+            <div class="vrec-node">
+              <span class="dot"></span>
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3v4z"/></svg>
+              <span class="name">中文旁白</span>
+              <span class="chip audio">文生语音</span>
+              <span class="meta-mini">海螺 Speech</span>
+            </div>
+            <div class="vrec-node">
+              <span class="dot"></span>
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span class="name">后期合成 · 拼接 + BGM</span>
+              <span class="chip fx">编辑</span>
+            </div>
+
+            <div class="vrec-approval">
+              <div class="msg">
+                <b>需要你确认才会开始执行</b>
+                <span class="meta">本次预计消耗 · 12 credits · 不含失败重试</span>
+              </div>
+              <div class="actions">
+                <button class="btn-always">总是允许</button>
+                <button class="btn-confirm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  Confirm &amp; run
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 执行中状态：节点变 done / running -->
+          <div class="vrec-text" style="color: var(--muted-foreground); font-size: 11px; padding-top: 8px;">— 用户点击 Confirm &amp; run 后 —</div>
+
+          <div class="vrec-plan">
+            <div class="vrec-plan-head">
+              <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="20"/></svg>
+              执行中
+              <span class="progress">2 / 5</span>
+            </div>
+            <div class="vrec-node done"><span class="dot"></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><span class="name">分镜脚本 · 4 个场景</span><span class="chip text">文生文</span></div>
+            <div class="vrec-node done"><span class="dot"></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/></svg><span class="name">生成 4 张首帧</span><span class="chip image">文生图</span></div>
+            <div class="vrec-node running"><span class="dot"></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14"/></svg><span class="name">视频片段拼接中…</span><span class="chip video">图生视频</span></div>
+            <div class="vrec-node"><span class="dot"></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/></svg><span class="name">中文旁白</span><span class="chip audio">文生语音</span></div>
+            <div class="vrec-node"><span class="dot"></span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg><span class="name">后期合成</span><span class="chip fx">编辑</span></div>
+          </div>
+
+          <div class="vrec-err">
+            <div class="ttl">
+              <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              视频片段失败 · Seedance 接口超时
+            </div>
+            <div class="desc">已暂停后续步骤 · 不会扣费 · 可重试或跳过这一步</div>
+            <div class="actions">
+              <button class="btn primary">重试这一步</button>
+              <button class="btn">跳过</button>
+              <button class="btn">查看完整报错</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: 设计要点 -->
+        <div class="vrec-spec">
+          <h5>
+            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--brand-accent);"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            合体哲学（设计要点）
+          </h5>
+          <ul>
+            <li><span class="key">骨架</span><span class="val">用 C 的节点列表 — 每行 = 一个生成产物，左色点 + 图标 + 名 + 类型 chip + 模型名</span></li>
+            <li><span class="key">类型色</span><span class="val">文生文绿 / 文生图紫 / 图生视频橙 / 文生语音蓝 / 后期灰，方角 chip，跟 hub 中性调性兼容</span></li>
+            <li><span class="key">决策入口</span><span class="val">底部 brand 紫 dock — 阻塞 + "需要你确认才执行" + credits 显示 + 大 <code>Confirm &amp; run</code> 按钮</span></li>
+            <li><span class="key">总是允许</span><span class="val">次级灰按钮，给老用户绕开重复审批的逃生口</span></li>
+            <li><span class="key">运行中</span><span class="val">同一个 plan card 视觉延续：节点变 done（划线灰）/ running（脉冲点 + brand 色）/ 头部进度从 "5 步" 变 "2 / 5"</span></li>
+            <li><span class="key">思考折叠</span><span class="val">默认折叠成 chip — "思考了 N 秒" + "查看画布素材"。点开看详情</span></li>
+            <li><span class="key">报错</span><span class="val">独立红条 + 人话标题 + "不会扣费" 安抚 + 重试 / 跳过 / 详情 三按钮 + 不暴露 request_id</span></li>
+            <li><span class="key">复用</span><span class="val">底层是现成的 <code>confirm</code> message type + ConfirmRequest 组件，不用新造</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 方向 -->
+  <section>
+    <div class="section-title"><span class="num">2</span>4 个改造方向（探索过程对照）</div>
+    <p class="section-sub">推荐合体方案的设计来源 — 4 个独立哲学的对照。每个应用同一份 Hub design token，区别在于<b>信息分档逻辑、折叠规则、决策入口的视觉权重</b>。</p>
+
+    <div class="variants-grid">
+
+      <!-- ============================== -->
+      <!-- VARIANT A -->
+      <!-- ============================== -->
+      <div class="variant">
+        <div class="variant-head">
+          <span class="badge">方向 A</span>
+          <h3>极简折叠风</h3>
+          <div class="ref">参考：Runway / Poe Agent · 状态标签精简，思考默认折叠，产物 artifact 抽离</div>
+          <div class="summary">
+            <b>核心</b>：所有过程信息默认折叠成一行状态标签（"读取了画布"/"调用了 X 工具"），点开看详情。Agent 给用户的话独占主区。
+          </div>
+        </div>
+        <div class="variant-body">
+          <div class="va-stream">
+            <div class="va-user">帮我做一个 10 秒日本旅游短片</div>
+
+            <div class="va-tag-row">
+              <span class="va-status-tag done">
+                <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                查看画布素材
+              </span>
+              <span class="va-status-tag done">
+                <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                搜索本地图片
+              </span>
+            </div>
+
+            <div class="va-thought">
+              <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              思考了 5 秒 · 点开展开
+            </div>
+
+            <div class="va-text">已为你规划成 5 步，先生成 4 个分镜首帧 + 旁白 + 视频片段，最后拼成 10s 成片。</div>
+
+            <div class="va-todolist">
+              <div class="va-todo-head">
+                <span>执行进度</span>
+                <span class="progress">1 / 5</span>
+              </div>
+              <div class="va-todo-line done">
+                <span class="check"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="label">分析策划 · 主题/风格/时长</span>
+              </div>
+              <div class="va-todo-line running">
+                <span class="check"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="20"/></svg></span>
+                <span class="label">创建分镜脚本 · 4 个场景</span>
+              </div>
+              <div class="va-todo-line">
+                <span class="check"></span><span class="label">生成场景图片（首帧）</span>
+              </div>
+              <div class="va-todo-line">
+                <span class="check"></span><span class="label">生成中文旁白</span>
+              </div>
+              <div class="va-todo-line">
+                <span class="check"></span><span class="label">后期合成 · 拼接 + BGM</span>
+              </div>
+            </div>
+
+            <div class="va-tag-row">
+              <span class="va-status-tag running">
+                <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="20"/></svg>
+                生成视频：scene_01.mp4
+              </span>
+            </div>
+
+            <div class="va-err">
+              <div class="ttl">
+                <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                视频生成失败
+              </div>
+              <div class="desc">Seedance 接口偶发抖动，可重新生成。<span style="color: var(--muted-foreground); font-size: 10.5px;">不会扣费</span></div>
+              <div class="actions">
+                <button class="btn-retry">
+                  <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                  重新生成
+                </button>
+                <button class="btn-link">查看详情</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================== -->
+      <!-- VARIANT B -->
+      <!-- ============================== -->
+      <div class="variant">
+        <div class="variant-head">
+          <span class="badge">方向 B</span>
+          <h3>审批中断风</h3>
+          <div class="ref">参考：Monica / Anthropic Auto Mode · 强调用户决策入口</div>
+          <div class="summary">
+            <b>核心</b>：Agent 列完计划后阻塞，弹出 brand 色审批 dock（Confirm & run），用户审过参数才执行。失败也直接给重试。
+          </div>
+        </div>
+        <div class="variant-body">
+          <div class="vb-stream">
+            <div class="vb-user">帮我做一个 10 秒日本旅游短片</div>
+
+            <span class="vb-thought-pill">
+              <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="6" x2="12" y2="12"/><polyline points="12 12 16 14"/></svg>
+              思考了 5 秒
+            </span>
+
+            <div class="vb-tool-line done">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="0"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+              <span class="name">查看画布素材</span>
+              <span class="state">完成</span>
+            </div>
+
+            <div class="vb-text">已为你规划成 5 步，请审一下方案 ↓</div>
+
+            <div class="vb-plan-card">
+              <div class="vb-plan-head">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                执行计划
+                <span class="count">5 步 · 预计 2-3 min</span>
+              </div>
+              <div class="vb-plan-step">
+                <span class="num">1</span>
+                <span class="label">分析策划 · 主题/风格/时长</span>
+                <span class="chip">文 · GPT-5</span>
+              </div>
+              <div class="vb-plan-step">
+                <span class="num">2</span>
+                <span class="label">创建 4 个场景分镜脚本</span>
+                <span class="chip">文 · Claude</span>
+              </div>
+              <div class="vb-plan-step">
+                <span class="num">3</span>
+                <span class="label">生成 4 张首帧</span>
+                <span class="chip">图 · 香蕉 2</span>
+              </div>
+              <div class="vb-plan-step">
+                <span class="num">4</span>
+                <span class="label">中文旁白</span>
+                <span class="chip">音 · 海螺 Speech</span>
+              </div>
+              <div class="vb-plan-step">
+                <span class="num">5</span>
+                <span class="label">后期合成 · 拼接 + BGM</span>
+                <span class="chip">后期</span>
+              </div>
+
+              <div class="vb-approval">
+                <div class="msg"><b>需要你确认才会开始执行</b><br/><span style="color: var(--muted-foreground); font-size: 10.5px;">本次预计消耗 · 12 credits</span></div>
+                <div class="actions">
+                  <button class="btn-always">总是允许</button>
+                  <button class="btn-approve">
+                    <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    Confirm &amp; run
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="vb-err">
+              <div class="ttl">
+                <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Step 3 暂停 · 视频接口超时
+              </div>
+              <div class="desc">Seedance 这次没响应。已暂停后续步骤，不会扣费。你可以重试或跳过这一步。</div>
+              <div class="actions">
+                <button class="btn primary">重新生成</button>
+                <button class="btn">跳过此步</button>
+                <button class="btn">查看完整报错</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================== -->
+      <!-- VARIANT C -->
+      <!-- ============================== -->
+      <div class="variant">
+        <div class="variant-head">
+          <span class="badge">方向 C</span>
+          <h3>节点 Chip 风</h3>
+          <div class="ref">参考：rhtv Canvas nodes · 每步独立小标签 + 大 Confirm &amp; run</div>
+          <div class="summary">
+            <b>核心</b>：把每步当画布节点呈现，左侧色点 + 类型 chip（文生图/文生视频/...），底部大 Confirm 按钮。用户一眼看清类型分布。
+          </div>
+        </div>
+        <div class="variant-body">
+          <div class="vc-stream">
+            <div class="vc-user">帮我做一个 10 秒日本旅游短片</div>
+
+            <div class="vc-thought">
+              <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              已分析画布 · 查询了相关素材
+            </div>
+
+            <div class="vc-text">已为你拆成 5 个生成节点，确认后开始：</div>
+
+            <div class="vc-plan-block">
+              <div class="vc-plan-title">
+                <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                Plan nodes (5)
+              </div>
+
+              <div class="vc-node">
+                <span class="dot"></span>
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                <span class="name">分镜脚本 — 4 个场景</span>
+                <span class="type-chip text">文生文</span>
+              </div>
+              <div class="vc-node">
+                <span class="dot"></span>
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span class="name">场景 1 首帧 — 樱花特写</span>
+                <span class="type-chip image">文生图</span>
+              </div>
+              <div class="vc-node">
+                <span class="dot"></span>
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span class="name">场景 2 首帧 — 神社</span>
+                <span class="type-chip image">文生图</span>
+              </div>
+              <div class="vc-node">
+                <span class="dot"></span>
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14"/></svg>
+                <span class="name">视频 · 樱花 → 神社 拼接</span>
+                <span class="type-chip video">图生视频</span>
+              </div>
+              <div class="vc-node">
+                <span class="dot"></span>
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3v4z"/><path d="M3 19a2 2 0 0 0 2 2h1v-6H3v4z"/></svg>
+                <span class="name">中文旁白</span>
+                <span class="type-chip audio">文生语音</span>
+              </div>
+
+              <button class="vc-confirm-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Confirm &amp; run
+              </button>
+            </div>
+
+            <div class="vc-node done" style="margin-top: 8px;">
+              <span class="dot"></span>
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/></svg>
+              <span class="name">场景 1 首帧 — 已生成</span>
+              <span class="type-chip image">文生图</span>
+            </div>
+            <div class="vc-node running">
+              <span class="dot"></span>
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14"/></svg>
+              <span class="name">视频拼接中…</span>
+              <span class="type-chip video">图生视频</span>
+            </div>
+
+            <div class="vc-err">
+              <div class="ttl">
+                <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                视频生成节点失败
+              </div>
+              <div class="desc">Seedance 接口偶发抖动，可重试。其他步骤已暂停。</div>
+              <div class="actions">
+                <button class="btn primary">重新生成节点</button>
+                <button class="btn">跳过</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================== -->
+      <!-- VARIANT D -->
+      <!-- ============================== -->
+      <div class="variant">
+        <div class="variant-head">
+          <span class="badge">方向 D</span>
+          <h3>拟人化创作流</h3>
+          <div class="ref">参考：视频创作流 · 4 档严格分层（主回复/产物/步骤/系统元）+ "Director" 角色</div>
+          <div class="summary">
+            <b>核心</b>：Agent 有 avatar + 拟人化称呼（"Director"），4 档视觉权重严格分明，系统元信息斜体灰字几乎隐身，产物独立强容器。
+          </div>
+        </div>
+        <div class="variant-body">
+          <div class="vd-stream">
+            <div class="vd-user">帮我做一个 10 秒日本旅游短片</div>
+
+            <div class="vd-collapse">
+              <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              思考了 5 秒 · 查询画布 · 搜索本地素材
+            </div>
+
+            <div class="vd-agent-msg">
+              <div class="avatar">D</div>
+              <div class="content">
+                <div class="who"><b>Director</b> · Orchestrator</div>
+                <div class="text">已为你规划成 5 步，先生成分镜，再做首帧 + 旁白，最后拼成 10s 成片。</div>
+              </div>
+            </div>
+
+            <div class="vd-planblock">
+              <div class="ttl">
+                <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/></svg>
+                创作步骤
+                <span class="progress">2 / 5</span>
+              </div>
+              <div class="vd-phase done">
+                <span class="icon-box"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="lbl">分析策划</span>
+                <span class="chip">文生文</span>
+              </div>
+              <div class="vd-phase done">
+                <span class="icon-box"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="lbl">创建分镜脚本</span>
+                <span class="chip">文生文</span>
+              </div>
+              <div class="vd-phase running">
+                <span class="icon-box"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="20"/></svg></span>
+                <span class="lbl">生成场景首帧</span>
+                <span class="chip">文生图 · 香蕉 2</span>
+              </div>
+              <div class="vd-phase">
+                <span class="icon-box"></span>
+                <span class="lbl">生成中文旁白</span>
+                <span class="chip">文生音</span>
+              </div>
+              <div class="vd-phase">
+                <span class="icon-box"></span>
+                <span class="lbl">后期合成</span>
+                <span class="chip">编辑</span>
+              </div>
+            </div>
+
+            <div class="vd-artifact">
+              <div class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+              <div class="meta">
+                <div class="name">scene_01_sakura.png</div>
+                <div class="tags"><span class="tag">文生图</span><span class="tag">1024×1792</span><span class="tag">已加入画布</span></div>
+              </div>
+            </div>
+
+            <div class="vd-err">
+              <div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/><circle cx="12" cy="12" r="10"/></svg></div>
+              <div class="content">
+                <div class="ttl">Step 3 视频生成失败</div>
+                <div class="desc">Seedance 接口偶发抖动 · 不会扣费 · 可重试或跳过</div>
+                <div class="actions">
+                  <button class="btn primary">重试这一步</button>
+                  <button class="btn">跳过</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="vd-chip-row">
+              <span class="sg-chip">+ 加 BGM 风格</span>
+              <span class="sg-chip">+ 改成竖屏</span>
+              <span class="sg-chip">+ 换风格参考</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- DECISIONS -->
+  <div class="decisions">
+    <h4>🪧 还要拍板 2 件事</h4>
+    <ol>
+      <li><b>"思考折叠"的默认状态：</b>合体方案当前默认折叠思考。但 9 那条反馈说"用户感觉卡住" —— 是否运行中应该展开实时进度（"正在写第 2 个分镜…"），结束后再折叠成 "思考 N 秒"？</li>
+      <li><b>Confirm &amp; run 的颗粒度：</b>是 <code>整个 plan 一次审</code>（合体方案当前做法）还是 <code>每个高成本步骤独立审</code>（如视频生成才弹）？前者快但粗，后者细但烦。你怎么选？</li>
+    </ol>
+  </div>
+
+</main>
+
+<script>
+const btn = document.getElementById('themeBtn');
+btn.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  btn.textContent = document.body.classList.contains('dark') ? '☀️ 切 Light' : '🌙 切 Dark';
+});
+</script>
+
+</body>
+</html>
