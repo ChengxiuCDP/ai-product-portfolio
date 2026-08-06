@@ -165,6 +165,159 @@ function ScreenshotReserve({
   );
 }
 
+type ScreenshotEvidenceFocus = {
+  id: string;
+  index: string;
+  title: string;
+  label: string;
+  description: string;
+  left: string;
+  top: string;
+  width: string;
+  height: string;
+};
+
+type ScreenshotEvidenceView = {
+  id: string;
+  label: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  focuses: ScreenshotEvidenceFocus[];
+};
+
+function ScreenshotEvidence({ views }: { views: ScreenshotEvidenceView[] }) {
+  const [viewId, setViewId] = useState(views[0]?.id ?? "");
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const view = views.find((item) => item.id === viewId) ?? views[0];
+  const focus = view?.focuses.find((item) => item.id === focusId) ?? null;
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLightboxOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxOpen]);
+
+  if (!view) return null;
+
+  return (
+    <div className="screenshot-evidence">
+      <div className="screenshot-evidence__switcher" role="tablist" aria-label="工作台截图视图">
+        {views.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={view.id === item.id}
+            className={view.id === item.id ? "is-active" : ""}
+            onClick={() => {
+              setViewId(item.id);
+              setFocusId(null);
+            }}
+          >
+            <span>{item.eyebrow}</span>
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <div className="screenshot-evidence__layout">
+        <div className="screenshot-evidence__visual">
+          <button
+            type="button"
+            className="screenshot-evidence__image-button"
+            aria-label={`放大查看：${view.title}`}
+            onClick={() => setLightboxOpen(true)}
+          >
+            <span className="screenshot-evidence__image-wrap">
+              <Image
+                src={view.src}
+                alt={view.alt}
+                width={view.width}
+                height={view.height}
+                sizes="(max-width: 760px) 92vw, 62vw"
+                unoptimized
+              />
+              {view.focuses.map((item) => (
+                <span
+                  key={item.id}
+                  className={`screenshot-evidence__focus${focus?.id === item.id ? " is-active" : ""}`}
+                  style={{
+                    left: item.left,
+                    top: item.top,
+                    width: item.width,
+                    height: item.height,
+                  }}
+                />
+              ))}
+            </span>
+          </button>
+          <div className="screenshot-evidence__caption">
+            <span>真实脱敏截图｜点击索引查看对应区域</span>
+            <span>点击图片放大</span>
+          </div>
+        </div>
+        <aside className="screenshot-evidence__index" aria-label={`${view.label} 证据索引`}>
+          <div className="screenshot-evidence__heading">
+            <strong>{view.title}</strong>
+            <span>SELECT TO TRACE</span>
+          </div>
+          <p className="screenshot-evidence__description">{view.description}</p>
+          <div className="screenshot-evidence__focus-list">
+            {view.focuses.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={focus?.id === item.id ? "is-active" : ""}
+                aria-pressed={focus?.id === item.id}
+                onClick={() => setFocusId((current) => (current === item.id ? null : item.id))}
+              >
+                <span>{item.index}</span>
+                <span>
+                  <strong>{item.title}</strong>
+                  <small>{item.description}</small>
+                  <em>{item.label}</em>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="screenshot-evidence__selected" aria-live="polite">
+            <strong>{focus ? focus.title : "选择一个证据区域"}</strong>
+            <p>{focus ? focus.description : "默认保持截图干净；点击右侧索引后显示对应区域的轻量高亮。"}</p>
+          </div>
+        </aside>
+      </div>
+      {lightboxOpen && (
+        <div
+          className="evidence-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="工作台截图放大预览"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button type="button" onClick={() => setLightboxOpen(false)}>关闭 ×</button>
+          <Image
+            src={view.src}
+            alt={view.alt}
+            width={view.width}
+            height={view.height}
+            sizes="95vw"
+            unoptimized
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function HarnessNarrative({ project }: { project: Project }) {
   const [state, setState] = useState("plan");
   const states = [
@@ -444,6 +597,43 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
   const [dimension, setDimension] = useState(0);
   const [checkIndex, setCheckIndex] = useState(0);
   const groups = project.evidenceGroups;
+  const workbenchViews: ScreenshotEvidenceView[] = [
+    {
+      id: "batch-overview",
+      label: "批次总览",
+      eyebrow: "01 / QUEUE",
+      title: "从待评队列定位目标 Session",
+      description: "业务负责人先在批次工作台中组合筛选、查看产物与过程分数，再进入需要复核的具体 Session。",
+      src: "/evidence/session-eval-batch-overview.png",
+      alt: "Agent Eval 批次总览工作台：保存视图、搜索筛选、Session 队列和过程维度结果",
+      width: 2878,
+      height: 1622,
+      focuses: [
+        { id: "views", index: "01", title: "保存视图与筛选", label: "FILTER", description: "不同角色可以从同一批次中组合定位需要查看的 Session。", left: "4%", top: "21%", width: "92%", height: "12%" },
+        { id: "queue", index: "02", title: "待评队列", label: "QUEUE", description: "队列行保留 Session、任务描述和资产缩略图，支持从候选进入详情。", left: "4%", top: "33%", width: "95%", height: "63%" },
+        { id: "signals", index: "03", title: "过程结果与效率信号", label: "SIGNALS", description: "过程分数、Rubric 维度和效率信息并列呈现，用于定位问题，不把效率混入 Rubric。", left: "51%", top: "33%", width: "48%", height: "63%" },
+        { id: "review", index: "04", title: "进入人工复核", label: "REVIEW", description: "从队列选择目标 Session 后进入详情，继续完成证据定位与人审校准。", left: "78%", top: "9%", width: "20%", height: "23%" },
+      ],
+    },
+    {
+      id: "session-detail",
+      label: "Session 详情",
+      eyebrow: "02 / TRACE",
+      title: "在同一 Session 中完成深度复核",
+      description: "详情页把用户目标、完整轨迹、Rubric Check、证据定位和人工校准放回同一个创作过程。",
+      src: "/evidence/session-eval-session-detail.png",
+      alt: "Agent Eval Session 详情工作台：完整对话轨迹、Rubric Check、Evidence 和人工校准",
+      width: 2876,
+      height: 1624,
+      focuses: [
+        { id: "goal", index: "01", title: "用户目标", label: "USER GOAL", description: "顶部请求定义创作目标与约束，评测从目标承接开始。", left: "23%", top: "29%", width: "49%", height: "12%" },
+        { id: "trace", index: "02", title: "完整 Session 轨迹", label: "SESSION TRACE", description: "对话、工具调用、子代理、失败和产物保持在同一条创作过程中。", left: "5%", top: "40%", width: "68%", height: "57%" },
+        { id: "rubric", index: "03", title: "Rubric Check", label: "CHECK CATALOG", description: "右侧列出当前维度中的 Check，把过程问题拆成可逐项判断的故障单元。", left: "75%", top: "11%", width: "23%", height: "54%" },
+        { id: "evidence", index: "04", title: "Evidence 定位", label: "TRACE EVIDENCE", description: "扣分证据同时引用用户诉求与 Agent 行为，让判断依据回到原始轨迹。", left: "6%", top: "42%", width: "67%", height: "25%" },
+        { id: "human", index: "05", title: "人工复核与校准", label: "HUMAN REVIEW", description: "评分说明、手工修正和下一条操作共同构成校准入口，机器结果不是最终结论。", left: "75%", top: "66%", width: "23%", height: "31%" },
+      ],
+    },
+  ];
 
   return (
     <NarrativeShell project={project}>
@@ -498,14 +688,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
             ["REVIEW", "人工复核／校准"],
           ]}
         />
-        <div className="screenshot-reserve screenshot-reserve--wide">
-          <div className="screenshot-reserve__frame">
-            <span>REAL SCREENSHOT</span>
-            <strong>工作台筛选／回放截图位置</strong>
-            <small>建议展示：组合筛选条件、完整 Session 时间线、对话／工具／素材／产物同屏关系。</small>
-          </div>
-          <p>此处嵌入真实脱敏截图，用于证明工作台如何被业务负责人使用。</p>
-        </div>
+        <ScreenshotEvidence views={workbenchViews} />
       </EvidenceSection>
 
       <EvidenceSection group={groups[2]} hideTitle hideMeta>
@@ -546,14 +729,6 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
               </button>
             ))}
           </div>
-          <article className="screenshot-reserve screenshot-reserve--check">
-            <div className="screenshot-reserve__frame">
-              <span>REAL SCREENSHOT</span>
-              <strong>Check／Evidence 真实截图位置</strong>
-              <small>建议展示：一条 Check、对应 Evidence 和原始 Session 定位关系。</small>
-            </div>
-            <p>交互目录保留为索引，具体判断证据用真实截图说明。</p>
-          </article>
         </div>
       </EvidenceSection>
 

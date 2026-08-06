@@ -175,6 +175,13 @@ test("renders every project narrative and the public resume", async () => {
       assert.match(html, /评测维度/, path);
       assert.match(html, /组合筛选/, path);
       assert.match(html, /按规则汇总已确认结果/, path);
+      assert.match(html, /session-eval-batch-overview\.png/, path);
+      const evidenceSource = await readFile(new URL("../app/project-evidence.tsx", import.meta.url), "utf8");
+      assert.match(evidenceSource, /session-eval-session-detail\.png/, path);
+      assert.match(html, /批次总览/, path);
+      assert.match(html, /Session 详情/, path);
+      assert.match(html, /人工复核与校准/, path);
+      assert.doesNotMatch(html, /工作台筛选／回放截图位置|Check／Evidence 真实截图位置/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       assert.doesNotMatch(html, /PRODUCT NARRATIVE|WHAT ARE WE EVALUATING|机械派生|Knowledge/, path);
     }
