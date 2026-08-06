@@ -640,7 +640,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
       label: "批次总览",
       eyebrow: "01 / QUEUE",
       title: "从待评队列定位目标 Session",
-      description: "业务负责人先在批次工作台中组合筛选、查看产物与过程分数，再进入需要复核的具体 Session。",
+      description: "MiniMax Hub 产研团队先在批次工作台中组合筛选、查看产物与过程分数，再进入需要复核的具体 Session。",
       src: "/evidence/session-eval-batch-overview.png",
       alt: "Agent Eval 批次总览工作台：保存视图、搜索筛选、Session 队列和过程维度结果",
       width: 2878,

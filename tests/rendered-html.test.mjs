@@ -172,6 +172,7 @@ test("renders every project narrative and the public resume", async () => {
     }
     if (path === "/projects/session-eval") {
       assert.match(html, /完整 Session/, path);
+      assert.match(html, /MiniMax Hub 产研团队/, path);
       assert.match(html, /评测维度/, path);
       assert.match(html, /组合筛选/, path);
       assert.match(html, /按规则汇总已确认结果/, path);
@@ -187,6 +188,8 @@ test("renders every project narrative and the public resume", async () => {
       assert.doesNotMatch(html, /工作台筛选／回放截图位置|Check／Evidence 真实截图位置/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       assert.doesNotMatch(html, /PRODUCT NARRATIVE|WHAT ARE WE EVALUATING|机械派生|Knowledge/, path);
+      assert.doesNotMatch(html, /CASE STUDY ·/, path);
+      assert.doesNotMatch(html, /业务负责人可以|业务负责人先/, path);
     }
     if (path === "/projects/ai-native-delivery") {
       assert.match(html, /AI-Native 六步交付流程/, path);
