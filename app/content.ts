@@ -224,8 +224,8 @@ export const projects: Project[] = [
     ],
     statusSummary: [
       { label: "真实 Session 筛选、回放、下载与 Judge 初判", status: "已上线" },
-      { label: "5 维 19 Check 与证据约束", status: "已验证" },
-      { label: "逐 Check 翻转与规则汇总重算", status: "已验证" },
+      { label: "5 维 19 Check 与证据约束", status: "已上线" },
+      { label: "逐 Check 翻转与规则汇总重算", status: "已上线" },
     ],
     ownership: "从 0 到 1 主导产品方案、数据与评审工作流、信息架构和关键交互，并完成大部分前端与交互实现；与评测、算法、研发联合建设标准与接入。",
     coreDecision: "Benchmark 负责重点任务与版本产物比较，真实 Session 负责问题发现与过程归因；让 Judge 逐项判断，人工校准边界，再按规则汇总结果。",

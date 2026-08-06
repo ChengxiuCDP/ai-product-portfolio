@@ -38,16 +38,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     <main>
       <div className="page-shell">
         <SiteHeader compact />
-        <article className="case-study">
+        <article className={`case-study case-study--${project.slug}`}>
           <header className="case-hero">
             <Link className="back-link" href="/#work">
               ← 返回重点项目
             </Link>
             <div className="case-hero__number">{project.index}</div>
             <div className="case-hero__title">
-              <p className="eyebrow">
-                CASE STUDY · {project.period} · {project.role}
-              </p>
               <h1>
                 {project.title}
                 <span>{project.subtitle}</span>

@@ -619,6 +619,11 @@ a {
   grid-template-columns: repeat(2, 1fr);
 }
 
+.case-study--session-eval .fact-grid div:last-child,
+.case-study--session-eval .case-summary__grid article:last-child {
+  background: transparent;
+}
+
 .case-body {
   padding: 110px 0;
   display: grid;
@@ -656,7 +661,7 @@ a {
 }
 
 .case-body--unified {
-  grid-template-columns: 140px minmax(0, 1000px);
+  grid-template-columns: 140px minmax(0, 1fr);
   gap: 42px;
   justify-content: start;
   align-items: start;
@@ -1971,6 +1976,8 @@ a {
 
 .screenshot-evidence__supporting button {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
   padding: 0;
   border: 1px solid var(--line);
   background: var(--paper-soft);
@@ -1988,7 +1995,7 @@ a {
 .screenshot-evidence__supporting img {
   display: block;
   width: 100%;
-  height: 112px;
+  height: 180px;
   object-fit: cover;
   border-bottom: 1px solid var(--line);
 }
@@ -2006,6 +2013,7 @@ a {
 
 .screenshot-evidence__supporting small {
   margin: 4px 0 10px;
+  min-height: 32px;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.45;
@@ -2363,13 +2371,17 @@ a {
 
 .check-explorer {
   display: grid;
-  grid-template-columns: 230px 1fr 1.2fr;
+  grid-template-columns: 230px 1fr;
   min-height: 650px;
 }
 
 .check-dimensions,
 .check-list {
   border-right: 1px solid var(--ink);
+}
+
+.check-explorer .check-list {
+  border-right: 0;
 }
 
 .check-dimensions button,
@@ -3549,6 +3561,10 @@ a {
 
   .screenshot-evidence__supporting {
     grid-template-columns: 1fr;
+  }
+
+  .screenshot-evidence__supporting img {
+    height: 150px;
   }
 
   .site-header nav {
