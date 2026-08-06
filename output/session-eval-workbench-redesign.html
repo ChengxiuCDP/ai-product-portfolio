@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Session-Eval｜工作台真实截图复刻</title>
+  <style>
+    :root {
+      --paper: #f2f0e9;
+      --paper-soft: #faf9f5;
+      --ink: #161813;
+      --muted: #62645d;
+      --line: #c8c8be;
+      --blue: #2447ff;
+      --acid: #c7ff36;
+      --coral: #ff6b4a;
+      --mono: "SFMono-Regular", "SF Mono", "Roboto Mono", ui-monospace, monospace;
+      --sans: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(22, 24, 19, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(22, 24, 19, .035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 32px 32px;
+      font-family: var(--sans);
+    }
+    button { font: inherit; }
+    .page { width: min(1440px, calc(100% - 48px)); margin: 0 auto; }
+    .masthead {
+      min-height: 112px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 28px 0 22px;
+      border-bottom: 1px solid var(--ink);
+    }
+    .kicker, .eyebrow {
+      color: var(--blue);
+      font: 700 11px/1.2 var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 10px 0 0; font-size: clamp(30px, 4vw, 56px); line-height: .98; letter-spacing: -.06em; }
+    .masthead p { max-width: 410px; margin: 0; color: var(--muted); line-height: 1.6; }
+    .section-intro { padding: 52px 0 28px; max-width: 780px; }
+    .section-intro h2 { margin: 10px 0 14px; font-size: clamp(26px, 3vw, 42px); line-height: 1.08; letter-spacing: -.05em; }
+    .section-intro p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
+
+    .proof-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(280px, .9fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .screenshot-panel { min-width: 0; }
+    .image-viewport {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--ink);
+      background: #fff;
+      cursor: zoom-in;
+    }
+    .image-viewport img { display: block; width: 100%; height: auto; }
+    .hotspot {
+      position: absolute;
+      z-index: 2;
+      border: 2px solid var(--blue);
+      background: rgba(36, 71, 255, .08);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, background 160ms ease;
+    }
+    .hotspot.is-active { opacity: 1; background: rgba(199, 255, 54, .18); }
+    .hotspot--goal { left: 20%; top: 1%; width: 55%; height: 10%; }
+    .hotspot--trace { left: 4%; top: 12%; width: 68%; height: 86%; }
+    .hotspot--rubric { right: 1%; top: 1%; width: 26%; height: 71%; }
+    .hotspot--evidence { left: 4%; top: 13%; width: 68%; height: 37%; border-color: var(--coral); }
+    .hotspot--review { right: 1%; top: 39%; width: 26%; height: 58%; border-color: var(--acid); }
+    .screenshot-caption { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .screenshot-caption span:last-child { font-family: var(--mono); white-space: nowrap; }
+
+    .evidence-index { border-top: 1px solid var(--ink); }
+    .evidence-index__heading { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0 11px; border-bottom: 1px solid var(--ink); }
+    .evidence-index__heading strong { font-size: 17px; }
+    .evidence-index__heading span { color: var(--blue); font: 700 10px var(--mono); }
+    .evidence-card { width: 100%; display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 18px 12px 18px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+    .evidence-card:hover, .evidence-card:focus-visible { background: rgba(255, 255, 255, .55); outline: none; }
+    .evidence-card.is-active { background: var(--ink); color: var(--paper-soft); padding-left: 12px; }
+    .evidence-card__number { color: var(--blue); font: 700 12px var(--mono); }
+    .is-active .evidence-card__number { color: var(--acid); }
+    .evidence-card h3 { margin: 0 0 6px; font-size: 18px; line-height: 1.15; }
+    .evidence-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .is-active p { color: rgba(250, 249, 245, .72); }
+    .evidence-card small { display: block; margin-top: 8px; color: var(--blue); font: 10px/1.4 var(--mono); }
+    .is-active small { color: var(--acid); }
+    .selected-note { margin-top: 18px; padding: 18px; border: 1px solid var(--ink); background: var(--paper-soft); }
+    .selected-note strong { display: block; margin-bottom: 7px; font-size: 15px; }
+    .selected-note p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .detail-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 44px 0 84px; border: 1px solid var(--ink); background: var(--ink); }
+    .detail-strip article { min-height: 150px; padding: 20px; background: var(--paper-soft); }
+    .detail-strip span { color: var(--blue); font: 700 10px var(--mono); }
+    .detail-strip h3 { margin: 18px 0 8px; font-size: 19px; }
+    .detail-strip p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    footer { padding: 20px 0 42px; border-top: 1px solid var(--ink); color: var(--muted); font-size: 12px; }
+
+    .lightbox { position: fixed; inset: 0; z-index: 10; display: none; place-items: center; padding: 28px; background: rgba(22, 24, 19, .86); }
+    .lightbox.is-open { display: grid; }
+    .lightbox img { max-width: 96vw; max-height: 90vh; object-fit: contain; background: #fff; }
+    .lightbox button { position: fixed; top: 18px; right: 22px; border: 1px solid var(--paper-soft); background: var(--ink); color: var(--paper-soft); padding: 8px 12px; cursor: pointer; }
+
+    @media (max-width: 880px) {
+      .proof-layout { grid-template-columns: 1fr; }
+      .evidence-index { margin-top: 4px; }
+      .detail-strip { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .page { width: min(100% - 28px, 1440px); }
+      .masthead { display: block; }
+      .masthead p { margin-top: 18px; }
+      .section-intro { padding-top: 34px; }
+      .image-viewport { overflow-x: auto; }
+      .image-viewport img { width: max(760px, 100%); max-width: none; }
+      .hotspot { min-width: 0; }
+      .screenshot-caption { display: block; }
+      .screenshot-caption span:last-child { display: block; margin-top: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div>
+        <div class="kicker">SESSION-EVAL / WORKBENCH EVIDENCE</div>
+        <h1>一次完整 Session，如何进入可复核判断</h1>
+      </div>
+      <p>真实截图作为主证据；右侧索引帮助读者把用户目标、执行轨迹、Check、Evidence 与人审校准对应起来。</p>
+    </header>
+
+    <section class="section-intro">
+      <div class="eyebrow">02 / 工作台如何支持复核</div>
+      <h2>把评测对象放回完整创作过程</h2>
+      <p>这里展示的是工作台能力，不是另一套评测流程：评测人员从一个真实 Session 出发，在同一界面查看过程、定位证据、检查 Rubric，并完成必要的人审修正。</p>
+    </section>
+
+    <section class="proof-layout" aria-label="工作台真实截图与证据索引">
+      <div class="screenshot-panel">
+        <div class="image-viewport" id="screenshot" role="button" tabindex="0" aria-label="点击放大查看真实工作台截图">
+          <img src="session-eval-workbench.png" alt="真实 Agent Eval 工作台：左侧完整 Session 轨迹，右侧 Rubric、Evidence 与人工复核面板">
+          <span class="hotspot hotspot--goal" data-hotspot="goal"></span>
+          <span class="hotspot hotspot--trace" data-hotspot="trace"></span>
+          <span class="hotspot hotspot--rubric" data-hotspot="rubric"></span>
+          <span class="hotspot hotspot--evidence" data-hotspot="evidence"></span>
+          <span class="hotspot hotspot--review" data-hotspot="review"></span>
+        </div>
+        <div class="screenshot-caption">
+          <span>真实脱敏截图｜不在截图上永久叠加说明</span>
+          <span>2698 × 1090</span>
+        </div>
+      </div>
+
+      <aside class="evidence-index" aria-label="截图证据索引">
+        <div class="evidence-index__heading">
+          <strong>截图里正在发生什么</strong>
+          <span>SELECT TO TRACE</span>
+        </div>
+        <div id="cards"></div>
+        <div class="selected-note" aria-live="polite">
+          <strong id="note-title"></strong>
+          <p id="note-body"></p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="detail-strip" aria-label="工作台能力边界">
+      <article><span>01 / 对象</span><h3>同一个创作过程</h3><p>对话、任务、工具调用、素材与多媒体产物一起回放，不拆成互不相干的日志。</p></article>
+      <article><span>02 / 判断</span><h3>证据回到原始轨迹</h3><p>Check 不是脱离上下文的分数；每项判断都要能找到对应的用户诉求与 Agent 行为。</p></article>
+      <article><span>03 / 边界</span><h3>机器判断需要校准</h3><p>Judge 提供逐项判断，人审确认或修正判断边界，避免一次性黑盒评分。</p></article>
+    </section>
+
+    <footer>原型阶段：仅用于确认截图位置、信息密度和交互关系；正式页面暂不替换。</footer>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="真实工作台截图放大预览">
+    <button type="button" id="close">关闭 ×</button>
+    <img src="session-eval-workbench.png" alt="真实 Agent Eval 工作台截图放大预览">
+  </div>
+
+  <script>
+    const items = [
+      { id: 'goal', index: '01', title: '用户目标', label: 'USER GOAL', body: '顶部请求定义这次创作要完成什么；评测先检查 Agent 是否承接了真实目标与约束。' },
+      { id: 'trace', index: '02', title: '完整 Session 轨迹', label: 'SESSION TRACE', body: '中央区域串起多轮消息、工具动作、子代理、失败和产物；质量来自完整过程，不是最后一句回答。' },
+      { id: 'rubric', index: '03', title: 'Rubric Check', label: 'CHECK CATALOG', body: '右侧列出当前维度中的 Check，把“需求捕获与承接”拆成可逐项判断的故障单元。' },
+      { id: 'evidence', index: '04', title: 'Evidence 定位', label: 'TRACE EVIDENCE', body: '中央扣分证据同时标出用户诉求与 assistant 行为，让判断依据回到原始 Session。' },
+      { id: 'review', index: '05', title: '人工复核与校准', label: 'HUMAN REVIEW', body: '右侧评分说明、人工修正和下一条操作共同构成校准入口；机器结果不是最终结论。' }
+    ];
+    const cards = document.querySelector('#cards');
+    const title = document.querySelector('#note-title');
+    const body = document.querySelector('#note-body');
+    let active = 0;
+    function render(next) {
+      active = next;
+      cards.innerHTML = items.map((item, index) => `
+        <button type="button" class="evidence-card ${index === active ? 'is-active' : ''}" data-index="${index}" aria-pressed="${index === active}">
+          <span class="evidence-card__number">${item.index}</span>
+          <span><h3>${item.title}</h3><p>${item.body}</p><small>${item.label}</small></span>
+        </button>`).join('');
+      title.textContent = active >= 0 ? items[active].title : '选择一个证据区域';
+      body.textContent = active >= 0 ? items[active].body : '默认保持截图干净；点击右侧索引后，再显示对应区域的轻量高亮。';
+      document.querySelectorAll('.hotspot').forEach((node) => node.classList.toggle('is-active', active >= 0 && node.dataset.hotspot === items[active].id));
+      cards.querySelectorAll('button').forEach((button) => button.addEventListener('click', () => render(Number(button.dataset.index))));
+    }
+    render(-1);
+
+    const lightbox = document.querySelector('#lightbox');
+    const screenshot = document.querySelector('#screenshot');
+    const close = () => lightbox.classList.remove('is-open');
+    screenshot.addEventListener('click', () => lightbox.classList.add('is-open'));
+    screenshot.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') lightbox.classList.add('is-open'); });
+    document.querySelector('#close').addEventListener('click', close);
+    lightbox.addEventListener('click', (event) => { if (event.target === lightbox) close(); });
+    window.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+  </script>
+</body>
+</html>
