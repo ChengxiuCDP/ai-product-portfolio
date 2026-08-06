@@ -615,6 +615,10 @@ a {
   font: 600 11px/1.4 var(--mono);
 }
 
+.fact-grid--session-eval {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .case-body {
   padding: 110px 0;
   display: grid;
@@ -652,7 +656,8 @@ a {
 }
 
 .case-body--unified {
-  grid-template-columns: 220px minmax(0, 1000px);
+  grid-template-columns: 140px minmax(0, 1000px);
+  gap: 42px;
   align-items: start;
 }
 
@@ -1716,6 +1721,176 @@ a {
 .evidence-flow__step > b {
   flex: none;
   padding: 0 10px;
+}
+
+.eval-loop-diagram {
+  display: grid;
+  gap: 18px;
+  margin-top: 34px;
+  padding: 22px;
+  border: 1px solid var(--ink);
+  background: var(--paper-soft);
+}
+
+.eval-loop-diagram > section {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 18px;
+  align-items: start;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.eval-loop-diagram > section:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.eval-loop-diagram__phase {
+  padding-top: 12px;
+  color: var(--blue);
+  font: 700 11px/1.4 var(--mono);
+}
+
+.eval-loop-diagram__steps {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.eval-loop-diagram article {
+  min-width: 0;
+  flex: 1;
+  min-height: 92px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--ink);
+  background: white;
+}
+
+.eval-loop-diagram article b {
+  color: var(--blue);
+  font: 700 10px/1 var(--mono);
+}
+
+.eval-loop-diagram article strong {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.eval-loop-diagram i {
+  align-self: center;
+  color: var(--blue);
+  font: 700 20px/1 var(--mono);
+  font-style: normal;
+}
+
+.eval-loop-diagram section > p {
+  grid-column: 2;
+  margin: -8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.screenshot-reserve {
+  margin-top: 32px;
+}
+
+.screenshot-reserve__frame {
+  min-height: 260px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  border: 1px dashed var(--blue);
+  background: linear-gradient(135deg, rgba(47, 75, 255, 0.06), rgba(199, 255, 54, 0.1));
+  text-align: center;
+}
+
+.screenshot-reserve__frame span {
+  color: var(--blue);
+  font: 700 10px/1 var(--mono);
+}
+
+.screenshot-reserve__frame strong {
+  font-size: 24px;
+}
+
+.screenshot-reserve__frame small,
+.screenshot-reserve > p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.screenshot-reserve > p {
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.screenshot-reserve--check {
+  margin-top: 0;
+  border-left: 1px solid var(--ink);
+}
+
+.screenshot-reserve--check .screenshot-reserve__frame {
+  min-height: 100%;
+  border: 0;
+  background: var(--paper-soft);
+}
+
+.case-body--session-eval .check-dimensions button.is-active,
+.case-body--session-eval .check-list button.is-active {
+  background: var(--paper-soft);
+  color: var(--ink);
+}
+
+.eval-loop-flow {
+  padding: 18px 0 4px;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.eval-loop-flow .evidence-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  overflow: visible;
+}
+
+.eval-loop-flow .evidence-flow__step {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.eval-loop-flow .evidence-flow__step article {
+  min-width: 0;
+  min-height: 118px;
+  padding: 16px;
+}
+
+.eval-loop-flow .evidence-flow__step > b {
+  display: none;
+}
+
+.eval-loop-flow .evidence-flow__step article::after {
+  content: "↓";
+  display: block;
+  margin-top: 12px;
+  color: var(--blue);
+  font: 700 16px/1 var(--mono);
+}
+
+.eval-loop-flow .evidence-flow__step:last-child article::after {
+  content: "↺";
+  color: var(--blue);
 }
 
 .boundary-note {
@@ -3028,6 +3203,44 @@ a {
 @media (max-width: 620px) {
   .site-header {
     min-height: 70px;
+  }
+
+  .eval-loop-flow .evidence-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eval-loop-flow .evidence-flow__step article {
+    min-height: 104px;
+    padding: 14px;
+  }
+
+  .eval-loop-diagram {
+    padding: 14px;
+  }
+
+  .eval-loop-diagram > section {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .eval-loop-diagram__steps {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .eval-loop-diagram i {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  .eval-loop-diagram section > p {
+    grid-column: auto;
+    margin: 0;
+  }
+
+  .screenshot-reserve__frame {
+    min-height: 220px;
+    padding: 20px;
   }
 
   .site-header nav {

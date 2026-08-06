@@ -61,7 +61,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </div>
           </header>
 
-          <section className="fact-grid" aria-label="项目事实">
+          <section className={`fact-grid fact-grid--${project.slug}`} aria-label="项目事实">
             {project.facts.map((fact) => (
               <div key={fact.label}>
                 <strong>{fact.value}</strong>

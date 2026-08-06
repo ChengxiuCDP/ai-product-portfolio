@@ -43,19 +43,19 @@ test("renders every project narrative and the public resume", async () => {
       "/projects/agent-harness",
       /执行状态体验契约/,
       /从技术日志到任务进度/,
-      /联合推动体验定义与跨团队落地/,
+      /主导 Agent-first 创作闭环、任务状态、过程反馈与失败恢复的产品方案/,
       /V1 · EVENT-ORIENTED/,
     ],
     [
       "/projects/session-eval",
-      /5 维 19 条故障式 Check/,
-      /Trace → Decision/,
-      /初筛只负责召回，不负责最终定罪/,
+      /真实 Session 如何进入评测闭环/,
+      /日均 1 万\+ 完整用户 Session/,
+      /结构化标注回流 Benchmark/,
     ],
     [
       "/projects/multimodal-creation",
-      /可控、可编辑、可恢复的创作路径/,
-      /匿名多模态能力矩阵/,
+      /可控、可编辑的创作路径/,
+      /按创作任务组织的能力矩阵/,
     ],
     [
       "/projects/ai-native-delivery",
@@ -155,12 +155,12 @@ test("renders every project narrative and the public resume", async () => {
       assert.doesNotMatch(html, /主导体验定义/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       for (const chapter of [
-        "01｜业务场景与任务",
-        "02｜诊断证据与核心矛盾",
-        "03｜产品判断与方案取舍",
-        "04｜验证方法",
-        "05｜产品化",
-        "06｜评测与迭代",
+        "01｜复杂创作为什么需要 Harness",
+        "02｜用户如何理解执行过程",
+        "03｜按任务语义组织状态",
+        "04｜Plan／Ask／Confirm／Error 如何打断与恢复",
+        "05｜状态契约如何保持稳定",
+        "06｜反馈如何回到体验迭代",
         "07｜结果与责任边界",
       ]) {
         assert.equal(
@@ -171,26 +171,12 @@ test("renders every project narrative and the public resume", async () => {
       }
     }
     if (path === "/projects/session-eval") {
-      assert.match(html, /评分方法对比/, path);
+      assert.match(html, /完整 Session/, path);
       assert.match(html, /评测维度/, path);
-      assert.match(html, /同意命中/, path);
-      assert.match(html, /初筛规则版本/, path);
+      assert.match(html, /组合筛选/, path);
+      assert.match(html, /按规则汇总已确认结果/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
-      for (const chapter of [
-        "01｜业务场景与任务",
-        "02｜诊断证据与核心矛盾",
-        "03｜产品判断与方案取舍",
-        "04｜验证方法",
-        "05｜产品化",
-        "06｜评测与迭代",
-        "07｜结果与责任边界",
-      ]) {
-        assert.equal(
-          (html.match(new RegExp(`<h2>${chapter}</h2>`, "g")) ?? []).length,
-          1,
-          chapter,
-        );
-      }
+      assert.doesNotMatch(html, /PRODUCT NARRATIVE|WHAT ARE WE EVALUATING|机械派生|Knowledge/, path);
     }
     if (path === "/projects/ai-native-delivery") {
       assert.match(html, /AI-Native 六步交付流程/, path);
@@ -198,12 +184,12 @@ test("renders every project narrative and the public resume", async () => {
       assert.match(html, /AI-Native 四层架构/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       for (const chapter of [
-        "01｜业务场景与任务",
-        "02｜诊断证据与核心矛盾",
-        "03｜产品判断与方案取舍",
-        "04｜验证方法",
-        "05｜产品化",
-        "06｜评测与迭代",
+        "01｜为什么需要可运行验证",
+        "02｜哪些判断不能交给自动化",
+        "03｜如何把模糊输入变成工程问题",
+        "04｜可运行原型如何验证判断",
+        "05｜AI 协作如何受约束",
+        "06｜Review／Gate 如何守住边界",
         "07｜结果与责任边界",
       ]) {
         assert.equal(
@@ -217,12 +203,12 @@ test("renders every project narrative and the public resume", async () => {
       assert.doesNotMatch(html, /RECITYGEN|NeurIPS|SAM/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       for (const chapter of [
-        "01｜业务场景与任务",
-        "02｜诊断证据与核心矛盾",
-        "03｜产品判断与方案取舍",
-        "04｜验证方法",
-        "05｜产品化",
-        "06｜评测与迭代",
+        "01｜为什么模型能力需要产品化",
+        "02｜模型能力如何变成创作路径",
+        "03｜按创作动作组织能力",
+        "04｜连续创作如何验证",
+        "05｜能力矩阵与工具证据",
+        "06｜共同验收标准",
         "07｜结果与责任边界",
       ]) {
         assert.equal(
@@ -298,8 +284,8 @@ test("keeps the interactive evidence catalogs complete", async () => {
   assert.match(source, /const deliverySteps = \[/);
   assert.match(source, /const architectureLayers = \[/);
   assert.match(source, /const toolStages = \[/);
-  assert.match(source, /setScreeningRule/);
-  assert.match(source, /三个无法回答的问题/);
+  assert.match(source, /复核与校准/);
+  assert.match(source, /按规则汇总已确认结果/);
 });
 
 test("uses the custom not-found page", async () => {
