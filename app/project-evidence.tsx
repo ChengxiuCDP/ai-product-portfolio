@@ -188,14 +188,23 @@ type ScreenshotEvidenceView = {
   width: number;
   height: number;
   focuses: ScreenshotEvidenceFocus[];
+  supportingAssets?: Array<{
+    src: string;
+    title: string;
+    description: string;
+    width: number;
+    height: number;
+  }>;
 };
 
 function ScreenshotEvidence({ views }: { views: ScreenshotEvidenceView[] }) {
   const [viewId, setViewId] = useState(views[0]?.id ?? "");
   const [focusId, setFocusId] = useState<string | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const view = views.find((item) => item.id === viewId) ?? views[0];
   const focus = view?.focuses.find((item) => item.id === focusId) ?? null;
+  const lightboxAsset = view?.supportingAssets?.find((item) => item.src === lightboxSrc);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -234,7 +243,10 @@ function ScreenshotEvidence({ views }: { views: ScreenshotEvidenceView[] }) {
             type="button"
             className="screenshot-evidence__image-button"
             aria-label={`放大查看：${view.title}`}
-            onClick={() => setLightboxOpen(true)}
+            onClick={() => {
+              setLightboxSrc(view.src);
+              setLightboxOpen(true);
+            }}
           >
             <span className="screenshot-evidence__image-wrap">
               <Image
@@ -263,13 +275,38 @@ function ScreenshotEvidence({ views }: { views: ScreenshotEvidenceView[] }) {
             <span>真实脱敏截图｜点击索引查看对应区域</span>
             <span>点击图片放大</span>
           </div>
+          {view.supportingAssets && view.supportingAssets.length > 0 && (
+            <div className="screenshot-evidence__supporting" aria-label="辅助真实截图">
+              {view.supportingAssets.map((asset) => (
+                <button
+                  key={asset.src}
+                  type="button"
+                  onClick={() => {
+                    setLightboxSrc(asset.src);
+                    setLightboxOpen(true);
+                  }}
+                  aria-label={`放大查看：${asset.title}`}
+                >
+                  <Image
+                    src={asset.src}
+                    alt={asset.title}
+                    width={asset.width}
+                    height={asset.height}
+                    sizes="(max-width: 760px) 42vw, 20vw"
+                    unoptimized
+                  />
+                  <strong>{asset.title}</strong>
+                  <small>{asset.description}</small>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <aside className="screenshot-evidence__index" aria-label={`${view.label} 证据索引`}>
           <div className="screenshot-evidence__heading">
             <strong>{view.title}</strong>
             <span>SELECT TO TRACE</span>
           </div>
-          <p className="screenshot-evidence__description">{view.description}</p>
           <div className="screenshot-evidence__focus-list">
             {view.focuses.map((item) => (
               <button
@@ -304,10 +341,10 @@ function ScreenshotEvidence({ views }: { views: ScreenshotEvidenceView[] }) {
         >
           <button type="button" onClick={() => setLightboxOpen(false)}>关闭 ×</button>
           <Image
-            src={view.src}
-            alt={view.alt}
-            width={view.width}
-            height={view.height}
+            src={lightboxSrc ?? view.src}
+            alt={lightboxAsset?.title ?? view.alt}
+            width={lightboxAsset?.width ?? view.width}
+            height={lightboxAsset?.height ?? view.height}
             sizes="95vw"
             unoptimized
             onClick={(event) => event.stopPropagation()}
@@ -614,6 +651,10 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
         { id: "signals", index: "03", title: "过程结果与效率信号", label: "SIGNALS", description: "过程分数、Rubric 维度和效率信息并列呈现，用于定位问题，不把效率混入 Rubric。", left: "51%", top: "33%", width: "48%", height: "63%" },
         { id: "review", index: "04", title: "进入人工复核", label: "REVIEW", description: "从队列选择目标 Session 后进入详情，继续完成证据定位与人审校准。", left: "78%", top: "9%", width: "20%", height: "23%" },
       ],
+      supportingAssets: [
+        { src: "/evidence/eval工作台筛选filter.png", title: "组合筛选展开", description: "筛选字段如何从 Session、产物和效率信号中组合。", width: 677, height: 611 },
+        { src: "/evidence/生成产物查看.png", title: "生成产物查看", description: "从队列中的素材缩略图进入完整产物查看。", width: 1440, height: 811 },
+      ],
     },
     {
       id: "session-detail",
@@ -631,6 +672,9 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
         { id: "rubric", index: "03", title: "Rubric Check", label: "CHECK CATALOG", description: "右侧列出当前维度中的 Check，把过程问题拆成可逐项判断的故障单元。", left: "75%", top: "11%", width: "23%", height: "54%" },
         { id: "evidence", index: "04", title: "Evidence 定位", label: "TRACE EVIDENCE", description: "扣分证据同时引用用户诉求与 Agent 行为，让判断依据回到原始轨迹。", left: "6%", top: "42%", width: "67%", height: "25%" },
         { id: "human", index: "05", title: "人工复核与校准", label: "HUMAN REVIEW", description: "评分说明、手工修正和下一条操作共同构成校准入口，机器结果不是最终结论。", left: "75%", top: "66%", width: "23%", height: "31%" },
+      ],
+      supportingAssets: [
+        { src: "/evidence/对话产物筛选.png", title: "对话与产物筛选", description: "在 Session 内区分输入素材与最终交付产物。", width: 964, height: 452 },
       ],
     },
   ];

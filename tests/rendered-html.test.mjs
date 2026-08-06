@@ -176,8 +176,11 @@ test("renders every project narrative and the public resume", async () => {
       assert.match(html, /组合筛选/, path);
       assert.match(html, /按规则汇总已确认结果/, path);
       assert.match(html, /session-eval-batch-overview\.png/, path);
+      assert.match(html, /eval工作台筛选filter\.png/, path);
+      assert.match(html, /生成产物查看\.png/, path);
       const evidenceSource = await readFile(new URL("../app/project-evidence.tsx", import.meta.url), "utf8");
       assert.match(evidenceSource, /session-eval-session-detail\.png/, path);
+      assert.match(evidenceSource, /对话产物筛选\.png/, path);
       assert.match(html, /批次总览/, path);
       assert.match(html, /Session 详情/, path);
       assert.match(html, /人工复核与校准/, path);
