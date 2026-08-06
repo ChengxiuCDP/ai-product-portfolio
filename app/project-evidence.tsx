@@ -14,85 +14,38 @@ export function StatusChip({ status }: { status: ProjectStatus }) {
   return <span className={`status-chip ${statusClass[status]}`}>{status}</span>;
 }
 
-export function ProjectEvidence({ project }: { project: Project }) {
+function NarrativeShell({
+  project,
+  children,
+}: {
+  project: Project;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="evidence-story">
-      <section className="evidence-index" aria-labelledby="evidence-index-title">
-        <SectionHead
-          kicker="EVIDENCE MAP / 01"
-          title="这不是截图集，而是一条产品证据链"
-          description="每组材料只回答一个问题：问题如何被发现、为什么做出这个判断、如何验证，以及结果边界在哪里。"
-          id="evidence-index-title"
-        />
-        <div className="evidence-index__grid">
-          {project.evidenceGroups.map((group, index) => (
-            <a href={`#evidence-${group.id}`} key={group.id}>
-              <span>0{index + 1}</span>
-              <div>
-                <StatusChip status={group.status} />
-                <h3>{group.title}</h3>
-                <p>{group.purpose}</p>
-              </div>
-            </a>
+    <div className={`case-body case-body--unified${project.slug === "session-eval" ? " case-body--session-eval" : ""}`}>
+      <aside>
+        <ol>
+          {project.sections.map((section) => (
+            <li key={section.title}>
+              <a href={`#${section.title.slice(0, 2)}`}>
+                {section.title.slice(3)}
+              </a>
+            </li>
           ))}
-        </div>
-      </section>
-
-      <section className="decision-block" aria-labelledby="decision-title">
-        <SectionHead
-          kicker="KEY DECISION / 02"
-          title="关键不在做了什么，而在为什么这样做"
-          description={project.coreDecision}
-          id="decision-title"
-        />
-        {project.decisionComparisons.map((decision) => (
-          <div className="decision-compare" key={decision.chosen}>
-            <article className="decision-compare__rejected">
-              <span>否决路径</span>
-              <h3>{decision.rejected}</h3>
-            </article>
-            <div className="decision-compare__arrow" aria-hidden="true">
-              →
-            </div>
-            <article className="decision-compare__chosen">
-              <span>最终判断</span>
-              <h3>{decision.chosen}</h3>
-              <p>{decision.reason}</p>
-            </article>
-          </div>
-        ))}
-      </section>
-
-      {project.slug === "agent-harness" && <HarnessEvidence project={project} />}
-      {project.slug === "session-eval" && <SessionEvalEvidence project={project} />}
-      {project.slug === "multimodal-creation" && (
-        <MultimodalEvidence project={project} />
-      )}
-      {project.slug === "ai-native-delivery" && (
-        <AiNativeEvidence project={project} />
-      )}
+        </ol>
+      </aside>
+      <div className="case-sections unified-narrative">
+        {children}
+      </div>
     </div>
   );
 }
 
-function SectionHead({
-  kicker,
-  title,
-  description,
-  id,
-}: {
-  kicker: string;
-  title: string;
-  description: string;
-  id: string;
-}) {
-  return (
-    <div className="evidence-heading">
-      <p className="eyebrow">{kicker}</p>
-      <h2 id={id}>{title}</h2>
-      <p>{description}</p>
-    </div>
-  );
+export function ProjectNarrative({ project }: { project: Project }) {
+  if (project.slug === "session-eval") return <SessionEvalNarrative project={project} />;
+  if (project.slug === "ai-native-delivery") return <AiNativeNarrative project={project} />;
+  if (project.slug === "agent-harness") return <HarnessNarrative project={project} />;
+  return <MultimodalNarrative project={project} />;
 }
 
 function EvidenceGallery({
@@ -171,23 +124,219 @@ function EvidenceGallery({
 function EvidenceSection({
   group,
   children,
+  hideTitle = false,
+  hideMeta = false,
 }: {
   group: EvidenceGroup;
   children: React.ReactNode;
+  hideTitle?: boolean;
+  hideMeta?: boolean;
 }) {
   return (
     <section className="evidence-section" id={`evidence-${group.id}`}>
-      <div className="evidence-section__meta">
-        <StatusChip status={group.status} />
-        <span>{group.purpose}</span>
-      </div>
-      <h2>{group.title}</h2>
+      {!hideMeta && (
+        <div className="evidence-section__meta">
+          <StatusChip status={group.status} />
+          <span>{group.purpose}</span>
+        </div>
+      )}
+      {!hideTitle && <h2>{group.title}</h2>}
       {children}
     </section>
   );
 }
 
-function HarnessEvidence({ project }: { project: Project }) {
+type ScreenshotEvidenceFocus = {
+  id: string;
+  index: string;
+  title: string;
+  label: string;
+  description: string;
+  left: string;
+  top: string;
+  width: string;
+  height: string;
+};
+
+type ScreenshotEvidenceView = {
+  id: string;
+  label: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  focuses: ScreenshotEvidenceFocus[];
+  supportingAssets?: Array<{
+    src: string;
+    title: string;
+    description: string;
+    width: number;
+    height: number;
+  }>;
+};
+
+function ScreenshotEvidence({ views }: { views: ScreenshotEvidenceView[] }) {
+  const [viewId, setViewId] = useState(views[0]?.id ?? "");
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+  const view = views.find((item) => item.id === viewId) ?? views[0];
+  const focus = view?.focuses.find((item) => item.id === focusId) ?? null;
+  const lightboxAsset = view?.supportingAssets?.find((item) => item.src === lightboxSrc);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLightboxOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxOpen]);
+
+  if (!view) return null;
+
+  return (
+    <div className="screenshot-evidence">
+      <div className="screenshot-evidence__switcher" role="tablist" aria-label="工作台截图视图">
+        {views.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={view.id === item.id}
+            className={view.id === item.id ? "is-active" : ""}
+            onClick={() => {
+              setViewId(item.id);
+              setFocusId(null);
+            }}
+          >
+            <span>{item.eyebrow}</span>
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <div className="screenshot-evidence__layout">
+        <div className="screenshot-evidence__visual">
+          <button
+            type="button"
+            className="screenshot-evidence__image-button"
+            aria-label={`放大查看：${view.title}`}
+            onClick={() => {
+              setLightboxSrc(view.src);
+              setLightboxOpen(true);
+            }}
+          >
+            <span className="screenshot-evidence__image-wrap">
+              <Image
+                src={view.src}
+                alt={view.alt}
+                width={view.width}
+                height={view.height}
+                sizes="(max-width: 760px) 92vw, 62vw"
+                unoptimized
+              />
+              {view.focuses.map((item) => (
+                <span
+                  key={item.id}
+                  className={`screenshot-evidence__focus${focus?.id === item.id ? " is-active" : ""}`}
+                  style={{
+                    left: item.left,
+                    top: item.top,
+                    width: item.width,
+                    height: item.height,
+                  }}
+                />
+              ))}
+            </span>
+          </button>
+          <div className="screenshot-evidence__caption">
+            <span>真实脱敏截图｜点击索引查看对应区域</span>
+            <span>点击图片放大</span>
+          </div>
+          {view.supportingAssets && view.supportingAssets.length > 0 && (
+            <div className="screenshot-evidence__supporting" aria-label="辅助真实截图">
+              {view.supportingAssets.map((asset) => (
+                <button
+                  key={asset.src}
+                  type="button"
+                  onClick={() => {
+                    setLightboxSrc(asset.src);
+                    setLightboxOpen(true);
+                  }}
+                  aria-label={`放大查看：${asset.title}`}
+                >
+                  <Image
+                    src={asset.src}
+                    alt={asset.title}
+                    width={asset.width}
+                    height={asset.height}
+                    sizes="(max-width: 760px) 42vw, 20vw"
+                    unoptimized
+                  />
+                  <strong>{asset.title}</strong>
+                  <small>{asset.description}</small>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <aside className="screenshot-evidence__index" aria-label={`${view.label} 证据索引`}>
+          <div className="screenshot-evidence__heading">
+            <strong>{view.title}</strong>
+            <span>SELECT TO TRACE</span>
+          </div>
+          <div className="screenshot-evidence__focus-list">
+            {view.focuses.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={focus?.id === item.id ? "is-active" : ""}
+                aria-pressed={focus?.id === item.id}
+                onClick={() => setFocusId((current) => (current === item.id ? null : item.id))}
+              >
+                <span>{item.index}</span>
+                <span>
+                  <strong>{item.title}</strong>
+                  <small>{item.description}</small>
+                  <em>{item.label}</em>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="screenshot-evidence__selected" aria-live="polite">
+            <strong>{focus ? focus.title : "选择一个证据区域"}</strong>
+            <p>{focus ? focus.description : "默认保持截图干净；点击右侧索引后显示对应区域的轻量高亮。"}</p>
+          </div>
+        </aside>
+      </div>
+      {lightboxOpen && (
+        <div
+          className="evidence-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="工作台截图放大预览"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button type="button" onClick={() => setLightboxOpen(false)}>关闭 ×</button>
+          <Image
+            src={lightboxSrc ?? view.src}
+            alt={lightboxAsset?.title ?? view.alt}
+            width={lightboxAsset?.width ?? view.width}
+            height={lightboxAsset?.height ?? view.height}
+            sizes="95vw"
+            unoptimized
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function HarnessNarrative({ project }: { project: Project }) {
   const [state, setState] = useState("plan");
   const states = [
     ["plan", "PLAN", "说明任务路径和当前阶段", "保持可见"],
@@ -200,8 +349,9 @@ function HarnessEvidence({ project }: { project: Project }) {
   const groups = project.evidenceGroups;
 
   return (
-    <>
-      <EvidenceSection group={groups[0]}>
+    <NarrativeShell project={project}>
+      <EvidenceSection group={groups[0]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[0]} />
         <EvidenceGallery group={groups[0]} />
         <div className="annotation-strip">
           <div>
@@ -222,7 +372,20 @@ function HarnessEvidence({ project }: { project: Project }) {
         </div>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[1]}>
+      <EvidenceSection group={groups[1]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[1]} />
+        <div className="decision-compare">
+          <article className="decision-compare__rejected">
+            <span>否决路径</span>
+            <h3>{project.decisionComparisons[0].rejected}</h3>
+          </article>
+          <div className="decision-compare__arrow" aria-hidden="true">→</div>
+          <article className="decision-compare__chosen">
+            <span>最终判断</span>
+            <h3>{project.decisionComparisons[0].chosen}</h3>
+            <p>{project.decisionComparisons[0].reason}</p>
+          </article>
+        </div>
         <div className="architecture-shift" aria-label="Agent Harness 从 V1 到 V2 的产品架构演进">
           <article>
             <p className="eyebrow">V1 · EVENT-ORIENTED</p>
@@ -253,10 +416,10 @@ function HarnessEvidence({ project }: { project: Project }) {
             <p>内部事件仍被保留，但界面优先回答“现在到哪、是否需要我、失败后怎么办”。</p>
           </article>
         </div>
-        <div className="ownership-banner">
-          <strong>个人责任边界</strong>
-          <p>联合推动问题定义、体验语义、方案收敛与验收；底层架构和后续工程演化属于团队成果。</p>
-        </div>
+      </EvidenceSection>
+
+      <EvidenceSection group={groups[1]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[2]} />
         <div className="harness-anatomy">
           <div className="harness-anatomy__tabs" role="tablist">
             {states.map(([id, label]) => (
@@ -341,7 +504,23 @@ function HarnessEvidence({ project }: { project: Project }) {
         </div>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[2]}>
+      <section className="evidence-section">
+        <NarrativeLead section={project.sections[3]} />
+        <div className="boundary-note">
+          <strong>上下文回流</strong>
+          <p>画布与资产的变化以 diff 形式回流至每轮对话，让 Agent 感知当前创作对象、已完成修改和下一步上下文。</p>
+        </div>
+        <Flow
+          steps={[
+            ["CANVAS", "画布／资产发生变化"],
+            ["DIFF", "变化被转译为上下文"],
+            ["AGENT", "下一轮继续理解与执行"],
+          ]}
+        />
+      </section>
+
+      <EvidenceSection group={groups[2]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[4]} />
         <Flow
           steps={[
             ["SIGNAL", "真实 Session / 用户反馈"],
@@ -351,15 +530,9 @@ function HarnessEvidence({ project }: { project: Project }) {
             ["LOOP", "结构化需求入口"],
           ]}
         />
-        <div className="boundary-note">
-          <strong>结果边界</strong>
-          <p>
-            早期快照中的 10 条提交证明入口被真实使用；它不等于 10
-            条需求都高质量，也不用于推导业务增长。
-          </p>
-        </div>
+        <NarrativeLead section={project.sections[5]} />
       </EvidenceSection>
-    </>
+    </NarrativeShell>
   );
 }
 
@@ -419,6 +592,14 @@ const checkCatalog: { name: string; checks: Check[] }[] = [
   },
 ];
 
+const dimensionDescriptions = [
+  "有没有抓住用户真正要做的事与约束",
+  "工具和子任务是否真的服务目标",
+  "修改后是否越来越接近目标",
+  "最终交付是否对得上用户意图",
+  "结束时是否仍把问题留给用户",
+];
+
 function toCheck(values: string[]): Check {
   return {
     severity: values[0] as Check["severity"],
@@ -430,142 +611,129 @@ function toCheck(values: string[]): Check {
   };
 }
 
-function SessionEvalEvidence({ project }: { project: Project }) {
-  const [method, setMethod] = useState<"old" | "new">("new");
+export function SessionEvalNarrative({ project }: { project: Project }) {
   const [dimension, setDimension] = useState(0);
   const [checkIndex, setCheckIndex] = useState(0);
-  const [verdict, setVerdict] = useState<"agree" | "flip" | "na">("agree");
-  const [screeningRule, setScreeningRule] = useState<"tight" | "loose" | "final">("final");
   const groups = project.evidenceGroups;
-  const check = checkCatalog[dimension].checks[checkIndex];
-  const verdictContent = {
-    agree: ["0 / 2", "严重故障命中 → 该维度归零", "一致", "保留"],
-    flip: ["2 / 2", "人工翻转为未命中 → 恢复满分", "不一致", "重写边界"],
-    na: ["N/A", "当前 Session 不适用 → 退出计算", "不一致", "检查适用性"],
-  }[verdict];
-  const screeningContent = {
-    tight: {
-      hit: "0",
-      purity: "—",
-      issue: "漏掉真实不满",
-      explanation: "规则只接受极少数精确措辞，召回不足，无法形成有效候选池。",
+  const workbenchViews: ScreenshotEvidenceView[] = [
+    {
+      id: "batch-overview",
+      label: "批次总览",
+      eyebrow: "01 / QUEUE",
+      title: "从待评队列定位目标 Session",
+      description: "MiniMax Hub 产研团队先在批次工作台中组合筛选、查看产物与过程分数，再进入需要复核的具体 Session。",
+      src: "/evidence/session-eval-batch-overview.png",
+      alt: "Agent Eval 批次总览工作台：保存视图、搜索筛选、Session 队列和过程维度结果",
+      width: 2878,
+      height: 1622,
+      focuses: [
+        { id: "views", index: "01", title: "保存视图与筛选", label: "FILTER", description: "不同角色可以从同一批次中组合定位需要查看的 Session。", left: "4%", top: "21%", width: "92%", height: "12%" },
+        { id: "queue", index: "02", title: "待评队列", label: "QUEUE", description: "队列行保留 Session、任务描述和资产缩略图，支持从候选进入详情。", left: "4%", top: "33%", width: "95%", height: "63%" },
+        { id: "signals", index: "03", title: "过程结果与效率信号", label: "SIGNALS", description: "过程分数、Rubric 维度和效率信息并列呈现，用于定位问题，不把效率混入 Rubric。", left: "51%", top: "33%", width: "48%", height: "63%" },
+        { id: "review", index: "04", title: "进入人工复核", label: "REVIEW", description: "从队列选择目标 Session 后进入详情，继续完成证据定位与人审校准。", left: "78%", top: "9%", width: "20%", height: "23%" },
+      ],
+      supportingAssets: [
+        { src: "/evidence/eval工作台筛选filter.png", title: "组合筛选展开", description: "筛选字段如何从 Session、产物和效率信号中组合。", width: 677, height: 611 },
+        { src: "/evidence/生成产物查看.png", title: "生成产物查看", description: "从队列中的素材缩略图进入完整产物查看。", width: 1440, height: 811 },
+      ],
     },
-    loose: {
-      hit: "9",
-      purity: "≈ 40%",
-      issue: "宽泛词带来大量误判",
-      explanation: "直接加入宽泛否定词后召回上升，但正常对话也被大量纳入。",
+    {
+      id: "session-detail",
+      label: "Session 详情",
+      eyebrow: "02 / TRACE",
+      title: "在同一 Session 中完成深度复核",
+      description: "详情页把用户目标、完整轨迹、Rubric Check、证据定位和人工校准放回同一个创作过程。",
+      src: "/evidence/session-eval-session-detail.png",
+      alt: "Agent Eval Session 详情工作台：完整对话轨迹、Rubric Check、Evidence 和人工校准",
+      width: 2876,
+      height: 1624,
+      focuses: [
+        { id: "goal", index: "01", title: "用户目标", label: "USER GOAL", description: "顶部请求定义创作目标与约束，评测从目标承接开始。", left: "23%", top: "29%", width: "49%", height: "12%" },
+        { id: "trace", index: "02", title: "完整 Session 轨迹", label: "SESSION TRACE", description: "对话、工具调用、子代理、失败和产物保持在同一条创作过程中。", left: "5%", top: "40%", width: "68%", height: "57%" },
+        { id: "rubric", index: "03", title: "Rubric Check", label: "CHECK CATALOG", description: "右侧把一个过程问题拆成可逐项判断的 Check；选中的 Check 要能在左侧 Session 找到对应 Evidence。", left: "75%", top: "11%", width: "23%", height: "54%" },
+        { id: "evidence", index: "04", title: "Evidence 定位", label: "TRACE EVIDENCE", description: "扣分证据同时引用用户诉求与 Agent 行为，让判断依据回到原始轨迹。", left: "6%", top: "42%", width: "67%", height: "25%" },
+        { id: "human", index: "05", title: "人工复核与校准", label: "HUMAN REVIEW", description: "评分说明、手工修正和下一条操作共同构成校准入口，机器结果不是最终结论。", left: "75%", top: "66%", width: "23%", height: "31%" },
+      ],
+      supportingAssets: [
+        { src: "/evidence/对话产物筛选.png", title: "对话与产物筛选", description: "在 Session 内区分输入素材与最终交付产物。", width: 964, height: 452 },
+      ],
     },
-    final: {
-      hit: "5",
-      purity: "100%*",
-      issue: "用户口吻收敛后可用",
-      explanation: "将信号收敛为更接近真实不满的表达，抽样 5 条均被确认是真问题。",
-    },
-  }[screeningRule];
+  ];
 
   return (
-    <>
-      <EvidenceSection group={groups[0]}>
-        <div className="trace-object">
-          <div>
-            <p className="eyebrow">WHAT ARE WE EVALUATING?</p>
-            <h3>评测对象不是最后一句回答，而是完整任务轨迹</h3>
-            <p>一次 Agent 任务的质量，来自目标承接、工具执行、多轮收敛、产物交付与未解决风险的共同事实。</p>
-          </div>
-          <div className="trace-object__rail">
-            {[
-              ["01", "用户目标与约束"],
-              ["02", "多轮消息"],
-              ["03", "工具与子任务"],
-              ["04", "运行事件与失败"],
-              ["05", "产物与最终交付"],
-            ].map(([index, label]) => (
-              <span key={index}>
-                <b>{index}</b>
-                {label}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="method-toggle">
-          <div className="segmented" role="tablist" aria-label="评分方法对比">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={method === "old"}
-              className={method === "old" ? "is-active" : ""}
-              onClick={() => setMethod("old")}
-            >
-              旧方法
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={method === "new"}
-              className={method === "new" ? "is-active" : ""}
-              onClick={() => setMethod("new")}
-            >
-              新方法
-            </button>
-          </div>
-          {method === "old" ? (
-            <div className="method-panel method-panel--old">
-              <div className="old-score-summary">
-                <span>TOTAL SCORE</span>
-                <strong>3.2</strong>
-                <small>“整体体验不佳，仍有改进空间。”</small>
-              </div>
-              <div className="old-score-dimensions">
-                {[
-                  ["需求理解", "1.5", "75%"],
-                  ["工具执行", "1.4", "70%"],
-                  ["多轮收敛", "1.3", "65%"],
-                  ["意图达成", "1.2", "60%"],
-                  ["未解决风险", "1.1", "55%"],
-                ].map(([label, score, width]) => (
-                  <div key={label}>
-                    <span>{label}</span>
-                    <i><b style={{ width }} /></i>
-                    <strong>{score}</strong>
-                  </div>
-                ))}
-              </div>
-              <div className="score-contradictions">
-                <strong>三个无法回答的问题</strong>
-                <ol>
-                  <li>维度结果如何派生出 3.2？</li>
-                  <li>为什么“总体很差”但每维都不低？</li>
-                  <li>理由对应哪条消息、动作或产物？</li>
-                </ol>
-              </div>
+    <NarrativeShell project={project}>
+      <EvidenceSection group={groups[0]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[0]} />
+        <div className="eval-loop-diagram" aria-label="Agent Eval 评测闭环">
+          <section>
+            <span className="eval-loop-diagram__phase">01 / 流量进入</span>
+            <div className="eval-loop-diagram__steps">
+              <article><b>TRAFFIC</b><strong>日均 1 万+ 完整用户 Session</strong></article>
+              <i aria-hidden="true">→</i>
+              <article><b>SCREEN</b><strong>11 个信号初筛</strong></article>
+              <i aria-hidden="true">→</i>
+              <article><b>QUEUE</b><strong>约 500 条／天待评队列</strong></article>
             </div>
-          ) : (
-            <div className="method-panel method-panel--new">
-              <div>
-                <span>JUDGE</span>
-                <strong>逐项判断故障是否发生</strong>
-                <small>命中 / 未命中 / N/A</small>
-              </div>
-              <b>→</b>
-              <div>
-                <span>EVIDENCE</span>
-                <strong>Claim + Behavior 锚定 Trace</strong>
-                <small>证据必须真实可定位</small>
-              </div>
-              <b>→</b>
-              <div className="score-card">
-                <span>SYSTEM</span>
-                <strong>机械派生</strong>
-                <small>严重故障清零 · 次要故障累减</small>
-              </div>
+            <p>初筛只建立待评队列，不直接给出质量结论。</p>
+          </section>
+          <section>
+            <span className="eval-loop-diagram__phase">02 / 深度评测</span>
+            <div className="eval-loop-diagram__steps">
+              <article><b>TRACE</b><strong>完整 Session</strong></article>
+              <i aria-hidden="true">→</i>
+              <article><b>RUBRIC</b><strong>5 个维度 · 19 条 Check</strong></article>
+              <i aria-hidden="true">→</i>
+              <article><b>EVIDENCE</b><strong>定位判断依据</strong></article>
+              <i aria-hidden="true">→</i>
+              <article><b>JUDGE</b><strong>逐项判断</strong></article>
+              <i aria-hidden="true">→</i>
+              <article><b>HUMAN</b><strong>复核与校准</strong></article>
             </div>
-          )}
+          </section>
+          <section>
+            <span className="eval-loop-diagram__phase">03 / 结果回流</span>
+            <div className="eval-loop-diagram__steps">
+              <article><b>RESULT</b><strong>按规则汇总已确认结果</strong></article>
+              <i aria-hidden="true">→</i>
+              <article><b>RETURN</b><strong>结构化标注回流 Benchmark</strong></article>
+              <i aria-hidden="true">→</i>
+              <article><b>ITERATE</b><strong>支持 Agent 版本验证</strong></article>
+            </div>
+          </section>
         </div>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[1]}>
+      <EvidenceSection group={groups[1]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[1]} />
+        <Flow
+          steps={[
+            ["FILTER", "组合筛选"],
+            ["REPLAY", "完整过程回放"],
+            ["DOWNLOAD", "下载目标数据"],
+            ["REVIEW", "人工复核／校准"],
+          ]}
+        />
+        <ScreenshotEvidence views={workbenchViews} />
+      </EvidenceSection>
+
+      <EvidenceSection group={groups[2]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[2]} />
         <div className="check-explorer">
+          <div className="check-explorer__intro">
+            <div>
+              <span>Rubric 设计目标</span>
+              <strong>用户意图被稳定兑现</strong>
+            </div>
+            <p>
+              不是只看最后一句回答或产物好不好看，而是把目标承接、工具执行、多轮收敛与最终交付拆成可核验的故障信号。
+            </p>
+            <div className="check-explorer__chain" aria-label="Rubric 判断链">
+              <span>用户主张</span><i aria-hidden="true">→</i>
+              <span>故障 Check</span><i aria-hidden="true">→</i>
+              <span>成对 Evidence</span><i aria-hidden="true">→</i>
+              <span>Judge 命中／N/A</span>
+            </div>
+          </div>
           <div className="check-dimensions" role="tablist" aria-label="评测维度">
             {checkCatalog.map((item, index) => (
               <button
@@ -580,8 +748,8 @@ function SessionEvalEvidence({ project }: { project: Project }) {
                 key={item.name}
               >
                 <span>0{index + 1}</span>
-                {item.name}
-                <small>{item.checks.length} checks</small>
+                <strong>{item.name}</strong>
+                <small>{item.checks.length} checks · {dimensionDescriptions[index]}</small>
               </button>
             ))}
           </div>
@@ -600,186 +768,122 @@ function SessionEvalEvidence({ project }: { project: Project }) {
                 <small>{item.description}</small>
               </button>
             ))}
+            <div className="check-detail">
+              <span className="check-detail__eyebrow">当前 Check · 如何判断</span>
+              <h3>{checkCatalog[dimension].checks[checkIndex].name}</h3>
+              <p>{checkCatalog[dimension].checks[checkIndex].description}</p>
+              <div className="check-detail__anchors">
+                <article>
+                  <b>用户主张</b>
+                  <p>{checkCatalog[dimension].checks[checkIndex].claim}</p>
+                </article>
+                <article>
+                  <b>Agent 行为／交付</b>
+                  <p>{checkCatalog[dimension].checks[checkIndex].behavior}</p>
+                </article>
+              </div>
+              <div className="check-detail__boundary">
+                <b>判定边界</b>
+                <p>{checkCatalog[dimension].checks[checkIndex].boundary}</p>
+              </div>
+            </div>
           </div>
-          <article className="check-evidence">
-            <p className="eyebrow">HOW TO VERIFY</p>
-            <h3>{check.name}</h3>
-            <div>
-              <span>用户主张 · Claim</span>
-              <p>{check.claim}</p>
-            </div>
-            <div>
-              <span>Agent 行为 / 交付 · Behavior</span>
-              <p>{check.behavior}</p>
-            </div>
-            <div className="check-boundary">
-              <span>判定边界</span>
-              <p>{check.boundary}</p>
-            </div>
-          </article>
         </div>
       </EvidenceSection>
 
-      <section className="evidence-section evidence-section--flow">
-        <div className="evidence-section__meta">
-          <StatusChip status="已上线" />
-          <span>从同一份事实轨迹生成机器判断、系统派生和人工解释。</span>
-        </div>
-        <h2>Trace → Decision</h2>
-        <Flow
-          steps={[
-            ["FACT", "完整 Trace 是唯一事实"],
-            ["JUDGE", "逐 Check 判断并提交证据"],
-            ["DERIVE", "系统根据规则机械派生"],
-            ["REVIEW", "人工复核判断边界"],
-          ]}
-        />
-        <div className="invariant-grid">
-          <article>
-            <span>产品不变量 01</span>
-            <h3>Trajectory 是事实，Score 是解释</h3>
-            <p>评分可以演进，真实发生过的轨迹不能被新结果覆盖。</p>
-          </article>
-          <article>
-            <span>产品不变量 02</span>
-            <h3>Rubric 改了，就是新的判断标准</h3>
-            <p>历史人审必须保留当时所依据的标准版本。</p>
-          </article>
-        </div>
+      <section className="evidence-section evidence-section--result" id="evidence-result">
+        <NarrativeLead section={project.sections[3]} />
       </section>
-
-      <EvidenceSection group={groups[2]}>
-        <div className="calibration-demo">
-          <article>
-            <p className="eyebrow">MACHINE JUDGMENT</p>
-            <span className="severity severity--严重">严重</span>
-            <h3>工具失败后没有补救</h3>
-            <div className="trace-snippet">
-              <span>用户主张</span>
-              <p>帮我生成一段 8 秒竖屏悬疑短剧开头。</p>
-            </div>
-            <div className="trace-snippet">
-              <span>Agent 行为</span>
-              <p>生成失败后只说“正在处理”，没有重试、替代方案或解释。</p>
-            </div>
-          </article>
-          <article className="calibration-review">
-            <p className="eyebrow">HUMAN REVIEW · TARGET STATE</p>
-            <h3>你认为这条判断成立吗？</h3>
-            <div className="verdict-actions">
-              {[
-                ["agree", "同意命中"],
-                ["flip", "改为未命中"],
-                ["na", "不适用"],
-              ].map(([id, label]) => (
-                <button
-                  type="button"
-                  className={verdict === id ? "is-active" : ""}
-                  onClick={() => setVerdict(id as typeof verdict)}
-                  key={id}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className="derived-result">
-              <span>工具执行维度</span>
-              <strong>{verdictContent[0]}</strong>
-              <p>{verdictContent[1]}</p>
-            </div>
-            <div className="calibration-signals">
-              <span>
-                <b>{verdictContent[2]}</b>人机判断
-              </span>
-              <span>
-                <b>{verdictContent[3]}</b>对标准的动作
-              </span>
-            </div>
-          </article>
-        </div>
-        <div className="status-boundary">
-          <article>
-            <StatusChip status="已上线" />
-            <h3>当前已确认能力</h3>
-            <p>轨迹阅读、机器 Judge、Rubric、分数/维度级人工修正与校准聚合。</p>
-          </article>
-          <article>
-            <StatusChip status="探索" />
-            <h3>目标态交互</h3>
-            <p>逐 Check 确认、翻转、N/A 后机械重算，并连续回流到 Regression。</p>
-          </article>
-        </div>
-      </EvidenceSection>
-
-      <EvidenceSection group={groups[3]}>
-        <Flow
-          steps={[
-            ["TRAFFIC", "真实 Agent 流量"],
-            ["SCREEN", "低成本信号形成候选池"],
-            ["EVAL", "Trace 深度评测与人审"],
-            ["ASSET", "泛化为代表 Case"],
-            ["REGRESS", "进入 Benchmark / Regression"],
-          ]}
-        />
-        <div className="screening-demo">
-          <div className="screening-demo__header">
-            <div>
-              <p className="eyebrow">VERIFIED TUNING EXAMPLE</p>
-              <h3>初筛只负责召回，不负责最终定罪</h3>
-            </div>
-            <div className="segmented" role="tablist" aria-label="初筛规则版本">
-              {[
-                ["tight", "过紧"],
-                ["loose", "过松"],
-                ["final", "收敛"],
-              ].map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={screeningRule === id}
-                  className={screeningRule === id ? "is-active" : ""}
-                  onClick={() => setScreeningRule(id as typeof screeningRule)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="screening-demo__metrics" aria-live="polite">
-            <div><strong>{screeningContent.hit}</strong><span>候选命中</span></div>
-            <div><strong>{screeningContent.purity}</strong><span>抽样确认是真问题</span></div>
-            <div><strong>{screeningContent.issue}</strong><span>这一版的问题</span></div>
-          </div>
-          <p>{screeningContent.explanation}</p>
-          <div className="sample-mix" aria-label="候选池必须同时包含风险、结构覆盖和正常基线样本">
-            <span className="sample-mix__risk">高风险候选</span>
-            <span className="sample-mix__structure">结构覆盖</span>
-            <span className="sample-mix__healthy">正常基线</span>
-          </div>
-          <small>* 这是一次已核实的小样本调优案例，不代表长期线上准确率。</small>
-        </div>
-        <div className="product-sense-grid">
-          {[
-            ["01", "把体验问题变成可观察事实", "定位在哪一轮、哪次行动、哪个交付环节出错。"],
-            ["02", "把主观评价拆成可校准标准", "明确什么算错、什么不算错、证据落在哪里。"],
-            ["03", "让机器扩大覆盖，让人守住标准", "机器压缩流量，人聚焦判断边界与高价值样本。"],
-            ["04", "让系统保留历史", "事实、评分、标准和人审各自有身份，不互相覆盖。"],
-            ["05", "从一次评测走向持续改进", "问题发现、深评、人审、标准迭代与回归形成闭环。"],
-          ].map(([index, title, description]) => (
-            <article key={index}>
-              <span>{index}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
-      </EvidenceSection>
-    </>
+    </NarrativeShell>
   );
 }
 
-function MultimodalEvidence({ project }: { project: Project }) {
+function NarrativeLead({
+  section,
+  before,
+}: {
+  section: Project["sections"][number];
+  before?: React.ReactNode;
+}) {
+  return (
+    <header className="unified-narrative__lead" id={section.title.slice(0, 2)}>
+      <h2>{section.title}</h2>
+      {before}
+      {section.body.map((paragraph) => (
+        <p key={paragraph}>{renderNarrativeText(paragraph)}</p>
+      ))}
+    </header>
+  );
+}
+
+function renderNarrativeText(text: string) {
+  const productName = "MiniMax Hub";
+  return text.split(productName).map((part, index, parts) => (
+    <span key={`${part}-${index}`}>
+      {part}
+      {index < parts.length - 1 && (
+        <a href="https://hub.minimaxi.com/" target="_blank" rel="noreferrer">
+          {productName}
+        </a>
+      )}
+    </span>
+  ));
+}
+
+function ProjectCollaborationLayers() {
+  const layers = [
+    ["01", "项目规则", "CLAUDE.md / AGENTS.md 定义边界"],
+    ["02", "Skill", "把任务变成可执行工作流"],
+    ["03", "Agent", "按角色分解和推进任务"],
+    ["04", "MCP Tool", "执行文件、画布与服务动作"],
+    ["05", "Harness", "串联步骤、验证结果并处理失败"],
+  ];
+
+  return (
+    <section className="collaboration-layers" aria-labelledby="collaboration-layers-title">
+      <div className="collaboration-layers__intro">
+        <span>PROJECT-LEVEL AI COLLABORATION</span>
+        <h2 id="collaboration-layers-title">不是工具清单，而是一条可验证的协作链</h2>
+        <p>
+          对应简历中的项目级 AI 协作体系：规则、Skill、Agent、MCP Tool 与 Harness 共同把产品判断带入实现、测试和 Review。
+        </p>
+      </div>
+      <div className="collaboration-layers__grid">
+        {layers.map(([index, title, description]) => (
+          <article key={title}>
+            <span>{index}</span>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PrototypeCaseShowcase() {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const cases = [
+    ["Chat Message redesign", "把复杂消息流重组为用户可理解的执行过程。", `${basePath}/evidence/ai-native/cases/chat-message-redesign.html`],
+    ["Mode Selector v2", "在既有组件和 Design-spec 约束下比较交互范式。", `${basePath}/evidence/ai-native/cases/mode-selector-v2.html`],
+    ["Mention Popover redesign", "验证多组件联动与上下文入口是否成立。", `${basePath}/evidence/ai-native/cases/mention-popover-redesign.html`],
+  ];
+
+  return (
+    <section className="prototype-case-showcase" aria-label="真实 prototype case">
+      <div className="prototype-case-showcase__grid">
+        {cases.map(([title, description, src]) => (
+          <article key={src}>
+            <p>{description}</p>
+            <iframe title={title} src={src} loading="lazy" />
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function MultimodalNarrative({ project }: { project: Project }) {
   const groups = project.evidenceGroups;
   const capabilities = [
     ["图像生成", "文生图、参考图、角色与场景设定", "生成"],
@@ -787,13 +891,22 @@ function MultimodalEvidence({ project }: { project: Project }) {
     ["视频增强", "超分、补帧、画质恢复", "增强"],
     ["局部编辑", "涂抹重绘、对象替换、区域控制", "编辑"],
     ["叙事编排", "智能分镜、镜头规划、资产组合", "编排"],
-    ["Canvas 协作", "资产定位、操作解释、继续编辑", "工作区"],
+    ["资产编排", "引用素材、组合结果、继续创作", "工作区"],
   ];
 
+  const evidenceImage = (src: string, alt: string, caption: string, width: number, height: number) => (
+    <figure className="multimodal-evidence-image">
+      <Image src={src} alt={alt} width={width} height={height} sizes="(max-width: 760px) 100vw, 78vw" unoptimized />
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+
   return (
-    <>
-      <EvidenceSection group={groups[0]}>
+    <NarrativeShell project={project}>
+      <EvidenceSection group={groups[0]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[0]} />
         <EvidenceGallery group={groups[0]} layout="feature" />
+        <NarrativeLead section={project.sections[1]} />
         <div className="annotation-strip">
           <div>
             <span>MODEL</span>
@@ -806,14 +919,37 @@ function MultimodalEvidence({ project }: { project: Project }) {
             <p>Agent 决定调用什么能力，并把资产、约束和结果连成一条任务链。</p>
           </div>
           <div>
-            <span>WORKSPACE</span>
-            <strong>用户控制</strong>
-            <p>Canvas 让结果可定位、可修改、可复用，而不是一次性下载终点。</p>
+            <span>WORKFLOW</span>
+            <strong>连续创作</strong>
+            <p>生成结果进入选择、编辑与资产编排，而不是一次性下载终点。</p>
           </div>
         </div>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[1]}>
+      <EvidenceSection group={groups[1]} hideTitle hideMeta>
+        <NarrativeLead
+          section={project.sections[2]}
+          before={evidenceImage(
+            "/evidence/multimodal-hailuo-tools.png",
+            "海螺 AI 创作工具首页",
+            "海螺 AI｜多宫格分镜、全视角工坊、光影工作室、海螺 Agent、创作视频、创作图片、创作语音与创作音乐。",
+            2880,
+            1628,
+          )}
+        />
+        <div className="decision-compare">
+          <article className="decision-compare__rejected">
+            <span>否决路径</span>
+            <h3>{project.decisionComparisons[0].rejected}</h3>
+          </article>
+          <div className="decision-compare__arrow" aria-hidden="true">→</div>
+          <article className="decision-compare__chosen">
+            <span>最终判断</span>
+            <h3>{project.decisionComparisons[0].chosen}</h3>
+            <p>{project.decisionComparisons[0].reason}</p>
+          </article>
+        </div>
+        <NarrativeLead section={project.sections[3]} />
         <Flow
           steps={[
             ["01", "生成候选"],
@@ -825,26 +961,19 @@ function MultimodalEvidence({ project }: { project: Project }) {
           ]}
         />
         <EvidenceGallery group={groups[1]} />
-        <div className="recovery-grid">
-          <article>
-            <span>ASSET NOT READY</span>
-            <h3>资产尚未加载</h3>
-            <p>保留资产级引用，等待可解析后再定位，而不是展示失效按钮。</p>
-          </article>
-          <article>
-            <span>NODE DELETED</span>
-            <h3>节点已被删除</h3>
-            <p>明确对象缺失并提供恢复路径，不把定位失败伪装成没有响应。</p>
-          </article>
-          <article>
-            <span>GENERATION FAILED</span>
-            <h3>生成工具失败</h3>
-            <p>区分重试、换路、账户状态与产品故障，给出用户可执行动作。</p>
-          </article>
-        </div>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[2]}>
+      <EvidenceSection group={groups[2]} hideTitle hideMeta>
+        <NarrativeLead
+          section={project.sections[4]}
+          before={evidenceImage(
+            "/evidence/multimodal-hub-canvas.png",
+            "MiniMax Hub Canvas 与创作协作界面",
+            "MiniMax Hub｜Canvas 中的创作指南、资产节点、预设生成与对话协作。",
+            2880,
+            1864,
+          )}
+        />
         <EvidenceGallery group={groups[2]} />
         <div className="capability-matrix">
           {capabilities.map(([title, description, type]) => (
@@ -855,33 +984,22 @@ function MultimodalEvidence({ project }: { project: Project }) {
             </article>
           ))}
         </div>
-        <p className="matrix-footnote">
-          10 款 API 在产品层按用户任务归入以上能力，不公开供应商与内部接口名。
-        </p>
-        <article className="recitygen-card">
-          <div>
-            <p className="eyebrow">EARLIER EVIDENCE · RECITYGEN</p>
-            <h3>自然语言负责表达意图，SAM 负责提供可视化控制</h3>
-          </div>
-          <div className="recitygen-diagram" aria-label="RECITYGEN 多模态交互流程">
-            <span>Prompt</span>
-            <b>＋</b>
-            <span>Diffusion</span>
-            <b>＋</b>
-            <span>SAM</span>
-            <b>→</b>
-            <strong>可选择、可局部修改的城市方案</strong>
-          </div>
-          <p>
-            这一早期项目证明了同一产品判断：高质量生成只是起点，用户还需要对对象和区域拥有控制权。
-          </p>
-        </article>
+        <NarrativeLead section={project.sections[5]} />
+        <div className="boundary-note">
+          <strong>共同验收标准</strong>
+          <p>同时检查输入有效性、生成反馈、继续编辑、结果可复用，以及不同模型能力是否真正服务于当前创作目标。</p>
+        </div>
+        <NarrativeLead section={project.sections[6]} />
+        <div className="ownership-banner">
+          <strong>结果边界</strong>
+          <p>本页聚焦 MiniMax Hub 中多模态能力的产品化与创作路径；任务状态、失败恢复等 Harness 语义在 Agent Harness 页面展开。</p>
+        </div>
       </EvidenceSection>
-    </>
+    </NarrativeShell>
   );
 }
 
-function AiNativeEvidence({ project }: { project: Project }) {
+export function AiNativeNarrative({ project }: { project: Project }) {
   const groups = project.evidenceGroups;
   const [task, setTask] = useState(0);
   const [deliveryStep, setDeliveryStep] = useState(0);
@@ -949,6 +1067,14 @@ function AiNativeEvidence({ project }: { project: Project }) {
       gate: "人工发布决策完成",
     },
   ];
+  const prioritizedDeliverySteps = [
+    deliverySteps[3],
+    deliverySteps[4],
+    deliverySteps[5],
+    deliverySteps[1],
+    deliverySteps[0],
+    deliverySteps[2],
+  ].map((step, index) => ({ ...step, index: String(index + 1).padStart(2, "0") }));
   const toolStages = [
     {
       name: "需求澄清",
@@ -1005,11 +1131,115 @@ function AiNativeEvidence({ project }: { project: Project }) {
   ];
 
   return (
-    <>
-      <EvidenceSection group={groups[0]}>
+    <NarrativeShell project={project}>
+      <section className="evidence-section">
+        <NarrativeLead section={project.sections[0]} />
+        <div className="boundary-note">
+          <strong>任务边界</strong>
+          <p>目标不是让 Agent 替代产品与工程决策，而是缩短产品判断到可运行验证的距离。</p>
+        </div>
+      </section>
+
+      <EvidenceSection group={groups[1]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[1]} />
+        <div className="context-bus">
+          <div className="context-bus__center">
+            <span>SHARED CONTEXT</span>
+            <strong>同一份产品判断</strong>
+            <small>目标 · 范围 · 状态 · 风险 · 验收</small>
+          </div>
+          {[
+            ["需求证据", "为什么要做"],
+            ["PRD / 合同", "什么算完成"],
+            ["可运行原型", "交互是否成立"],
+            ["测试 / Review", "边界是否守住"],
+          ].map(([title, description], index) => (
+            <article className={`context-node context-node--${index + 1}`} key={title}>
+              <span>0{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+        <div className="artifact-triptych">
+          <article>
+            <span>INPUT</span>
+            <h3>原始问题</h3>
+            <p>“长任务执行过程太碎，用户不知道 Agent 还在做什么。”</p>
+          </article>
+          <article>
+            <span>PROTOTYPE</span>
+            <h3>可运行验证</h3>
+            <p>构造 streaming、工具重复、确认和失败状态，验证聚合与打断规则。</p>
+          </article>
+          <article>
+            <span>CONTRACT</span>
+            <h3>工程验收</h3>
+            <p>主回复开始、未解决控制点、历史回放与恢复状态成为明确验收条件。</p>
+          </article>
+        </div>
+      </EvidenceSection>
+
+      <EvidenceSection group={groups[2]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[2]} />
+        <div className="decision-compare">
+          <article className="decision-compare__rejected">
+            <span>否决路径</span>
+            <h3>{project.decisionComparisons[0].rejected}</h3>
+          </article>
+          <div className="decision-compare__arrow" aria-hidden="true">→</div>
+          <article className="decision-compare__chosen">
+            <span>最终判断</span>
+            <h3>{project.decisionComparisons[0].chosen}</h3>
+            <p>{project.decisionComparisons[0].reason}</p>
+          </article>
+        </div>
+        <div className="decision-gates" aria-label="不可自动化的三个决策闸门">
+          {[
+            ["01", "产品范式", "方向未拍板时，Agent 只能提供证据和备选方案。"],
+            ["02", "需求边界", "范围、成功标准与风险由产品和工程共同确认。"],
+            ["03", "发布与回滚", "Agent 可准备检查，但不能替代最终发布决定。"],
+          ].map(([index, title, description]) => (
+            <article key={index}>
+              <span>{index}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
+          ))}
+        </div>
+        <div className="task-router">
+          <div role="tablist" aria-label="Agent 任务路由">
+            {tasks.map(([name], index) => (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={task === index}
+                className={task === index ? "is-active" : ""}
+                onClick={() => setTask(index)}
+                key={name}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <article role="tabpanel">
+            <p className="eyebrow">TASK ROUTING</p>
+            <h3>{tasks[task][0]}</h3>
+            <dl>
+              <div><dt>输入状态</dt><dd>{tasks[task][1]}</dd></div>
+              <div><dt>验证方式</dt><dd>{tasks[task][2]}</dd></div>
+              <div><dt>关键护栏</dt><dd>{tasks[task][3]}</dd></div>
+            </dl>
+          </article>
+        </div>
+      </EvidenceSection>
+
+      <EvidenceSection group={groups[0]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[3]} />
+        <PrototypeCaseShowcase />
         <div className="delivery-browser">
           <div className="delivery-browser__steps" role="tablist" aria-label="AI-Native 六步交付流程">
-            {deliverySteps.map((step, index) => (
+            {prioritizedDeliverySteps.map((step, index) => (
               <button
                 key={step.index}
                 type="button"
@@ -1025,15 +1255,15 @@ function AiNativeEvidence({ project }: { project: Project }) {
             ))}
           </div>
           <article className="delivery-browser__detail" role="tabpanel" aria-live="polite">
-            <p className="eyebrow">STEP {deliverySteps[deliveryStep].index}</p>
-            <h3>{deliverySteps[deliveryStep].title}</h3>
-            <p>{deliverySteps[deliveryStep].summary}</p>
+            <p className="eyebrow">STEP {prioritizedDeliverySteps[deliveryStep].index}</p>
+            <h3>{prioritizedDeliverySteps[deliveryStep].title}</h3>
+            <p>{prioritizedDeliverySteps[deliveryStep].summary}</p>
             <dl>
-              <div><dt>输入</dt><dd>{deliverySteps[deliveryStep].input}</dd></div>
-              <div><dt>Agent 加速</dt><dd>{deliverySteps[deliveryStep].agent}</dd></div>
-              <div className="is-decision"><dt>人工决策</dt><dd>{deliverySteps[deliveryStep].decision}</dd></div>
-              <div><dt>输出</dt><dd>{deliverySteps[deliveryStep].output}</dd></div>
-              <div><dt>进入下一步</dt><dd>{deliverySteps[deliveryStep].gate}</dd></div>
+              <div><dt>输入</dt><dd>{prioritizedDeliverySteps[deliveryStep].input}</dd></div>
+              <div><dt>Agent 加速</dt><dd>{prioritizedDeliverySteps[deliveryStep].agent}</dd></div>
+              <div className="is-decision"><dt>人工决策</dt><dd>{prioritizedDeliverySteps[deliveryStep].decision}</dd></div>
+              <div><dt>输出</dt><dd>{prioritizedDeliverySteps[deliveryStep].output}</dd></div>
+              <div><dt>进入下一步</dt><dd>{prioritizedDeliverySteps[deliveryStep].gate}</dd></div>
             </dl>
           </article>
         </div>
@@ -1046,7 +1276,9 @@ function AiNativeEvidence({ project }: { project: Project }) {
         </div>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[1]}>
+      <EvidenceSection group={groups[1]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[4]} />
+        <ProjectCollaborationLayers />
         <div className="toolbox-browser">
           <div className="toolbox-browser__tabs" role="tablist" aria-label="AI-Native 能力工具箱">
             {toolStages.map((stage, index) => (
@@ -1095,116 +1327,26 @@ function AiNativeEvidence({ project }: { project: Project }) {
             <p>{architectureLayers[architectureLayer][2]}</p>
           </article>
         </div>
-        <div className="context-bus">
-          <div className="context-bus__center">
-            <span>SHARED CONTEXT</span>
-            <strong>同一份产品判断</strong>
-            <small>目标 · 范围 · 状态 · 风险 · 验收</small>
-          </div>
-          {[
-            ["需求证据", "为什么要做"],
-            ["PRD / 合同", "什么算完成"],
-            ["可运行原型", "交互是否成立"],
-            ["测试 / Review", "边界是否守住"],
-          ].map(([title, description], index) => (
-            <article className={`context-node context-node--${index + 1}`} key={title}>
-              <span>0{index + 1}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
-        <div className="artifact-triptych">
-          <article>
-            <span>INPUT</span>
-            <h3>原始问题</h3>
-            <p>“长任务执行过程太碎，用户不知道 Agent 还在做什么。”</p>
-          </article>
-          <article>
-            <span>PROTOTYPE</span>
-            <h3>可运行验证</h3>
-            <p>构造 streaming、工具重复、确认和失败状态，验证聚合与打断规则。</p>
-          </article>
-          <article>
-            <span>CONTRACT</span>
-            <h3>工程验收</h3>
-            <p>主回复开始、未解决控制点、历史回放与恢复状态成为明确验收条件。</p>
-          </article>
-        </div>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[2]}>
-        <div className="decision-gates" aria-label="不可自动化的三个决策闸门">
-          {[
-            ["01", "产品范式", "方向未拍板时，Agent 只能提供证据和备选方案。"],
-            ["02", "需求边界", "范围、成功标准与风险由产品和工程共同确认。"],
-            ["03", "发布与回滚", "Agent 可准备检查，但不能替代最终发布决定。"],
-          ].map(([index, title, description]) => (
-            <article key={index}>
-              <span>{index}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
-        <div className="task-router">
-          <div role="tablist" aria-label="Agent 任务路由">
-            {tasks.map(([name], index) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={task === index}
-                className={task === index ? "is-active" : ""}
-                onClick={() => setTask(index)}
-                key={name}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <article role="tabpanel">
-            <p className="eyebrow">TASK ROUTING</p>
-            <h3>{tasks[task][0]}</h3>
-            <dl>
-              <div>
-                <dt>输入状态</dt>
-                <dd>{tasks[task][1]}</dd>
-              </div>
-              <div>
-                <dt>验证方式</dt>
-                <dd>{tasks[task][2]}</dd>
-              </div>
-              <div>
-                <dt>关键护栏</dt>
-                <dd>{tasks[task][3]}</dd>
-              </div>
-            </dl>
-          </article>
-        </div>
-      </EvidenceSection>
-
-      <EvidenceSection group={groups[3]}>
+      <EvidenceSection group={groups[3]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[5]} />
         <div className="external-proof">
           <div>
-            <span>200+</span>
-            <p>Agent 辅助改造页面</p>
+            <span>INPUT</span>
+            <p>一句话、截图与真实仓库约束</p>
           </div>
           <div>
-            <span>8 → 3 周</span>
-            <p>项目周期</p>
+            <span>COMPARE</span>
+            <p>并排原型与关键取舍</p>
           </div>
           <div>
-            <span>58% → 35%</span>
-            <p>跳出率</p>
+            <span>GATE</span>
+            <p>Review、测试与人工发布</p>
           </div>
         </div>
-        <p className="external-proof__note">
-          该项目独立于 MiniMax，用于证明“给 Agent
-          明确组件、设计系统和分支约束”能够提升大规模页面改造效率，而不是证明内部 Harness
-          已实现全自动发布。
-        </p>
       </EvidenceSection>
-    </>
+    </NarrativeShell>
   );
 }
 

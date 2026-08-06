@@ -37,3 +37,4 @@ HTML 审阅的权威入口为：
 - Session-Eval 与 AI-Native 必须保留原 HTML 中承担论证作用的 mock data、切换和反馈；原生重构不得降低信息与交互完整度。
 - Agent Harness 所有证据必须体现“联合推动”，不能暗示独立交付。
 - 多模态页面只使用最新产品截图；旧 Story Workbench、Sketch 与早期 Chat HTML 仅作研究输入。
+- RECITYGEN 保留在简历的独立代表项目中，不再作为 MiniMax 多模态项目的事实、能力标签或论证证据。

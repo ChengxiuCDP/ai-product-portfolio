@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent Harness resume — content direction</title>
+    <style>
+      :root { --paper:#faf9f5; --ink:#161813; --muted:#62645d; --line:#c8c8be; --blue:#2447ff; --mono:"SFMono-Regular","SF Mono","Roboto Mono",ui-monospace,monospace; --sans:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+      * { box-sizing:border-box; } body { margin:0; padding:32px 24px; background:#ddddd5; color:var(--ink); font-family:var(--sans); }
+      .sheet { width:min(900px,100%); margin:auto; padding:0 46px 38px; background:var(--paper); box-shadow:0 20px 70px rgba(22,24,19,.12); }
+      .header { padding:34px 0 20px; display:flex; justify-content:space-between; gap:28px; border-bottom:3px solid var(--ink); } h1 { margin:0 0 5px; font-size:44px; letter-spacing:-.06em; } .title { margin:0; font-size:14px; font-weight:700; } .public { align-self:end; color:var(--muted); font:600 9px/1.4 var(--mono); text-align:right; }
+      /* 左列为 section label，右列为正文区：100px + 16px 间距。 */
+      .section { display:grid; grid-template-columns:100px 1fr; gap:16px; padding:12px 0; border-bottom:1px solid var(--ink); } h2 { margin:0; color:var(--blue); font:700 10px/1.2 var(--mono); } h3 { margin:0; font-size:12px; } h4 { margin:0; color:var(--blue); font:700 10px/1.2 var(--mono); text-transform:none; } h5 { margin:3px 0 1px; font-size:11px; line-height:1.35; }
+      .summary { margin:0; font-size:11px; line-height:1.55; } .tags { margin-top:7px; display:flex; flex-wrap:wrap; gap:4px; } .tags span { border:1px solid var(--line); padding:4px 5px; font:600 8px/1 var(--mono); }
+      .item + .item { margin-top:10px; } .item > header { display:flex; justify-content:space-between; gap:16px; } time { flex:none; font:600 8px/1.4 var(--mono); } .group + .group { margin-top:6px; } .problem { margin-top:3px; } .problem + .problem { margin-top:6px; } .problem p,.line { margin:0 0 3px; font-size:10px; line-height:1.48; } .education { display:grid; gap:6px; } .muted { color:var(--muted); }
+      @media (max-width:620px) { body { padding:10px; } .sheet { padding:0 22px 30px; } .header,.section { display:block; } .public { margin-top:10px; text-align:left; } .section { gap:10px; } .item > header { display:block; } time { display:block; margin-top:3px; } }
+    </style>
+  </head>
+  <body>
+    <main class="sheet">
+      <header class="header"><div><h1>尹承修</h1><p class="title">AI 产品经理｜Agent Harness · AI Evals · AI‑Native Product</p></div><p class="public">网站公开版<br />打印版显示联系方式</p></header>
+      <section class="section"><h2>个人简介</h2><div><p class="summary">AI 产品经理，聚焦将模型的规划、工具调用和生成能力转化为可完成、可持续修改的真实创作任务；以线上行为信号、人工复核和版本验证定义质量，并通过 AI 协作工作流将产品判断快速推进到可用交付。</p><div class="tags"><span>Agent Loop &amp; Tool Use</span><span>Context Engineering</span><span>Human-in-the-Loop</span><span>LLM-as-a-Judge &amp; Human Calibration</span><span>Vibe Coding</span></div></div></section>
+      <section class="section"><h2>工作经历</h2><div>
+        <article class="item"><header><h3>MiniMax｜AI 产品经理</h3><time>2025.12—2026.07</time></header>
+          <section class="group"><h4>MiniMax Hub｜Agent Harness</h4><div class="problem"><h5>多模态 Agent 创作主链路</h5><p>1. 明确agent-first闭环：用户通过对话发起目标，由 Agent 理解规划并调用资产、插件、Skill 与剪辑能力，在画布组织产物、支持持续修改，最终沉淀为可复用资产。</p><p>2. 负责 Agent 对话、任务状态、过程反馈、失败原因与重试／恢复路径，并推动一系列关键需求落地；通过任务目标与阶段呈现、子任务层级、取消／失败恢复和画布上下文回流，让用户轻松理解 Agent 的状态，能确认参数、补充信息或调整方向。</p></div><div class="problem"><h5>Agent 信息降噪与可控性</h5><p>1. 负责复杂工具链、长任务和多 Agent 协作过程的用户可理解性，制定过程信息的展示、隐藏与打断规则：将底层工具名称、参数和运行日志翻译为用户语义，聚合同类动作、静默无须关注的过程。</p><p>2. 让Agent 充分感知产品层的用户操作，在每轮对话中通过diff注入提高素材、画布节点与 Agent 操作之间的上下文连续性，推动多模态产物的可解释与可控制体验，并从对话过程回到具体创作对象。</p></div><div class="problem"><h5>Agent Trace、Rubric 与 Session-Eval 基建</h5><p>问题：早期评测主要依赖 benchmark 模拟任务和人工查看最终视频／图片产物，能够判断结果质量，却难以持续发现真实创作过程中的问题；在线上每天约 1 万条真实 Session 中，团队也缺少稳定筛选、回看和讨论案例的工作台。</p><p>落地：基于真实 Session 搭建评测工作台，完成badcase 筛选、trace评测、结构化标注和人工复核；设计 11 个筛选信号、19 条可验证 check构成的rubric，并将证据定位和标签回流接入同一流程，把用户数据转成可定位的能力短板和迭代优先级，形成“真实任务→评测判断→问题归因→Agent 改进→再验证”的闭环。</p></div><div class="problem"><h5>AI-Native 产品迭代工作流</h5><p>1. 搭建从模糊想法、需求探索到工程可读 PRD 的前段工作流，使非产品同学的需求可以结构化，交付给研发明确的功能边界和可执行的工程输入。</p><p>2. 参与研发主导的项目级 AI 协作体系：以仓库规则、可执行 Skill、Agent 角色和 MCP 能力共享需求、代码与验证上下文，由 Harness 串联任务分解、实现、测试、Review、MR Gate 与回滚，并在关键决策保留最终人工审核。</p><p>3. 个人主导replicate-ui-prototype：在方向未定、多组件联动或需跨权限沟通时，基于已有组件、design token 和 UI 规范产出可并排比较、可分享的 HTML 原型并一键部署到内网链接，帮助团队快速对齐方案。</p></div></section>
+          <section class="group"><h4>海螺 AI</h4><div class="problem"><h5>多模态创作链路</h5><p>不同生成能力的输入、结果和可编辑方式差异很大，用户难以把模型能力直接转成一条连续的创作流程。</p><p>统筹 10 款生成模型 API 的交互规划与协同接入，将视频超分、补帧、重绘涂抹和智能分镜等能力按创作任务组织，推动其进入可理解、可操作的 App 创作链路。</p></div><div class="problem"><h5>订阅体验与商业化</h5><p>订阅权益与 SKU 展示分散，用户难在付费决策时理解不同方案的价值和差异。</p><p>主导订阅体验与 SKU 展示重构，以动态实验和灰度数据持续调整表达与转化路径；业务记录显示全量上线首日增长超过 50%，当月 App 收入约 3 倍增长。</p></div></section>
+        </article>
+      </div></section>
+      <section class="section"><h2>代表项目</h2><article class="item"><header><h3>NeurIPS｜RECITYGEN</h3></header><div class="problem"><h5>NeurIPS 2024 Creative AI Track</h5><p>传统城市设计工具的表达门槛高，非专业用户难以把空间意见转化为可讨论的设计方案。</p><p>集成 Diffusion 与 Segment Anything Model，以自然语言和可视化交互支持方案生成与编辑；论文入选 NeurIPS，于2024年12月温哥华会议现场session5&amp;6进行了两轮演讲。</p></div></article></section>
+      <section class="section"><h2>教育与荣誉</h2><div class="education"><p class="line"><strong>哥伦比亚大学｜计算设计 硕士</strong>　2024.05—2025.11　GPA 3.6 / 4.0（前 10%）　<span class="muted">课程：数据可视化、网页设计、机器学习基础、人机交互等</span></p><p class="line"><strong>中央美术学院｜产品设计 本科</strong>　2020.09—2024.05　GPA 3.61 / 4.0（前 5%）　<span class="muted">课程：UI/UX、参数化设计、AI 产品策略等</span></p><p class="line">iF Design Award 2025 · OPPO RENOVATORS 全球青年创享计划艺术创新奖</p></div></section>
+    </main>
+  </body>
+</html>

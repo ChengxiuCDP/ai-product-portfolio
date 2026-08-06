@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-Hans-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mode 选择器 v2 · 无边框 + 弹层</title>
+  <style>
+    /* ════════════════════════════════════════════════
+       Design tokens — copied 1:1 from
+       app/desktop/src/renderer/index.css
+       ════════════════════════════════════════════════ */
+    :root {
+      --background: oklch(1 0.002 280);
+      --foreground: oklch(0.145 0.003 280);
+      --muted: oklch(0.97 0.003 280);
+      --muted-foreground: oklch(0.556 0.005 280);
+      --accent: oklch(0.97 0.003 280);
+      --accent-foreground: oklch(0.205 0.003 280);
+      --border: oklch(0.922 0.003 280);
+      --primary: oklch(0.205 0.003 280);
+      --brand-accent: #6D6CFF;
+    }
+    .dark {
+      --background: oklch(0.145 0.003 280);
+      --foreground: oklch(0.985 0.002 280);
+      --muted: oklch(0.269 0.003 280);
+      --muted-foreground: oklch(0.708 0.005 280);
+      --accent: oklch(0.269 0.003 280);
+      --accent-foreground: oklch(0.985 0.002 280);
+      --border: oklch(1 0 0 / 10%);
+      --primary: oklch(0.922 0.003 280);
+      --brand-accent: #8B8AFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont,
+                   "Segoe UI", "PingFang SC", sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 24px 200px;  /* extra bottom for popover space */
+    }
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 32px;
+    }
+    .page-title {
+      font-size: 14px; font-weight: 500; color: var(--muted-foreground);
+    }
+    .theme-toggle {
+      padding: 6px 12px; font-size: 12px; font-weight: 500;
+      color: var(--foreground); background: var(--muted);
+      border: 1px solid var(--border); border-radius: 6px;
+      cursor: pointer; font-family: inherit;
+    }
+    .theme-toggle:hover { background: var(--accent); }
+
+    .variant-note {
+      font-size: 12px; color: var(--muted-foreground);
+      line-height: 1.7; margin-bottom: 20px;
+    }
+    .variant-note code {
+      background: var(--muted);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 11px;
+    }
+
+    /* ════════════════════════════════════════════════
+       MessageInput container (复刻 Hub Chat 输入框)
+       ════════════════════════════════════════════════ */
+    .message-input {
+      width: 720px;
+      max-width: 100%;
+      border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+      background: var(--background);
+      padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .editor-area {
+      min-height: 64px;
+      padding: 4px 4px 8px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .editor-placeholder {
+      color: color-mix(in srgb, var(--muted-foreground) 80%, transparent);
+      user-select: none;
+      pointer-events: none;
+    }
+    .placeholder-accent {
+      color: var(--brand-accent);
+      font-weight: 500;
+    }
+
+    .input-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+    }
+
+    /* Existing toolbar (left) */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+      background: transparent;
+      color: var(--foreground);
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 80ms;
+      font-family: inherit;
+    }
+    .tb-btn:hover { background: color-mix(in srgb, var(--accent) 50%, transparent); }
+    .tb-btn-icon { width: 28px; height: 28px; padding: 0; }
+    .tb-btn-icon svg { width: 12px; height: 12px; }
+
+    /* Right cluster — mode trigger + send button */
+    .input-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      position: relative;  /* anchor for popover */
+    }
+
+    /* ════════════════════════════════════════════════
+       Mode trigger — borderless, text + chevron
+       ════════════════════════════════════════════════ */
+    .mode-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 8px;
+      background: transparent;
+      border: none;
+      color: var(--foreground);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 80ms, color 80ms;
+      border-radius: 4px;
+    }
+    .mode-trigger:hover {
+      background: color-mix(in srgb, var(--accent) 60%, transparent);
+    }
+    .mode-trigger.open {
+      background: color-mix(in srgb, var(--accent) 80%, transparent);
+    }
+    .mode-trigger-chevron {
+      width: 12px; height: 12px;
+      transition: transform 150ms;
+      color: var(--muted-foreground);
+    }
+    .mode-trigger.open .mode-trigger-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Send button (unchanged) */
+    .send-btn {
+      width: 30px; height: 30px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--foreground); color: var(--background);
+      border: none; cursor: pointer;
+      transition: background 80ms;
+    }
+    .send-btn:hover { background: color-mix(in srgb, var(--foreground) 90%, transparent); }
+    .send-btn svg { width: 18px; height: 18px; }
+
+    /* ════════════════════════════════════════════════
+       Mode popover — pops above the trigger
+       ════════════════════════════════════════════════ */
+    .mode-popover {
+      position: absolute;
+      bottom: calc(100% + 6px);  /* sit above the trigger row */
+      right: 34px;  /* align under the trigger, leaving send-btn (30px) + gap (4px) on the right */
+      width: 240px;
+      background: var(--background);
+      border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.10),
+                  0 1px 2px rgba(0, 0, 0, 0.04);
+      padding: 4px;
+      z-index: 50;
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+      transition: opacity 120ms, transform 120ms;
+    }
+    .mode-popover.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .mode-popover-header {
+      padding: 6px 8px 4px;
+      font-size: 10px;
+      font-weight: 500;
+      color: color-mix(in srgb, var(--muted-foreground) 70%, transparent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .mode-option {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 8px;
+      background: transparent;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      color: var(--foreground);
+      font-family: inherit;
+      transition: background 100ms;
+      border-radius: 4px;
+    }
+    .mode-option:hover:not(.disabled) {
+      background: color-mix(in srgb, var(--accent) 60%, transparent);
+    }
+    .mode-option.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .mode-option-icon {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--muted-foreground);
+      margin-top: 1px;
+    }
+    .mode-option.active .mode-option-icon { color: var(--foreground); }
+    .mode-option-icon svg { width: 14px; height: 14px; }
+    .mode-option-body {
+      flex: 1;
+      min-width: 0;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .mode-option-row {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .mode-option-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+    }
+    .mode-option-desc {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      line-height: 1.5;
+    }
+    .mode-option-check {
+      flex-shrink: 0;
+      width: 16px; height: 16px;
+      color: var(--foreground);
+      opacity: 0;
+      align-self: center;
+      margin-top: 2px;
+    }
+    .mode-option.active .mode-option-check { opacity: 1; }
+
+    /* Sketch tooltip on hover (when disabled) */
+    .mode-option.disabled[data-tooltip]:hover .mode-option-desc::after {
+      content: " · " attr(data-tooltip);
+      color: var(--warning, oklch(0.75 0.183 55));
+      font-weight: 500;
+    }
+
+    /* mode hint paragraph below the input */
+    .mode-hint {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      margin-top: 12px;
+      padding: 0 4px;
+      line-height: 1.6;
+    }
+    .mode-hint code {
+      background: var(--muted);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 10px;
+    }
+
+    /* state legend */
+    .states {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .states-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .states-row {
+      display: flex; gap: 32px; flex-wrap: wrap;
+    }
+    .state-card {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .state-card-label {
+      font-size: 11px;
+      color: var(--muted-foreground);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="page-header">
+      <div class="page-title">Mode 选择器 v2 · 无边框 + 发送按钮左侧 + 向上弹层</div>
+      <button class="theme-toggle" id="theme-toggle" type="button">
+        <span id="theme-toggle-label">深色模式</span>
+      </button>
+    </div>
+
+    <div class="variant-note">
+      触发器 = <b>无边框文字按钮 + 下拉箭头</b>，hover/open 时才有 <code>bg-accent</code> 微亮。点击向上弹 240px popover，
+      含 3 个选项（Auto / Plan / Sketch），每项有名字 + 一行说明。选择后 popover 自动收起、触发器文案换成新 mode。
+      Sketch 灰显 + 鼠标 hover 时在描述里追加"即将推出"提示。
+    </div>
+
+    <!-- Live demo -->
+    <div class="message-input">
+      <div class="editor-area"><span class="editor-placeholder">描述想法或上传参考，"/" 使用 skill，<span class="placeholder-accent">@</span> 引用素材，和 Agent 一起创作吧</span></div>
+
+      <div class="input-footer">
+        <!-- Left: existing toolbar (unchanged) -->
+        <div class="toolbar">
+          <button type="button" class="tb-btn tb-btn-icon" title="附件">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </button>
+          <button type="button" class="tb-btn">Skills</button>
+          <button type="button" class="tb-btn">模型</button>
+        </div>
+
+        <!-- Right: mode trigger + send -->
+        <div class="input-right">
+          <button type="button" class="mode-trigger" id="mode-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span id="mode-trigger-label">Auto</span>
+            <svg class="mode-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+
+          <button type="button" class="send-btn" aria-label="发送">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+          </button>
+
+          <!-- Popover: positioned above the trigger -->
+          <div class="mode-popover" id="mode-popover" role="listbox">
+            <div class="mode-popover-header">Agent Mode</div>
+
+            <button type="button" class="mode-option active" data-mode="auto">
+              <span class="mode-option-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v4"/><path d="m16.24 7.76 2.83-2.83"/><path d="M18 12h4"/><path d="m16.24 16.24 2.83 2.83"/><path d="M12 18v4"/><path d="m4.93 19.07 2.83-2.83"/><path d="M2 12h4"/><path d="m4.93 4.93 2.83 2.83"/>
+                </svg>
+              </span>
+              <div class="mode-option-body">
+                <div class="mode-option-row">
+                  <span class="mode-option-name">Auto</span>
+                </div>
+                <span class="mode-option-desc">Agent 自主决策，遇到不确定时寻求确认</span>
+              </div>
+              <svg class="mode-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+            </button>
+
+            <button type="button" class="mode-option" data-mode="plan">
+              <span class="mode-option-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6"/><path d="M9 13h6"/><path d="M9 17h4"/>
+                </svg>
+              </span>
+              <div class="mode-option-body">
+                <div class="mode-option-row">
+                  <span class="mode-option-name">Plan</span>
+                </div>
+                <span class="mode-option-desc">在画布上构建可视化方案，确认后进入生产</span>
+              </div>
+              <svg class="mode-option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+            </button>
+
+            <button type="button" class="mode-option disabled" data-mode="sketch" data-tooltip="即将推出">
+              <span class="mode-option-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/>
+                </svg>
+              </span>
+              <div class="mode-option-body">
+                <div class="mode-option-row">
+                  <span class="mode-option-name">Sketch</span>
+                </div>
+                <span class="mode-option-desc">每次生成前展示可调卡片，确认后执行</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="mode-hint">
+      切换到 <code>Plan</code> 后 Agent 会在画布 (0,0) 创建 HTML 节点作为 Plan 文档。session 级持续，下次进入仍为 Plan，直到再次切换或拍板进 execute。
+    </p>
+
+    <!-- Static state showcase (3 states side-by-side, no interaction) -->
+    <div class="states">
+      <div class="states-title">三种 mode 触发器静态态</div>
+      <div class="states-row">
+        <div class="state-card">
+          <div class="state-card-label">Auto（默认）</div>
+          <div style="display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border:1px dashed var(--border); width:fit-content;">
+            <button type="button" class="mode-trigger" tabindex="-1">
+              <span>Auto</span>
+              <svg class="mode-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <button type="button" class="send-btn" aria-label="发送">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="state-card">
+          <div class="state-card-label">Plan（已切换）</div>
+          <div style="display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border:1px dashed var(--border); width:fit-content;">
+            <button type="button" class="mode-trigger" tabindex="-1">
+              <span>Plan</span>
+              <svg class="mode-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <button type="button" class="send-btn" aria-label="发送">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="state-card">
+          <div class="state-card-label">Open（hover 打开）</div>
+          <div style="display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border:1px dashed var(--border); width:fit-content;">
+            <button type="button" class="mode-trigger open" tabindex="-1">
+              <span>Auto</span>
+              <svg class="mode-trigger-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <button type="button" class="send-btn" aria-label="发送">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Theme toggle
+    const themeBtn = document.getElementById('theme-toggle');
+    const themeLabel = document.getElementById('theme-toggle-label');
+    const setTheme = (dark) => {
+      document.body.classList.toggle('dark', dark);
+      themeLabel.textContent = dark ? '浅色模式' : '深色模式';
+    };
+    setTheme(false);
+    themeBtn.addEventListener('click', () => setTheme(!document.body.classList.contains('dark')));
+
+    // Mode popover open/close
+    const trigger = document.getElementById('mode-trigger');
+    const triggerLabel = document.getElementById('mode-trigger-label');
+    const popover = document.getElementById('mode-popover');
+
+    const setOpen = (open) => {
+      trigger.classList.toggle('open', open);
+      popover.classList.toggle('open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+    };
+
+    // Use mousedown (fires before click) and stop propagation so the
+    // document-level outside-close handler never sees this event.
+    trigger.addEventListener('mousedown', (e) => {
+      e.stopPropagation();
+      // Toggle on mousedown so the popover appears immediately
+      setOpen(!popover.classList.contains('open'));
+    });
+
+    // Prevent clicks inside the popover from bubbling to document
+    popover.addEventListener('mousedown', (e) => e.stopPropagation());
+
+    // Click outside closes — uses .closest() to handle child targets correctly
+    document.addEventListener('mousedown', (e) => {
+      const t = e.target;
+      if (t && typeof t.closest === 'function') {
+        if (t.closest('#mode-trigger') || t.closest('#mode-popover')) return;
+      }
+      setOpen(false);
+    });
+
+    // Esc closes
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    });
+
+    // Option select
+    popover.querySelectorAll('.mode-option').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        if (opt.classList.contains('disabled')) return;
+        popover.querySelectorAll('.mode-option').forEach((o) => o.classList.remove('active'));
+        opt.classList.add('active');
+        const name = opt.querySelector('.mode-option-name').textContent;
+        triggerLabel.textContent = name;
+        setOpen(false);
+      });
+    });
+  </script>
+</body>
+</html>

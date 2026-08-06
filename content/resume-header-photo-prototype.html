@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resume header with portrait</title>
+    <style>
+      :root { --paper:#faf9f5; --ink:#161813; --muted:#62645d; --line:#c8c8be; --mono:"SFMono-Regular","SF Mono","Roboto Mono",ui-monospace,monospace; --sans:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+      * { box-sizing:border-box; } body { margin:0; padding:36px; background:#ddddd5; color:var(--ink); font-family:var(--sans); }
+      main { width:min(920px,100%); margin:auto; padding:18px 46px 16px; background:var(--paper); }
+      header { display:grid; grid-template-columns:1fr auto; gap:28px; align-items:start; padding-bottom:16px; border-bottom:1px solid var(--ink); }
+      h1 { margin:0; font-size:38px; line-height:1; letter-spacing:-.06em; } .name-row { display:flex; align-items:start; gap:12px; } .title { margin:5px 0 0; font-size:16px; line-height:19px; font-weight:700; }
+      .contact { display:flex; flex-direction:column; justify-content:flex-start; height:44px; gap:1px; color:var(--muted); white-space:nowrap; font:600 10px/14px var(--mono); } .contact strong { color:var(--ink); }
+      img { display:block; width:68px; height:68px; object-fit:cover; object-position:center 24%; }
+      .note { margin:14px 0 0; color:var(--muted); font-size:11px; } @media (max-width:620px) { body{padding:10px} main{padding:22px} header{grid-template-columns:1fr;gap:12px}.name-row{flex-wrap:wrap}img{justify-self:end} }
+      @media print { body { padding:0; background:white; } main { width:100%; padding:0; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div><div class="name-row"><h1>尹承修</h1><div class="contact"><span><strong>电话／微信：</strong>+86 15201025762</span><span><strong>邮箱：</strong>1452549837@qq.com</span><span><strong>年龄：</strong>24</span></div></div><p class="title">AI 产品经理｜Agent Harness · AI Evals · AI‑Native Product</p></div>
+        <img src="../public/resume-avatar.png" alt="尹承修职业头像" />
+      </header>
+      <p class="note">网站与打印版均显示头像与联系方式；打印时纸面背景为纯白。</p>
+    </main>
+  </body>
+</html>

@@ -6,7 +6,7 @@ export function SiteHeader({ compact = false }: { compact?: boolean }) {
   return (
     <header className={`site-header ${compact ? "site-header--compact" : ""}`}>
       <Link className="wordmark" href="/" aria-label="返回首页">
-        YC<span>·</span>PM
+        Chengxiu Yin
       </Link>
       <nav aria-label="主要导航">
         {compact && <Link href="/">返回主页</Link>}
@@ -36,7 +36,7 @@ export function ProjectCard({ project }: { project: Project }) {
     <Link className="project-card" href={`/projects/${project.slug}`}>
       <div className="project-card__meta">
         <span>{project.index}</span>
-        <span>{project.period}</span>
+        {project.period && <span>{project.period}</span>}
       </div>
       <div>
         <p className="eyebrow">{project.title}</p>
