@@ -669,7 +669,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
       focuses: [
         { id: "goal", index: "01", title: "用户目标", label: "USER GOAL", description: "顶部请求定义创作目标与约束，评测从目标承接开始。", left: "23%", top: "29%", width: "49%", height: "12%" },
         { id: "trace", index: "02", title: "完整 Session 轨迹", label: "SESSION TRACE", description: "对话、工具调用、子代理、失败和产物保持在同一条创作过程中。", left: "5%", top: "40%", width: "68%", height: "57%" },
-        { id: "rubric", index: "03", title: "Rubric Check", label: "CHECK CATALOG", description: "右侧列出当前维度中的 Check，把过程问题拆成可逐项判断的故障单元。", left: "75%", top: "11%", width: "23%", height: "54%" },
+        { id: "rubric", index: "03", title: "Rubric Check", label: "CHECK CATALOG", description: "右侧把一个过程问题拆成可逐项判断的 Check；选中的 Check 要能在左侧 Session 找到对应 Evidence。", left: "75%", top: "11%", width: "23%", height: "54%" },
         { id: "evidence", index: "04", title: "Evidence 定位", label: "TRACE EVIDENCE", description: "扣分证据同时引用用户诉求与 Agent 行为，让判断依据回到原始轨迹。", left: "6%", top: "42%", width: "67%", height: "25%" },
         { id: "human", index: "05", title: "人工复核与校准", label: "HUMAN REVIEW", description: "评分说明、手工修正和下一条操作共同构成校准入口，机器结果不是最终结论。", left: "75%", top: "66%", width: "23%", height: "31%" },
       ],
