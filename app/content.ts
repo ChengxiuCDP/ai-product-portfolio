@@ -63,6 +63,12 @@ export const capabilityGroups = [
     description: "把模型能力转译为可控、可编辑、可继续创作的用户路径。",
     tags: ["Video Gen", "Image Gen", "Storyboarding", "AIGC", "Asset Workflow"],
   },
+  {
+    title: "AI-Native 产品迭代",
+    project: "ai-native-delivery",
+    description: "用可运行验证缩短产品判断到工程实现的距离。",
+    tags: ["Prototype", "Rules + Skills", "Review", "Gate"],
+  },
 ];
 
 export const supportingCapabilities = [
@@ -96,9 +102,9 @@ export const projects: Project[] = [
       "用户反馈",
     ],
     facts: [
-      { value: "Agent-first", label: "创作闭环" },
-      { value: "Plan / Ask / Execute", label: "关键任务状态" },
-      { value: "Diff → Context", label: "画布上下文回流" },
+      { value: "复杂多模态创作", label: "产品场景" },
+      { value: "任务状态与控制点", label: "核心体验问题" },
+      { value: "画布变更回流", label: "持续创作目标" },
     ],
     statusSummary: [
       { label: "任务状态语义与反馈入口", status: "已上线" },
@@ -152,51 +158,43 @@ export const projects: Project[] = [
     interactiveModules: ["HarnessStateMap", "CollapseMatrix", "FeedbackLoop"],
     sections: [
       {
-        title: "01｜复杂创作为什么需要 Harness",
+        title: "01｜用户为什么会迷失",
         body: [
           "MiniMax Hub 面向复杂多模态创作。用户通过对话提出目标，Agent 理解与规划后调用资产、插件、Skill 与剪辑能力，并将结果组织到画布与资产中持续修改。",
-          "我主导 Agent-first 创作闭环、任务状态、过程反馈与失败恢复等产品判断，并与设计、研发、模型和运营共同推进落地。",
+          "当 thinking、tool、media 与 subagent 直接堆进对话时，用户看不懂 Agent 正在做什么，也不知道失败后如何继续。",
         ],
       },
       {
-        title: "02｜用户如何理解执行过程",
+        title: "02｜信息降噪与可控性",
         body: [
-          "真实 Session、用户反馈和体验走查表明，thinking、tool、media 与 subagent 会把历史消息打碎；内部工具名和参数对普通用户没有意义；确认、取消和失败又可能被普通进度吞没。",
-          "核心矛盾是：执行过程必须足够透明以建立信任，但不能把内部运行细节原样暴露给用户。",
+          "这对应简历中的“Agent 信息降噪与可控性”：复杂工具链、长任务和子任务协作会把工具名、参数与运行日志直接暴露给用户，用户却无法判断当前阶段、是否需要介入。",
+          "因此把底层事件按任务语义聚合：Plan 表达整体路径，Ask 与 Tool Confirm 明确控制点，Timeline 聚合可忽略过程，SubAgent 只呈现有决策价值的子任务；需要确认、补充信息或修复的问题不能被静默折叠。",
         ],
       },
       {
-        title: "03｜按任务语义组织状态",
-        body: [
-          "以用户任务状态而不是内部消息类型组织界面：Plan 表达整体路径，Ask 与 Tool Confirm 明确控制点，Timeline 聚合可忽略过程，SubAgent 只呈现有决策价值的子任务。",
-          "取消与失败分开；未解决的问题、确认和错误不自动折叠。错误按用户可修复、账户状态和产品故障分流，而不是统一显示“重试”。",
-        ],
-      },
-      {
-        title: "04｜Plan／Ask／Confirm／Error 如何打断与恢复",
+        title: "03｜失败、取消与恢复",
         body: [
           "通过真实 Session 回放、固定状态用例和交互原型验证信息层级，再用 PE 调试与 Vibe Coding 快速复现边界状态，重点检查 streaming、历史回放、取消、工具失败与子任务切换。",
           "验证目标不是界面是否更“干净”，而是用户能否判断当前阶段、下一控制点和失败后的有效动作。",
         ],
       },
       {
-        title: "05｜状态契约如何保持稳定",
+        title: "04｜画布上下文如何回流",
         body: [
-          "将体验判断转成状态语义、聚合规则、打断条件、错误动作和恢复策略，使设计语言能够被工程稳定实现。",
-          "同时把产品需求入口从故障反馈链路中拆出：保留成熟入口，但只收集模块、需求描述与参考图片，避免要求用户提交诊断日志。",
+          "画布与资产的变化以 diff 形式回流至每轮对话，让 Agent 感知当前创作对象、已完成修改和下一步上下文。",
+          "这让生成、编辑与资产复用保持在同一条任务链中；具体 Canvas 视觉证据属于 MiniMax Hub 多模态创作页，Harness 页面聚焦上下文语义与任务承接。",
         ],
       },
       {
-        title: "06｜反馈如何回到体验迭代",
+        title: "05｜反馈如何回到体验迭代",
         body: [
-          "用用户可感知输出 × 运行状态 × 交互行为建立体验检查框架，把真实反馈按模块回流，并持续验证任务状态、过程反馈与失败恢复边界。",
+          "持续完善埋点，并定义报错反馈的数据口径，让分析成为版本稳定性提升的有效锚点。",
         ],
       },
       {
-        title: "07｜结果与责任边界",
+        title: "06｜结果与责任边界",
         body: [
           "与团队共同形成覆盖计划、询问、执行过程、子任务、取消、失败与恢复的 Harness 体验框架，并推动关键状态语义、画布上下文回流与反馈闭环落地。",
-          "我对问题定义、体验语义、方案推进和验收协作负责；底层架构、完整状态集合、精确自动折叠与后续工程演化属于团队成果。",
         ],
       },
     ],
@@ -223,7 +221,7 @@ export const projects: Project[] = [
       { value: "约 500 / 天", label: "11 信号初筛后的待评队列" },
     ],
     statusSummary: [
-      { label: "真实 Session 筛选、回放、下载与 Judge 初判", status: "已上线" },
+      { label: "真实 Session 筛选、回放、下载与 LLM-as-a-Judge 初判", status: "已上线" },
       { label: "5 维 19 Check 与证据约束", status: "已上线" },
       { label: "逐 Check 翻转与规则汇总重算", status: "已上线" },
     ],
@@ -233,7 +231,7 @@ export const projects: Project[] = [
     evidenceGroups: [
       {
         id: "scoring-shift",
-        title: "真实 Session 如何进入评测闭环",
+        title: "Agent Eval 基建｜真实 Session 如何进入评测闭环",
         purpose: "从完整用户 Session 到结构化结果与 Benchmark 回流。",
         status: "已验证",
       },
@@ -274,10 +272,10 @@ export const projects: Project[] = [
         ],
       },
       {
-        title: "03｜为什么需要过程 Rubric",
+        title: "03｜Agent-Eval 的核心",
         body: [
-          "过程 Rubric 将需求承接、工具与子任务执行、多轮收敛、意图达成，以及挫败与未解决风险拆成 19 条 Check。",
-          "每条 Check 都是可核验的判断单元，证据必须能够回到原始轨迹。",
+          "评测 Agent 最重要的效果，不是某次产物看起来好不好，而是它能否把用户意图和约束稳定承接到最终交付：做对对象、保留关键要求，并在失败或修改后继续朝目标收敛。",
+          "因此，Rubric 不是把过程拆成更多指标，而是把“意图有没有被兑现”拆成 5 类可定位的故障：需求承接、工具与子任务执行、多轮收敛、意图达成，以及挫败与未解决风险。19 条 Check 各自只判断一个故障信号，并要求证据回到原始 Session，才能说明问题发生在哪里、为什么发生，以及最终判断是否成立。",
         ],
       },
       {
@@ -293,7 +291,7 @@ export const projects: Project[] = [
     index: "03",
     title: "多模态内容创作",
     subtitle: "可控、可编辑的生成体验",
-    period: "2023—2026",
+    period: "",
     role: "产品经理｜模型能力产品化与交互设计",
     summary:
       "把 20+ 前沿生成式模型能力组织成连续、可控、可编辑的创作任务。",
@@ -405,7 +403,7 @@ export const projects: Project[] = [
       {
         title: "03｜按创作动作组织能力",
         body: [
-          "将能力按真实创作动作组织，而不是按模型供应方组织；围绕超分、补帧、局部重绘与智能分镜设计输入、预览、编辑和失败恢复。",
+          "围绕多宫格分镜、全视角工坊、光影工作室、海螺 Agent、创作视频、创作图片、创作语音与创作音乐等真实工具入口组织能力，而不是把模型名称直接堆给用户。",
           "将输入、生成、预览、编辑和下一步动作组织为连续路径，让结果能够被继续修改和复用。",
         ],
       },
@@ -418,8 +416,8 @@ export const projects: Project[] = [
       {
         title: "05｜能力矩阵与工具证据",
         body: [
-          "完成 20+ 前沿生成式模型 API 的交互规划与协同接入，推动超分、补帧、重绘涂抹和智能分镜等工具从底层能力变成可编辑流程。",
-          "将模型输出、输入素材和后续编辑动作组织成连续创作任务，降低用户理解底层模型差异的成本。",
+          "用能力矩阵和工具证据检查不同输入、输出与编辑动作是否被组织成一致的产品路径。",
+          "模型输出、输入素材和后续编辑动作必须能被继续复用，才能从单点能力变成连续创作任务。",
         ],
       },
       {
@@ -440,7 +438,7 @@ export const projects: Project[] = [
   {
     slug: "ai-native-delivery",
     index: "04",
-    title: "AI-Native 产品交付",
+    title: "AI-Native 产品迭代",
     subtitle: "从产品判断到可运行验证",
     period: "2025—2026",
     role: "产品经理｜工作流设计、原型实现与跨角色验收",
@@ -538,16 +536,9 @@ export const projects: Project[] = [
         ],
       },
       {
-        title: "06｜Review／Gate 如何守住边界",
+        title: "06｜结果",
         body: [
-          "同时检查交付效率和质量：是否复用既有系统、是否覆盖失败状态、是否可回滚、是否通过测试、是否保留人工审查点，以及验证结论能否回到产品决策。",
-        ],
-      },
-      {
-        title: "07｜结果与责任边界",
-        body: [
-          "形成了以可运行验证为核心、以规则和人工 Gate 保障可审查性的 AI-Native 产品迭代方式，并将其用于复杂 Agent 产品与原型验证。",
-          "我对产品判断、验证设计、原型实现和验收负责；研发主导的项目级协作体系、生产系统工程实现、发布运维与后续团队迭代不扩大为个人成果。",
+          "以可运行验证为核心，将规则约束和人工 Gate 纳入 AI-Native 交付流程，用于复杂 Agent 产品与原型验证。",
         ],
       },
     ],

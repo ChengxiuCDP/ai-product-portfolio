@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader, Tag } from "../../components";
 import { getProject, projects } from "../../content";
-import { ProjectNarrative, StatusChip } from "../../project-evidence";
+import { ProjectNarrative } from "../../project-evidence";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -33,6 +33,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const currentIndex = projects.findIndex((item) => item.slug === slug);
   const nextProject = projects[(currentIndex + 1) % projects.length];
+  const summaryFacts = [
+    { value: project.ownership, label: "我的职责" },
+    { value: project.coreDecision, label: "核心判断" },
+    { value: project.outcome, label: "体系产出" },
+  ];
 
   return (
     <main>
@@ -59,41 +64,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </header>
 
           <section className={`fact-grid fact-grid--${project.slug}`} aria-label="项目事实">
-            {project.facts.map((fact) => (
+            {summaryFacts.map((fact) => (
               <div key={fact.label}>
                 <strong>{fact.value}</strong>
                 <span>{fact.label}</span>
               </div>
             ))}
-          </section>
-
-          <section className="case-summary" aria-labelledby="case-summary-title">
-            <div className="case-summary__heading">
-              <p className="eyebrow">30-SECOND SUMMARY</p>
-              <h2 id="case-summary-title">先看结论，再进入证据</h2>
-            </div>
-            <div className="case-summary__grid">
-              <article>
-                <span>我的职责</span>
-                <p>{project.ownership}</p>
-              </article>
-              <article>
-                <span>核心判断</span>
-                <p>{project.coreDecision}</p>
-              </article>
-              <article>
-                <span>体系产出</span>
-                <p>{project.outcome}</p>
-              </article>
-            </div>
-            <div className="case-status-list" aria-label="项目状态边界">
-              {project.statusSummary.map((item) => (
-                <div key={item.label}>
-                  <StatusChip status={item.status} />
-                  <span>{item.label}</span>
-                </div>
-              ))}
-            </div>
           </section>
 
           <ProjectNarrative project={project} />

@@ -146,25 +146,6 @@ function EvidenceSection({
   );
 }
 
-function ScreenshotReserve({
-  title,
-  caption,
-}: {
-  title: string;
-  caption: string;
-}) {
-  return (
-    <figure className="screenshot-reserve">
-      <div className="screenshot-reserve__frame">
-        <span>REAL SCREENSHOT</span>
-        <strong>{title}</strong>
-        <small>{caption}</small>
-      </div>
-      <figcaption>此处保留真实脱敏截图位置；不使用仿制 UI 代替。</figcaption>
-    </figure>
-  );
-}
-
 type ScreenshotEvidenceFocus = {
   id: string;
   index: string;
@@ -369,20 +350,9 @@ export function HarnessNarrative({ project }: { project: Project }) {
 
   return (
     <NarrativeShell project={project}>
-      <section className="evidence-section">
-        <NarrativeLead section={project.sections[0]} />
-        <div className="ownership-banner">
-          <strong>个人责任边界</strong>
-          <p>主导 Agent-first 创作闭环、任务状态、过程反馈与失败恢复的产品方案；底层架构和后续工程演化属于团队成果。</p>
-        </div>
-      </section>
       <EvidenceSection group={groups[0]} hideTitle hideMeta>
-        <NarrativeLead section={project.sections[1]} />
+        <NarrativeLead section={project.sections[0]} />
         <EvidenceGallery group={groups[0]} />
-        <ScreenshotReserve
-          title="Canvas／资产定位／失败恢复截图位置"
-          caption="建议展示 Agent 任务状态与画布、资产变化如何回流同一创作过程。"
-        />
         <div className="annotation-strip">
           <div>
             <span>01</span>
@@ -403,7 +373,7 @@ export function HarnessNarrative({ project }: { project: Project }) {
       </EvidenceSection>
 
       <EvidenceSection group={groups[1]} hideTitle hideMeta>
-        <NarrativeLead section={project.sections[2]} />
+        <NarrativeLead section={project.sections[1]} />
         <div className="decision-compare">
           <article className="decision-compare__rejected">
             <span>否决路径</span>
@@ -446,7 +416,10 @@ export function HarnessNarrative({ project }: { project: Project }) {
             <p>内部事件仍被保留，但界面优先回答“现在到哪、是否需要我、失败后怎么办”。</p>
           </article>
         </div>
-        <NarrativeLead section={project.sections[3]} />
+      </EvidenceSection>
+
+      <EvidenceSection group={groups[1]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[2]} />
         <div className="harness-anatomy">
           <div className="harness-anatomy__tabs" role="tablist">
             {states.map(([id, label]) => (
@@ -529,15 +502,25 @@ export function HarnessNarrative({ project }: { project: Project }) {
             </tbody>
           </table>
         </div>
-        <NarrativeLead section={project.sections[4]} />
-        <div className="boundary-note">
-          <strong>产品化原则</strong>
-          <p>组件形式可以继续演进，但计划、控制点、子任务、失败与恢复的用户语义必须保持稳定。</p>
-        </div>
       </EvidenceSection>
 
+      <section className="evidence-section">
+        <NarrativeLead section={project.sections[3]} />
+        <div className="boundary-note">
+          <strong>上下文回流</strong>
+          <p>画布与资产的变化以 diff 形式回流至每轮对话，让 Agent 感知当前创作对象、已完成修改和下一步上下文。</p>
+        </div>
+        <Flow
+          steps={[
+            ["CANVAS", "画布／资产发生变化"],
+            ["DIFF", "变化被转译为上下文"],
+            ["AGENT", "下一轮继续理解与执行"],
+          ]}
+        />
+      </section>
+
       <EvidenceSection group={groups[2]} hideTitle hideMeta>
-        <NarrativeLead section={project.sections[5]} />
+        <NarrativeLead section={project.sections[4]} />
         <Flow
           steps={[
             ["SIGNAL", "真实 Session / 用户反馈"],
@@ -547,17 +530,7 @@ export function HarnessNarrative({ project }: { project: Project }) {
             ["LOOP", "结构化需求入口"],
           ]}
         />
-        <div className="boundary-note">
-          <strong>结果边界</strong>
-          <p>
-            反馈入口把真实使用中的问题按模块沉淀为可验证输入；提交数量不被解释为需求质量或业务增长。
-          </p>
-        </div>
-        <NarrativeLead section={project.sections[6]} />
-        <div className="ownership-banner">
-          <strong>联合推动，不扩大归因</strong>
-          <p>个人贡献聚焦问题定义、体验语义、方案推动与验收协作；团队架构与后续实现不写作个人独立交付。</p>
-        </div>
+        <NarrativeLead section={project.sections[5]} />
       </EvidenceSection>
     </NarrativeShell>
   );
@@ -617,6 +590,14 @@ const checkCatalog: { name: string; checks: Check[] }[] = [
       ["次要", "明确诉求到结束都没处理", "新增诉求被遗留且未解释。", "同时给我无字幕版。", "最终只交付有字幕版本。", "检查范围必须到 Session 结束。"],
     ].map(toCheck),
   },
+];
+
+const dimensionDescriptions = [
+  "有没有抓住用户真正要做的事与约束",
+  "工具和子任务是否真的服务目标",
+  "修改后是否越来越接近目标",
+  "最终交付是否对得上用户意图",
+  "结束时是否仍把问题留给用户",
 ];
 
 function toCheck(values: string[]): Check {
@@ -738,6 +719,21 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
       <EvidenceSection group={groups[2]} hideTitle hideMeta>
         <NarrativeLead section={project.sections[2]} />
         <div className="check-explorer">
+          <div className="check-explorer__intro">
+            <div>
+              <span>Rubric 设计目标</span>
+              <strong>用户意图被稳定兑现</strong>
+            </div>
+            <p>
+              不是只看最后一句回答或产物好不好看，而是把目标承接、工具执行、多轮收敛与最终交付拆成可核验的故障信号。
+            </p>
+            <div className="check-explorer__chain" aria-label="Rubric 判断链">
+              <span>用户主张</span><i aria-hidden="true">→</i>
+              <span>故障 Check</span><i aria-hidden="true">→</i>
+              <span>成对 Evidence</span><i aria-hidden="true">→</i>
+              <span>Judge 命中／N/A</span>
+            </div>
+          </div>
           <div className="check-dimensions" role="tablist" aria-label="评测维度">
             {checkCatalog.map((item, index) => (
               <button
@@ -752,8 +748,8 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
                 key={item.name}
               >
                 <span>0{index + 1}</span>
-                {item.name}
-                <small>{item.checks.length} checks</small>
+                <strong>{item.name}</strong>
+                <small>{item.checks.length} checks · {dimensionDescriptions[index]}</small>
               </button>
             ))}
           </div>
@@ -772,6 +768,25 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
                 <small>{item.description}</small>
               </button>
             ))}
+            <div className="check-detail">
+              <span className="check-detail__eyebrow">当前 Check · 如何判断</span>
+              <h3>{checkCatalog[dimension].checks[checkIndex].name}</h3>
+              <p>{checkCatalog[dimension].checks[checkIndex].description}</p>
+              <div className="check-detail__anchors">
+                <article>
+                  <b>用户主张</b>
+                  <p>{checkCatalog[dimension].checks[checkIndex].claim}</p>
+                </article>
+                <article>
+                  <b>Agent 行为／交付</b>
+                  <p>{checkCatalog[dimension].checks[checkIndex].behavior}</p>
+                </article>
+              </div>
+              <div className="check-detail__boundary">
+                <b>判定边界</b>
+                <p>{checkCatalog[dimension].checks[checkIndex].boundary}</p>
+              </div>
+            </div>
           </div>
         </div>
       </EvidenceSection>
@@ -783,14 +798,88 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
   );
 }
 
-function NarrativeLead({ section }: { section: Project["sections"][number] }) {
+function NarrativeLead({
+  section,
+  before,
+}: {
+  section: Project["sections"][number];
+  before?: React.ReactNode;
+}) {
   return (
     <header className="unified-narrative__lead" id={section.title.slice(0, 2)}>
       <h2>{section.title}</h2>
+      {before}
       {section.body.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
+        <p key={paragraph}>{renderNarrativeText(paragraph)}</p>
       ))}
     </header>
+  );
+}
+
+function renderNarrativeText(text: string) {
+  const productName = "MiniMax Hub";
+  return text.split(productName).map((part, index, parts) => (
+    <span key={`${part}-${index}`}>
+      {part}
+      {index < parts.length - 1 && (
+        <a href="https://hub.minimaxi.com/" target="_blank" rel="noreferrer">
+          {productName}
+        </a>
+      )}
+    </span>
+  ));
+}
+
+function ProjectCollaborationLayers() {
+  const layers = [
+    ["01", "项目规则", "CLAUDE.md / AGENTS.md 定义边界"],
+    ["02", "Skill", "把任务变成可执行工作流"],
+    ["03", "Agent", "按角色分解和推进任务"],
+    ["04", "MCP Tool", "执行文件、画布与服务动作"],
+    ["05", "Harness", "串联步骤、验证结果并处理失败"],
+  ];
+
+  return (
+    <section className="collaboration-layers" aria-labelledby="collaboration-layers-title">
+      <div className="collaboration-layers__intro">
+        <span>PROJECT-LEVEL AI COLLABORATION</span>
+        <h2 id="collaboration-layers-title">不是工具清单，而是一条可验证的协作链</h2>
+        <p>
+          对应简历中的项目级 AI 协作体系：规则、Skill、Agent、MCP Tool 与 Harness 共同把产品判断带入实现、测试和 Review。
+        </p>
+      </div>
+      <div className="collaboration-layers__grid">
+        {layers.map(([index, title, description]) => (
+          <article key={title}>
+            <span>{index}</span>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PrototypeCaseShowcase() {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const cases = [
+    ["Chat Message redesign", "把复杂消息流重组为用户可理解的执行过程。", `${basePath}/evidence/ai-native/cases/chat-message-redesign.html`],
+    ["Mode Selector v2", "在既有组件和 Design-spec 约束下比较交互范式。", `${basePath}/evidence/ai-native/cases/mode-selector-v2.html`],
+    ["Mention Popover redesign", "验证多组件联动与上下文入口是否成立。", `${basePath}/evidence/ai-native/cases/mention-popover-redesign.html`],
+  ];
+
+  return (
+    <section className="prototype-case-showcase" aria-label="真实 prototype case">
+      <div className="prototype-case-showcase__grid">
+        {cases.map(([title, description, src]) => (
+          <article key={src}>
+            <p>{description}</p>
+            <iframe title={title} src={src} loading="lazy" />
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -804,6 +893,13 @@ export function MultimodalNarrative({ project }: { project: Project }) {
     ["叙事编排", "智能分镜、镜头规划、资产组合", "编排"],
     ["资产编排", "引用素材、组合结果、继续创作", "工作区"],
   ];
+
+  const evidenceImage = (src: string, alt: string, caption: string, width: number, height: number) => (
+    <figure className="multimodal-evidence-image">
+      <Image src={src} alt={alt} width={width} height={height} sizes="(max-width: 760px) 100vw, 78vw" unoptimized />
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
 
   return (
     <NarrativeShell project={project}>
@@ -831,7 +927,16 @@ export function MultimodalNarrative({ project }: { project: Project }) {
       </EvidenceSection>
 
       <EvidenceSection group={groups[1]} hideTitle hideMeta>
-        <NarrativeLead section={project.sections[2]} />
+        <NarrativeLead
+          section={project.sections[2]}
+          before={evidenceImage(
+            "/evidence/multimodal-hailuo-tools.png",
+            "海螺 AI 创作工具首页",
+            "海螺 AI｜多宫格分镜、全视角工坊、光影工作室、海螺 Agent、创作视频、创作图片、创作语音与创作音乐。",
+            2880,
+            1628,
+          )}
+        />
         <div className="decision-compare">
           <article className="decision-compare__rejected">
             <span>否决路径</span>
@@ -844,6 +949,7 @@ export function MultimodalNarrative({ project }: { project: Project }) {
             <p>{project.decisionComparisons[0].reason}</p>
           </article>
         </div>
+        <NarrativeLead section={project.sections[3]} />
         <Flow
           steps={[
             ["01", "生成候选"],
@@ -854,33 +960,20 @@ export function MultimodalNarrative({ project }: { project: Project }) {
             ["06", "交付 / 再编辑"],
           ]}
         />
-        <ScreenshotReserve
-          title="连续创作路径截图位置"
-          caption="建议展示生成、选择、编辑、资产引用与继续创作如何连接。"
-        />
-        <NarrativeLead section={project.sections[3]} />
         <EvidenceGallery group={groups[1]} />
-        <div className="recovery-grid">
-          <article>
-            <span>INPUT</span>
-            <h3>输入素材</h3>
-            <p>明确参考图、原视频和文本约束，减少模型输入差异带来的理解成本。</p>
-          </article>
-          <article>
-            <span>EDIT</span>
-            <h3>局部编辑</h3>
-            <p>将超分、补帧、重绘和对象替换组织为可继续修改的创作动作。</p>
-          </article>
-          <article>
-            <span>COMPOSE</span>
-            <h3>资产编排</h3>
-            <p>将分镜、图片、视频和音频结果组合成下一步可继续创作的生产资料。</p>
-          </article>
-        </div>
       </EvidenceSection>
 
       <EvidenceSection group={groups[2]} hideTitle hideMeta>
-        <NarrativeLead section={project.sections[4]} />
+        <NarrativeLead
+          section={project.sections[4]}
+          before={evidenceImage(
+            "/evidence/multimodal-hub-canvas.png",
+            "MiniMax Hub Canvas 与创作协作界面",
+            "MiniMax Hub｜Canvas 中的创作指南、资产节点、预设生成与对话协作。",
+            2880,
+            1864,
+          )}
+        />
         <EvidenceGallery group={groups[2]} />
         <div className="capability-matrix">
           {capabilities.map(([title, description, type]) => (
@@ -891,9 +984,6 @@ export function MultimodalNarrative({ project }: { project: Project }) {
             </article>
           ))}
         </div>
-        <p className="matrix-footnote">
-          20+ 款生成式模型 API 在产品层按用户任务归入以上能力，不公开供应商与内部接口名。
-        </p>
         <NarrativeLead section={project.sections[5]} />
         <div className="boundary-note">
           <strong>共同验收标准</strong>
@@ -902,7 +992,7 @@ export function MultimodalNarrative({ project }: { project: Project }) {
         <NarrativeLead section={project.sections[6]} />
         <div className="ownership-banner">
           <strong>结果边界</strong>
-          <p>Canvas 状态、资产定位和失败恢复属于 Agent Harness 项目；本页只归因模型能力产品化与创作工具设计。</p>
+          <p>本页聚焦 MiniMax Hub 中多模态能力的产品化与创作路径；任务状态、失败恢复等 Harness 语义在 Agent Harness 页面展开。</p>
         </div>
       </EvidenceSection>
     </NarrativeShell>
@@ -1146,6 +1236,7 @@ export function AiNativeNarrative({ project }: { project: Project }) {
 
       <EvidenceSection group={groups[0]} hideTitle hideMeta>
         <NarrativeLead section={project.sections[3]} />
+        <PrototypeCaseShowcase />
         <div className="delivery-browser">
           <div className="delivery-browser__steps" role="tablist" aria-label="AI-Native 六步交付流程">
             {prioritizedDeliverySteps.map((step, index) => (
@@ -1176,10 +1267,6 @@ export function AiNativeNarrative({ project }: { project: Project }) {
             </dl>
           </article>
         </div>
-        <ScreenshotReserve
-          title="可运行原型与边界状态截图位置"
-          caption="建议展示并排原型、真实组件约束和关键状态比较。"
-        />
         <div className="boundary-note">
           <strong>纠偏后的核心表达</strong>
           <p>
@@ -1191,6 +1278,7 @@ export function AiNativeNarrative({ project }: { project: Project }) {
 
       <EvidenceSection group={groups[1]} hideTitle hideMeta>
         <NarrativeLead section={project.sections[4]} />
+        <ProjectCollaborationLayers />
         <div className="toolbox-browser">
           <div className="toolbox-browser__tabs" role="tablist" aria-label="AI-Native 能力工具箱">
             {toolStages.map((stage, index) => (
@@ -1243,11 +1331,6 @@ export function AiNativeNarrative({ project }: { project: Project }) {
 
       <EvidenceSection group={groups[3]} hideTitle hideMeta>
         <NarrativeLead section={project.sections[5]} />
-        <div className="boundary-note">
-          <strong>迭代检查</strong>
-          <p>同时检查复用、失败状态、可回滚性、测试覆盖、人工审查点，以及验证结论能否回到产品决策。</p>
-        </div>
-        <NarrativeLead section={project.sections[6]} />
         <div className="external-proof">
           <div>
             <span>INPUT</span>
@@ -1262,9 +1345,6 @@ export function AiNativeNarrative({ project }: { project: Project }) {
             <p>Review、测试与人工发布</p>
           </div>
         </div>
-        <p className="external-proof__note">
-          个人主导 replicate-ui-prototype，将现有组件、Design-spec 和仓库规则带入可比较原型；工程发布仍保留人工审核与回滚闸门。
-        </p>
       </EvidenceSection>
     </NarrativeShell>
   );

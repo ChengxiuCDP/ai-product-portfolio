@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-Hans-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mention Popover · 重构原型 v4</title>
+  <style>
+    /* ════════════════════════════════════════════════
+       Design tokens — copied 1:1 from
+       app/desktop/src/renderer/index.css
+       ════════════════════════════════════════════════ */
+    :root {
+      --radius: 0.625rem;
+
+      --background: oklch(1 0.002 280);
+      --foreground: oklch(0.145 0.003 280);
+      --muted: oklch(0.97 0.003 280);
+      --muted-foreground: oklch(0.556 0.005 280);
+      --accent: oklch(0.97 0.003 280);
+      --accent-foreground: oklch(0.205 0.003 280);
+      --border: oklch(0.922 0.003 280);
+      --primary: oklch(0.205 0.003 280);
+      --primary-foreground: oklch(0.985 0.002 280);
+
+      --scrollbar-thumb: rgba(0, 0, 0, 0.22);
+      --scrollbar-thumb-hover: rgba(0, 0, 0, 0.42);
+    }
+
+    .dark {
+      --background: oklch(0.145 0.003 280);
+      --foreground: oklch(0.985 0.002 280);
+      --muted: oklch(0.269 0.003 280);
+      --muted-foreground: oklch(0.708 0.005 280);
+      --accent: oklch(0.269 0.003 280);
+      --accent-foreground: oklch(0.985 0.002 280);
+      --border: oklch(1 0 0 / 10%);
+      --primary: oklch(0.922 0.003 280);
+      --primary-foreground: oklch(0.205 0.003 280);
+
+      --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+      --scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont,
+                   "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+                   "Microsoft YaHei", sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      transition: background 200ms, color 200ms;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+    .page-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+    }
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--foreground);
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 150ms;
+      font-family: inherit;
+    }
+    .theme-toggle:hover { background: var(--accent); }
+
+    .variants {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .variants { grid-template-columns: 1fr; }
+    }
+
+    .variant {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .variant-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--foreground);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-recommended {
+      display: inline-block;
+      padding: 2px 6px;
+      background: color-mix(in srgb, var(--foreground) 90%, transparent);
+      color: var(--background);
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 3px;
+      letter-spacing: 0.04em;
+    }
+    .variant-note {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.6;
+    }
+
+    /* ════════════════════════════════════════════════
+       Popover — replicates MentionPopover.tsx layout
+       ════════════════════════════════════════════════ */
+    .popover {
+      width: 380px;
+      background: var(--background);
+      border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08),
+                  0 1px 2px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    /* Scrollable popover — single outer scroll, sections stack inside */
+    .popover.popover-scroll {
+      max-height: 380px;
+      overflow: hidden auto;
+    }
+    /* Critical: prevent flex-column shrink — otherwise sections get squashed
+       to fit max-height instead of overflowing & scrolling. */
+    .popover.popover-scroll > * { flex-shrink: 0; }
+    /* Single-layer scroll: section-list keeps max-height limit but doesn't
+       show its own scrollbar; popover-scroll is the only scroll surface. */
+    .popover.popover-scroll .section-list { overflow: hidden; }
+    .popover-scroll::-webkit-scrollbar { width: 8px; }
+    .popover-scroll::-webkit-scrollbar-track { background: transparent; }
+    .popover-scroll::-webkit-scrollbar-thumb {
+      background-color: var(--scrollbar-thumb);
+      border-radius: 4px;
+      border: 2px solid var(--background);
+      background-clip: padding-box;
+    }
+    .popover-scroll::-webkit-scrollbar-thumb:hover {
+      background-color: var(--scrollbar-thumb-hover);
+    }
+    .popover-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    .popover-header {
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      user-select: none;
+    }
+    .header-query {
+      font-size: 12px;
+      color: color-mix(in srgb, var(--muted-foreground) 60%, transparent);
+      user-select: none;
+    }
+
+    /* ── Section ── */
+    .section {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .section + .section {
+      border-top: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+    }
+
+    .section-header {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 38px;
+    }
+    .section-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: color-mix(in srgb, var(--muted-foreground) 70%, transparent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ── Filter chips ── */
+    .filter-chips {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 7px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      background: color-mix(in srgb, var(--muted) 80%, transparent);
+      border: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.02em;
+      transition: background 120ms, color 120ms, border-color 120ms;
+      white-space: nowrap;
+    }
+    .filter-chip:hover:not(.active) {
+      background: var(--accent);
+      color: var(--foreground);
+      border-color: color-mix(in srgb, var(--foreground) 15%, transparent);
+    }
+    .filter-chip.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: transparent;
+    }
+
+    /* Header action button (➕) */
+    .header-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted-foreground);
+      border-radius: 4px;
+      transition: background 120ms, color 120ms;
+      flex-shrink: 0;
+    }
+    .header-action:hover {
+      background: var(--accent);
+      color: var(--foreground);
+    }
+    .header-action svg { width: 14px; height: 14px; }
+
+    /* Section list — default 2 rows (80px), or 4 rows (160px) when .tall */
+    .section-list {
+      max-height: 80px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .section-list.tall {
+      max-height: 160px;   /* 4 rows */
+    }
+    .section-list::-webkit-scrollbar { width: 8px; }
+    .section-list::-webkit-scrollbar-track { background: transparent; }
+    .section-list::-webkit-scrollbar-thumb {
+      background-color: var(--scrollbar-thumb);
+      border-radius: 4px;
+      border: 2px solid var(--background);
+      background-clip: padding-box;
+    }
+    .section-list::-webkit-scrollbar-thumb:hover {
+      background-color: var(--scrollbar-thumb-hover);
+    }
+    .section-list {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    /* Item — fixed 40px height for strict row math */
+    .item {
+      width: 100%;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      text-align: left;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: var(--foreground);
+      font-family: inherit;
+      transition: background 100ms;
+    }
+    .item:hover {
+      background: color-mix(in srgb, var(--accent) 50%, transparent);
+    }
+    .item.active {
+      background: var(--accent);
+      color: var(--accent-foreground);
+    }
+    .item-thumb {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      background: color-mix(in srgb, var(--muted) 80%, transparent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--muted-foreground);
+    }
+    .item-thumb svg { width: 14px; height: 14px; }
+    .item-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--foreground);
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .item-name.shrink-name {
+      flex: 0 1 auto;
+      max-width: 40%;
+    }
+    .item-meta {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="page-header">
+      <div class="page-title">Mention Popover · v4 · A 平铺 vs B 滚动框架 (380px)</div>
+      <button class="theme-toggle" id="theme-toggle" type="button">
+        <span id="theme-toggle-label">深色模式</span>
+      </button>
+    </div>
+
+    <div class="variants">
+      <!-- ══════════════════════════════════════════════════════
+           Variant A — 平铺（参考素材 / 文件 / 模型 各 2 行）
+           ══════════════════════════════════════════════════════ -->
+      <div class="variant">
+        <div class="variant-label">方案 A · 平铺</div>
+        <div class="variant-note">
+          按使用频次排序：<b>参考素材</b>（最高频）→ <b>文件</b>（中频）→ <b>模型</b>（低频任务配置）。
+          每段固定 2 行（80px），整体一目了然，无需滚动 popover。
+        </div>
+        <div class="popover" data-variant="A">
+          <div class="popover-header">
+            <span class="header-title">提及</span>
+            <span class="header-query">@</span>
+          </div>
+
+          <!-- Section 1: 参考素材 -->
+          <div class="section">
+            <div class="section-header">
+              <div class="section-header-left">
+                <span class="section-title">参考素材</span>
+              </div>
+            </div>
+            <div class="section-list">
+              <button type="button" class="item active">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name shrink-name">reference-banner.png</span>
+                <span class="item-meta">attachments/2026-05-14/reference-banner.png</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span>
+                <span class="item-name shrink-name">draft-clip-v2.mp4</span>
+                <span class="item-meta">attachments/2026-05-14/draft-clip-v2.mp4</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v12"/><path d="M4 5v6"/><path d="M12 5v6"/><path d="M2 7v2"/><path d="M6 4v8"/><path d="M10 4v8"/><path d="M14 7v2"/></svg></span>
+                <span class="item-name shrink-name">voiceover-take03.wav</span>
+                <span class="item-meta">attachments/2026-05-14/voiceover-take03.wav</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/><path d="M14 2v6h6"/></svg></span>
+                <span class="item-name shrink-name">brief-2026-Q2.pdf</span>
+                <span class="item-meta">attachments/2026-05-14/brief-2026-Q2.pdf</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 2: 文件 (chip = 全部 / 图片 / 视频 / 音频 / 文本 / 其他) -->
+          <div class="section">
+            <div class="section-header">
+              <div class="section-header-left">
+                <span class="section-title">文件</span>
+                <div class="filter-chips">
+                  <button type="button" class="filter-chip active">全部</button>
+                  <button type="button" class="filter-chip">图片</button>
+                  <button type="button" class="filter-chip">视频</button>
+                  <button type="button" class="filter-chip">音频</button>
+                  <button type="button" class="filter-chip">文本</button>
+                  <button type="button" class="filter-chip">其他</button>
+                </div>
+              </div>
+            </div>
+            <div class="section-list">
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name shrink-name">cover-frame-01.png</span>
+                <span class="item-meta">workspace/assets/cover-frame-01.png</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name shrink-name">storyboard-v3.jpg</span>
+                <span class="item-meta">workspace/assets/storyboard-v3.jpg</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg></span>
+                <span class="item-name shrink-name">script-draft.md</span>
+                <span class="item-meta">workspace/docs/script-draft.md</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name shrink-name">reference-pose.jpeg</span>
+                <span class="item-meta">workspace/assets/reference-pose.jpeg</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+                <span class="item-name shrink-name">project-archive.zip</span>
+                <span class="item-meta">workspace/archive/project-archive.zip</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 3: 模型 (挪到最下方) -->
+          <div class="section">
+            <div class="section-header">
+              <div class="section-header-left">
+                <span class="section-title">模型</span>
+                <div class="filter-chips">
+                  <button type="button" class="filter-chip active">图片</button>
+                  <button type="button" class="filter-chip">视频</button>
+                  <button type="button" class="filter-chip">音频</button>
+                </div>
+              </div>
+              <button type="button" class="header-action" aria-label="新增模型">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              </button>
+            </div>
+            <div class="section-list">
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name">香蕉2</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name">香蕉Pro</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name">Seedream 5.0 Lite</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name">Seedream 4.5</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════
+           Variant B — 滚动框架（参考素材 2 行 + 文件 4 行 + 模型藏底）
+           ══════════════════════════════════════════════════════ -->
+      <div class="variant">
+        <div class="variant-label">方案 B · 滚动框架 <span class="badge-recommended">推荐</span></div>
+        <div class="variant-note">
+          <b>参考素材 2 行</b>（80px）+ <b>文件 4 行</b>（160px，主战场）+ <b>模型藏底</b>（需滚到底才出现，低频）。
+          popover 整体限高 380px → 默认显示参考素材 + 文件完整，模型 header 微露出底部引导滚动。
+          相当于在 A 基础上把"文件主区放大 + 模型沉到水线下"，主次更分明。
+        </div>
+        <div class="popover popover-scroll" data-variant="B">
+          <div class="popover-header">
+            <span class="header-title">提及</span>
+            <span class="header-query">@</span>
+          </div>
+
+          <!-- Section 1: 参考素材 (2 行) -->
+          <div class="section">
+            <div class="section-header">
+              <div class="section-header-left">
+                <span class="section-title">参考素材</span>
+              </div>
+            </div>
+            <div class="section-list">
+              <button type="button" class="item active">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name shrink-name">reference-banner.png</span>
+                <span class="item-meta">attachments/2026-05-14/reference-banner.png</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span>
+                <span class="item-name shrink-name">draft-clip-v2.mp4</span>
+                <span class="item-meta">attachments/2026-05-14/draft-clip-v2.mp4</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v12"/><path d="M4 5v6"/><path d="M12 5v6"/><path d="M2 7v2"/><path d="M6 4v8"/><path d="M10 4v8"/><path d="M14 7v2"/></svg></span>
+                <span class="item-name shrink-name">voiceover-take03.wav</span>
+                <span class="item-meta">attachments/2026-05-14/voiceover-take03.wav</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/><path d="M14 2v6h6"/></svg></span>
+                <span class="item-name shrink-name">brief-2026-Q2.pdf</span>
+                <span class="item-meta">attachments/2026-05-14/brief-2026-Q2.pdf</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 2: 文件 (4 行 = 160px, chip 全部/图片/视频/音频/文本/其他) -->
+          <div class="section">
+            <div class="section-header">
+              <div class="section-header-left">
+                <span class="section-title">文件</span>
+                <div class="filter-chips">
+                  <button type="button" class="filter-chip active">全部</button>
+                  <button type="button" class="filter-chip">图片</button>
+                  <button type="button" class="filter-chip">视频</button>
+                  <button type="button" class="filter-chip">音频</button>
+                  <button type="button" class="filter-chip">文本</button>
+                  <button type="button" class="filter-chip">其他</button>
+                </div>
+              </div>
+            </div>
+            <div class="section-list tall">
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name shrink-name">cover-frame-01.png</span>
+                <span class="item-meta">workspace/assets/cover-frame-01.png</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name shrink-name">storyboard-v3.jpg</span>
+                <span class="item-meta">workspace/assets/storyboard-v3.jpg</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg></span>
+                <span class="item-name shrink-name">script-draft.md</span>
+                <span class="item-meta">workspace/docs/script-draft.md</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name shrink-name">reference-pose.jpeg</span>
+                <span class="item-meta">workspace/assets/reference-pose.jpeg</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></span>
+                <span class="item-name shrink-name">project-archive.zip</span>
+                <span class="item-meta">workspace/archive/project-archive.zip</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 3: 模型 (藏底，滚到才出现) -->
+          <div class="section">
+            <div class="section-header">
+              <div class="section-header-left">
+                <span class="section-title">模型</span>
+                <div class="filter-chips">
+                  <button type="button" class="filter-chip active">图片</button>
+                  <button type="button" class="filter-chip">视频</button>
+                  <button type="button" class="filter-chip">音频</button>
+                </div>
+              </div>
+              <button type="button" class="header-action" aria-label="新增模型">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              </button>
+            </div>
+            <div class="section-list">
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name">香蕉2</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name">香蕉Pro</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name">Seedream 5.0 Lite</span>
+              </button>
+              <button type="button" class="item">
+                <span class="item-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+                <span class="item-name">Seedream 4.5</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Theme toggle
+    const themeBtn = document.getElementById('theme-toggle');
+    const themeLabel = document.getElementById('theme-toggle-label');
+    const setTheme = (dark) => {
+      document.body.classList.toggle('dark', dark);
+      themeLabel.textContent = dark ? '浅色模式' : '深色模式';
+    };
+    setTheme(false);
+    themeBtn.addEventListener('click', () => setTheme(!document.body.classList.contains('dark')));
+
+    // Item active — click only (no mouseenter, to avoid Chromium a11y
+    // auto-scrollIntoView on overflow buttons)
+    document.querySelectorAll('.popover').forEach((pop) => {
+      pop.querySelectorAll('.item').forEach((it) => {
+        it.addEventListener('click', () => {
+          pop.querySelectorAll('.item.active').forEach((a) => a.classList.remove('active'));
+          it.classList.add('active');
+        });
+      });
+
+      // Filter chips — single-select within each chip group
+      pop.querySelectorAll('.filter-chips').forEach((group) => {
+        const chips = group.querySelectorAll('.filter-chip');
+        chips.forEach((chip) => {
+          chip.addEventListener('click', (e) => {
+            e.stopPropagation();
+            chips.forEach((c) => c.classList.remove('active'));
+            chip.classList.add('active');
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

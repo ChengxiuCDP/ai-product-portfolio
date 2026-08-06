@@ -29,11 +29,13 @@ test("renders the capability-map homepage", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /让复杂 Agent/);
+  assert.match(html, /Agent 产品体验/);
+  assert.match(html, /能力地图/);
   assert.match(html, /Agent Harness 产品设计/);
   assert.match(html, /Agent 质量评测/);
   assert.match(html, /多模态内容创作/);
-  assert.match(html, /AI-Native 产品交付/);
+  assert.match(html, /AI-Native 产品迭代/);
+  assert.doesNotMatch(html, /从问题发现到质量闭环|每个项目都以产品判断和证据链展开|贯穿项目的方法/);
   assert.doesNotMatch(html, /gitlab|merge request|xaminim|user_id/i);
 });
 
@@ -43,6 +45,7 @@ test("renders every project narrative and the public resume", async () => {
       "/projects/agent-harness",
       /执行状态体验契约/,
       /从技术日志到任务进度/,
+      /信息降噪与可控性/,
       /主导 Agent-first 创作闭环、任务状态、过程反馈与失败恢复的产品方案/,
       /V1 · EVENT-ORIENTED/,
     ],
@@ -50,12 +53,14 @@ test("renders every project narrative and the public resume", async () => {
       "/projects/session-eval",
       /真实 Session 如何进入评测闭环/,
       /日均 1 万\+ 完整用户 Session/,
+      /用户意图被稳定兑现/,
+      /19 条 Check 各自只判断一个故障信号/,
       /结构化标注回流 Benchmark/,
     ],
     [
       "/projects/multimodal-creation",
       /可控、可编辑的创作路径/,
-      /按创作任务组织的能力矩阵/,
+      /多宫格分镜、全视角工坊、光影工作室、海螺 Agent/,
     ],
     [
       "/projects/ai-native-delivery",
@@ -155,13 +160,12 @@ test("renders every project narrative and the public resume", async () => {
       assert.doesNotMatch(html, /主导体验定义/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       for (const chapter of [
-        "01｜复杂创作为什么需要 Harness",
-        "02｜用户如何理解执行过程",
-        "03｜按任务语义组织状态",
-        "04｜Plan／Ask／Confirm／Error 如何打断与恢复",
-        "05｜状态契约如何保持稳定",
-        "06｜反馈如何回到体验迭代",
-        "07｜结果与责任边界",
+        "01｜用户为什么会迷失",
+        "02｜信息降噪与可控性",
+        "03｜失败、取消与恢复",
+        "04｜画布上下文如何回流",
+        "05｜反馈如何回到体验迭代",
+        "06｜结果与责任边界",
       ]) {
         assert.equal(
           (html.match(new RegExp(`<h2>${chapter}</h2>`, "g")) ?? []).length,
@@ -195,6 +199,20 @@ test("renders every project narrative and the public resume", async () => {
       assert.match(html, /AI-Native 六步交付流程/, path);
       assert.match(html, /工具箱/, path);
       assert.match(html, /AI-Native 四层架构/, path);
+      assert.match(html, /项目级 AI 协作体系/, path);
+      assert.match(html, /项目规则/, path);
+      assert.match(html, /MCP Tool/, path);
+      assert.match(html, /把复杂消息流重组为用户可理解的执行过程/, path);
+      for (const prototype of [
+        "/evidence/ai-native/cases/chat-message-redesign.html",
+        "/evidence/ai-native/cases/mode-selector-v2.html",
+        "/evidence/ai-native/cases/mention-popover-redesign.html",
+      ]) {
+        assert.match(html, new RegExp(`src="${prototype.replaceAll("/", "\\/")}"`), prototype);
+        const source = await readFile(new URL(`../public${prototype}`, import.meta.url), "utf8");
+        assert.match(source, /<title>/, prototype);
+      }
+      assert.doesNotMatch(html, /可运行原型与边界状态截图位置|REAL SCREENSHOT/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       for (const chapter of [
         "01｜为什么需要可运行验证",
@@ -202,8 +220,7 @@ test("renders every project narrative and the public resume", async () => {
         "03｜如何把模糊输入变成工程问题",
         "04｜可运行原型如何验证判断",
         "05｜AI 协作如何受约束",
-        "06｜Review／Gate 如何守住边界",
-        "07｜结果与责任边界",
+        "06｜结果",
       ]) {
         assert.equal(
           (html.match(new RegExp(`<h2>${chapter}</h2>`, "g")) ?? []).length,
@@ -215,6 +232,14 @@ test("renders every project narrative and the public resume", async () => {
     if (path === "/projects/multimodal-creation") {
       assert.doesNotMatch(html, /RECITYGEN|NeurIPS|SAM/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
+      assert.match(html, /多模态内容创作/, path);
+      assert.match(html, /multimodal-hailuo-tools\.png/, path);
+      assert.match(html, /multimodal-hub-canvas\.png/, path);
+      assert.match(html, /多宫格分镜/, path);
+      assert.match(html, /海螺 Agent/, path);
+      assert.match(html, /创作音乐/, path);
+      assert.doesNotMatch(html, /这不是把两个产品混成一个项目|海螺 AI × MiniMax Hub|Agent、Canvas、资产引用与持续创作上下文|20\+ 款生成式模型 API 在产品层/, path);
+      assert.doesNotMatch(html, /INPUT 输入素材|EDIT 局部编辑|COMPOSE 资产编排/, path);
       for (const chapter of [
         "01｜为什么模型能力需要产品化",
         "02｜模型能力如何变成创作路径",
