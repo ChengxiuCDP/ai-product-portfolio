@@ -68,7 +68,7 @@ a {
 
 .wordmark {
   font: 800 18px/1 var(--mono);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.01em;
 }
 
 .wordmark span {
@@ -102,7 +102,7 @@ a {
 
 .hero {
   min-height: 360px;
-  padding: 28px 0 36px;
+  padding: 28px 0 40px;
   display: grid;
   grid-template-rows: auto 1fr auto;
 }
@@ -112,7 +112,7 @@ a {
   align-items: center;
   gap: 10px;
   font: 600 11px/1 var(--mono);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
 }
 
 .status-dot {
@@ -125,10 +125,10 @@ a {
 
 .hero h1 {
   align-self: center;
-  margin: 24px 0 30px;
+  margin: 24px 0 32px;
   max-width: 1200px;
-  font: 700 48px / 0.88 var(--sans);
-  letter-spacing: -0.075em;
+  font: 700 clamp(38px, 5vw, 48px) / 1 var(--sans);
+  letter-spacing: -0.06em;
 }
 
 .hero h1 em {
@@ -150,7 +150,7 @@ a {
   max-width: 650px;
   font-size: clamp(18px, 1.7vw, 25px);
   line-height: 1.45;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
 }
 
 .hero__bottom strong {
@@ -207,14 +207,14 @@ a {
 
 .section-heading {
   max-width: 760px;
-  margin-bottom: 46px;
+  margin-bottom: 48px;
 }
 
 .section-heading h2 {
   margin: 0 0 20px;
   font-size: clamp(40px, 5vw, 68px);
-  line-height: 0.95;
-  letter-spacing: -0.055em;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 .section-heading > p:last-child {
@@ -288,7 +288,7 @@ a {
 .map-center strong {
   margin: 10px 0;
   font-size: 32px;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.01em;
 }
 
 .map-center small {
@@ -328,7 +328,7 @@ a {
   display: block;
   margin-bottom: 12px;
   font-size: 22px;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
 }
 
 .map-node small {
@@ -371,7 +371,7 @@ a {
 
 .capability-ledger > div {
   min-width: 0;
-  padding: 26px;
+  padding: 28px;
   border-right: 1px solid var(--ink);
 }
 
@@ -391,7 +391,7 @@ a {
 }
 
 .tag {
-  padding: 7px 9px;
+  padding: 8px 10px;
   border: 1px solid currentColor;
   border-radius: 99px;
   font: 600 10px/1 var(--mono);
@@ -412,7 +412,7 @@ a {
 .project-card {
   position: relative;
   min-height: 400px;
-  padding: 30px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -441,7 +441,7 @@ a {
   margin: 0;
   font-size: 28px;
   line-height: 1.5;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
 }
 
 .project-card > p {
@@ -473,7 +473,7 @@ a {
 }
 
 .experience-list article {
-  padding: 30px 0;
+  padding: 32px 0;
   display: grid;
   grid-template-columns: 180px minmax(260px, 1fr) 1.3fr;
   gap: 30px;
@@ -486,7 +486,7 @@ a {
 }
 
 .experience-list h3 {
-  margin: 0 0 7px;
+  margin: 0 0 8px;
   font-size: 19px;
 }
 
@@ -498,7 +498,7 @@ a {
 
 .text-link {
   display: inline-block;
-  margin-top: 38px;
+  margin-top: 40px;
   font: 700 12px/1 var(--mono);
 }
 
@@ -515,9 +515,9 @@ a {
 
 .closing blockquote {
   max-width: 1100px;
-  margin: 35px 0 55px;
+  margin: 32px 0 55px;
   font: 400 clamp(34px, 5vw, 70px) / 1.2 var(--serif);
-  letter-spacing: -0.04em;
+  letter-spacing: 0;
 }
 
 .site-footer {
@@ -554,10 +554,10 @@ a {
 }
 
 .case-hero__title h1 {
-  margin: 0 0 34px;
+  margin: 0 0 32px;
   font-size: clamp(62px, 8vw, 118px);
-  line-height: 0.88;
-  letter-spacing: -0.07em;
+  line-height: 1;
+  letter-spacing: -0.06em;
 }
 
 .case-hero__title h1 span {
@@ -658,7 +658,7 @@ a {
 }
 
 .case-body aside li {
-  padding: 9px 0;
+  padding: 10px 0;
   color: var(--muted);
   font-size: 12px;
 }
@@ -685,11 +685,11 @@ a {
 }
 
 .unified-narrative > .evidence-section + .evidence-section {
-  padding-top: 84px;
+  padding-top: 80px;
 }
 
 .unified-narrative__lead {
-  margin: 58px 0 32px;
+  margin: 60px 0 32px;
   scroll-margin-top: 30px;
 }
 
@@ -708,12 +708,12 @@ a {
   margin: 0 0 18px;
   color: #34362f;
   font-size: 18px;
-  line-height: 1.8;
+  line-height: 1.65;
 }
 
 .collaboration-layers,
 .prototype-case-showcase {
-  margin: 0 0 84px;
+  margin: 0 0 80px;
 }
 
 .collaboration-layers {
@@ -758,7 +758,7 @@ a {
 
 .collaboration-layers__grid article {
   min-height: 150px;
-  padding: 22px;
+  padding: 24px;
   border-right: 1px solid var(--ink);
 }
 
@@ -772,9 +772,9 @@ a {
 }
 
 .collaboration-layers__grid h3 {
-  margin: 26px 0 8px;
+  margin: 28px 0 8px;
   font-size: 19px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
 }
 
 .collaboration-layers__grid p,
@@ -814,7 +814,7 @@ a {
 }
 
 .unified-narrative .decision-compare {
-  margin-bottom: 30px;
+  margin-bottom: 32px;
 }
 
 .case-sections section {
@@ -823,7 +823,7 @@ a {
 }
 
 .case-sections h2 {
-  margin: 0 0 30px;
+  margin: 0 0 32px;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--ink);
   font-size: clamp(28px, 3vw, 44px);
@@ -834,7 +834,7 @@ a {
   margin: 0 0 20px;
   color: #34362f;
   font-size: 18px;
-  line-height: 1.85;
+  line-height: 1.65;
 }
 
 .next-project {
@@ -843,7 +843,7 @@ a {
 }
 
 .next-project > p {
-  font: 700 10px/1 var(--mono);
+  font: 700 11px/1 var(--mono);
   color: var(--blue);
 }
 
@@ -854,7 +854,7 @@ a {
   gap: 30px;
   font-size: clamp(30px, 5vw, 70px);
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.01em;
 }
 
 .next-project a:hover span,
@@ -1150,17 +1150,17 @@ a {
 
 .not-found h1 {
   max-width: 700px;
-  margin: 20px 0 50px;
+  margin: 20px 0 48px;
   font-size: clamp(54px, 9vw, 120px);
-  line-height: 0.9;
-  letter-spacing: -0.07em;
+  line-height: 1;
+  letter-spacing: -0.06em;
 }
 
 /* Evidence-led case studies */
 
 .status-chip {
   width: fit-content;
-  padding: 5px 8px;
+  padding: 6px 8px;
   border: 1px solid currentColor;
   border-radius: 99px;
   font: 700 9px/1 var(--mono);
@@ -1196,7 +1196,7 @@ a {
 
 .decision-compare article {
   min-height: 280px;
-  padding: 30px;
+  padding: 32px;
   border: 1px solid var(--ink);
 }
 
@@ -1211,10 +1211,10 @@ a {
 }
 
 .decision-compare article h3 {
-  margin: 56px 0 0;
+  margin: 60px 0 0;
   font-size: clamp(24px, 2.7vw, 40px);
   line-height: 1.2;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.01em;
 }
 
 .case-study--multimodal-creation .decision-compare article h3 {
@@ -1298,10 +1298,10 @@ a {
 
 .evidence-section > h2 {
   max-width: 1000px;
-  margin: 25px 0 50px;
-  font-size: clamp(38px, 5vw, 76px);
-  line-height: 0.98;
-  letter-spacing: -0.055em;
+  margin: 24px 0 48px;
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.35;
+  letter-spacing: -0.04em;
 }
 
 .evidence-gallery {
@@ -1311,7 +1311,7 @@ a {
 
 .evidence-flow + .evidence-gallery,
 .evidence-gallery + .capability-matrix {
-  margin-top: 42px;
+  margin-top: 40px;
 }
 
 .evidence-gallery--compare {
@@ -1369,7 +1369,7 @@ a {
 }
 
 .evidence-gallery figcaption {
-  padding: 14px 0 25px;
+  padding: 14px 0 24px;
 }
 
 .evidence-gallery figcaption strong,
@@ -1382,7 +1382,7 @@ a {
 }
 
 .evidence-gallery figcaption small {
-  margin-top: 7px;
+  margin-top: 8px;
   color: var(--muted);
   font: 500 9px/1.5 var(--mono);
 }
@@ -1441,7 +1441,7 @@ a {
 }
 
 .annotation-strip span {
-  margin-bottom: 35px;
+  margin-bottom: 32px;
   color: var(--blue);
   font: 700 10px/1 var(--mono);
 }
@@ -1472,9 +1472,9 @@ a {
 }
 
 .architecture-shift h3 {
-  margin: 22px 0 28px;
+  margin: 24px 0 28px;
   font-size: 30px;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.01em;
 }
 
 .architecture-shift article > p:last-child {
@@ -1493,7 +1493,7 @@ a {
 }
 
 .architecture-stack span {
-  padding: 13px 15px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
   background: white;
   font: 700 10px/1 var(--mono);
@@ -1531,7 +1531,7 @@ a {
 }
 
 .ownership-banner {
-  padding: 22px 26px;
+  padding: 24px 28px;
   display: grid;
   grid-template-columns: 170px 1fr;
   gap: 28px;
@@ -1551,7 +1551,7 @@ a {
 }
 
 .harness-anatomy {
-  margin-top: 30px;
+  margin-top: 32px;
   border: 1px solid var(--ink);
 }
 
@@ -1636,19 +1636,19 @@ a {
 }
 
 .state-visual--subagent i:nth-child(2) {
-  margin-left: 35px;
+  margin-left: 32px;
 }
 
 .harness-state h3 {
-  margin: 15px 0 24px;
+  margin: 16px 0 24px;
   font-size: 36px;
   line-height: 1.1;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.01em;
 }
 
 .harness-state strong {
   display: inline-block;
-  padding: 7px 10px;
+  padding: 8px 10px;
   background: var(--acid);
   font: 700 11px/1 var(--mono);
 }
@@ -1656,11 +1656,11 @@ a {
 .harness-state > div:last-child > p:last-child {
   margin: 28px 0 0;
   color: var(--muted);
-  line-height: 1.7;
+  line-height: 1.65;
 }
 
 .matrix-wrap {
-  margin-top: 30px;
+  margin-top: 32px;
   overflow-x: auto;
 }
 
@@ -1712,7 +1712,7 @@ a {
 .evidence-flow__step article {
   min-width: 150px;
   min-height: 150px;
-  padding: 22px;
+  padding: 24px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1739,8 +1739,8 @@ a {
 .eval-loop-diagram {
   display: grid;
   gap: 18px;
-  margin-top: 34px;
-  padding: 22px;
+  margin-top: 32px;
+  padding: 24px;
   border: 1px solid var(--ink);
   background: var(--paper-soft);
 }
@@ -1811,7 +1811,7 @@ a {
 }
 
 .screenshot-evidence {
-  margin-top: 34px;
+  margin-top: 32px;
 }
 
 .screenshot-evidence__switcher {
@@ -1916,9 +1916,9 @@ a {
   display: flex;
   justify-content: space-between;
   gap: 14px;
-  padding-top: 9px;
+  padding-top: 10px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1967,7 +1967,7 @@ a {
 }
 
 .screenshot-evidence__supporting strong {
-  margin-top: 9px;
+  margin-top: 10px;
   font-size: 13px;
 }
 
@@ -1975,8 +1975,8 @@ a {
   margin: 4px 0 10px;
   min-height: 32px;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .screenshot-evidence__index {
@@ -1987,7 +1987,7 @@ a {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 13px 0 11px;
+  padding: 14px 0 12px;
   border-bottom: 1px solid var(--ink);
 }
 
@@ -2000,7 +2000,7 @@ a {
   display: grid;
   grid-template-columns: 28px 1fr;
   gap: 10px;
-  padding: 15px 8px 15px 0;
+  padding: 16px 8px 16px 0;
   border: 0;
   border-bottom: 1px solid var(--line);
   background: transparent;
@@ -2042,7 +2042,7 @@ a {
 }
 
 .screenshot-evidence__focus-list small {
-  margin-top: 5px;
+  margin-top: 6px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
@@ -2053,13 +2053,13 @@ a {
 }
 
 .screenshot-evidence__focus-list em {
-  margin-top: 7px;
+  margin-top: 8px;
   font-style: normal;
 }
 
 .screenshot-evidence__selected {
   margin-top: 16px;
-  padding: 15px;
+  padding: 16px;
   border: 1px solid var(--ink);
   background: var(--paper-soft);
 }
@@ -2085,7 +2085,7 @@ a {
 
 .boundary-note {
   margin-top: 24px;
-  padding: 25px;
+  padding: 24px;
   display: grid;
   grid-template-columns: 180px 1fr;
   gap: 30px;
@@ -2308,7 +2308,7 @@ a {
 
 .capability-matrix article {
   min-height: 220px;
-  padding: 25px;
+  padding: 24px;
   border-right: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
 }
@@ -2319,7 +2319,7 @@ a {
 }
 
 .capability-matrix h3 {
-  margin: 45px 0 12px;
+  margin: 48px 0 12px;
   font-size: 24px;
 }
 
@@ -2387,13 +2387,13 @@ a {
 
 .delivery-browser__detail {
   min-height: 620px;
-  padding: 42px;
+  padding: 40px;
 }
 
 .delivery-browser__detail h3 {
   margin: 18px 0 10px;
   font-size: 48px;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.01em;
 }
 
 .delivery-browser__detail > p:not(.eyebrow) {
@@ -2402,11 +2402,11 @@ a {
 }
 
 .delivery-browser__detail dl {
-  margin: 38px 0 0;
+  margin: 40px 0 0;
 }
 
 .delivery-browser__detail dl > div {
-  padding: 15px 0;
+  padding: 16px 0;
   display: grid;
   grid-template-columns: 130px 1fr;
   border-top: 1px solid var(--line);
@@ -2429,7 +2429,7 @@ a {
 }
 
 .toolbox-browser {
-  margin-bottom: 30px;
+  margin-bottom: 32px;
   border: 1px solid var(--ink);
 }
 
@@ -2440,7 +2440,7 @@ a {
 }
 
 .toolbox-browser__tabs button {
-  padding: 15px 10px;
+  padding: 16px 10px;
   border: 0;
   border-right: 1px solid var(--ink);
   background: var(--paper-soft);
@@ -2478,7 +2478,7 @@ a {
 }
 
 .toolbox-browser__cards h3 {
-  margin: 45px 0 12px;
+  margin: 48px 0 12px;
   font-size: 22px;
 }
 
@@ -2489,7 +2489,7 @@ a {
 }
 
 .architecture-browser {
-  margin-bottom: 30px;
+  margin-bottom: 32px;
   display: grid;
   grid-template-columns: 260px 1fr;
   border: 1px solid var(--ink);
@@ -2532,16 +2532,16 @@ a {
 
 .architecture-browser > article {
   min-height: 330px;
-  padding: 42px;
+  padding: 40px;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
 .architecture-browser > article h3 {
-  margin: 16px 0 25px;
+  margin: 16px 0 24px;
   font-size: 42px;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.01em;
 }
 
 .architecture-browser > article strong {
@@ -2591,7 +2591,7 @@ a {
   inset: 50% auto auto 50%;
   width: 220px;
   height: 220px;
-  padding: 30px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2676,7 +2676,7 @@ a {
 
 .artifact-triptych article {
   min-height: 250px;
-  padding: 25px;
+  padding: 24px;
   border-right: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
 }
@@ -2698,7 +2698,7 @@ a {
 }
 
 .decision-gates {
-  margin-bottom: 30px;
+  margin-bottom: 32px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   border-top: 1px solid var(--ink);
@@ -2719,7 +2719,7 @@ a {
 }
 
 .decision-gates h3 {
-  margin: 26px 0 10px;
+  margin: 28px 0 10px;
   font-size: 19px;
 }
 
@@ -2744,7 +2744,7 @@ a {
   border-right: 0;
   border-bottom: 1px solid var(--ink);
   text-align: left;
-  padding-left: 22px;
+  padding-left: 24px;
 }
 
 .task-router > div button:last-child {
@@ -2753,13 +2753,13 @@ a {
 
 .task-router > article {
   min-height: 310px;
-  padding: 30px;
+  padding: 32px;
 }
 
 .task-router > article h3 {
-  margin: 16px 0 30px;
+  margin: 16px 0 32px;
   font-size: 42px;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.01em;
 }
 
 .task-router dl {
@@ -2767,7 +2767,7 @@ a {
 }
 
 .task-router dl > div {
-  padding: 17px 0;
+  padding: 18px 0;
   display: grid;
   grid-template-columns: 120px 1fr;
   border-top: 1px solid var(--line);
@@ -2805,7 +2805,7 @@ a {
 .external-proof span {
   font-size: clamp(38px, 5vw, 70px);
   font-weight: 700;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.04em;
 }
 
 .external-proof p {
@@ -2824,8 +2824,7 @@ a {
   }
 
   .hero h1 {
-    margin: 30px 0;
-    font-size: 48px;
+    margin: 32px 0;
   }
 
   .hero__bottom {
@@ -2856,7 +2855,7 @@ a {
   }
 
   .capability-mobile a {
-    padding: 26px;
+    padding: 28px;
     display: grid;
     grid-template-columns: 46px 1fr;
     gap: 14px;
@@ -3024,7 +3023,7 @@ a {
 
   .screenshot-evidence__switcher button span {
     display: block;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
   }
 
   .screenshot-evidence__image-wrap {
@@ -3061,8 +3060,7 @@ a {
   }
 
   .hero h1 {
-    margin: 26px 0;
-    font-size: 48px;
+    margin: 28px 0;
   }
 
   .hero__bottom > p {
@@ -3108,7 +3106,7 @@ a {
   }
 
   .site-footer {
-    padding: 30px 0;
+    padding: 32px 0;
     display: grid;
   }
 
@@ -3201,7 +3199,7 @@ a {
   }
 
   .harness-state {
-    padding: 25px;
+    padding: 24px;
     gap: 35px;
   }
 
