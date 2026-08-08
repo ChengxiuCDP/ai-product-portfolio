@@ -711,6 +711,7 @@ a {
   margin: 0 0 24px;
   padding-bottom: 0;
   font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.35;
   letter-spacing: -0.04em;
 }
 
@@ -837,6 +838,7 @@ a {
   padding-bottom: 18px;
   border-bottom: 1px solid var(--ink);
   font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.35;
   letter-spacing: -0.04em;
 }
 
