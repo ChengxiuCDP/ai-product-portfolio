@@ -1,9 +1,11 @@
-# 个人项目网站持续开发 Spec
+# 历史记录：个人项目网站持续开发 Spec
+
+> 历史记录，不作为当前开发规范。当前规范见 `AGENTS.md`、`PROJECT-SITE-BRIEF.md` 和 `EVIDENCE-INTERACTION-CONTRACT.md`。
 
 > 状态：持续维护  
-> 最近更新：2026-07-28（统一叙事重构进入 Session‑Eval 单页验收）
-> 验收环境：基线 `http://localhost:3000`；重构预览 `http://localhost:3001`
-> 范围：四个项目详情页；首页与简历本阶段保持不变  
+> 最近更新：2026-08-03（简历基线已合入；Session‑Eval 进入内容与证据叙事重审）
+> 验收环境：当前分支统一使用 `http://localhost:3000`；旧的 3000/3001 基线映射已废弃
+> 范围：四个项目详情页与全站验收；简历内容另由 `content/尹承修_新版简历.md` 维护
 > 发布约束：仅本地开发与验收，未经本人确认不部署、不公开
 
 ## 1. 目的
@@ -47,7 +49,7 @@
 | 项目 | 当前已有 | 主要缺口 | 当前判断 |
 |---|---|---|---|
 | Agent Harness | before/after 截图、状态解剖、折叠/打断矩阵、反馈闭环 | 架构演进、真实问题诊断、交互取舍及状态边界缺乏原型级证据 | 结构成立，证据深度不足 |
-| Session‑Eval | 旧/新评分切换、Check 浏览器、校准演示 | 5 维 19 Check 的完整浏览、Evidence/Judge/Derive 细节、流量闭环、目标态边界均被简化 | 低于原 HTML 保真度，需优先重做 |
+| Session‑Eval | 旧/新评分切换、Check 浏览器、校准演示 | 页面仍偏“评分方法重构”，尚未完整呈现真实用户数据回流、业务负责人自助检索／回放与多模态创作现场 | 内容与证据叙事待重审；见 `SESSION-EVAL-REBUILD-HANDOFF.md` |
 | 多模态内容创作 | 工作区截图、Canvas 局部图、创作路径、能力矩阵、恢复案例 | Canvas/Story Workbench 的可操作性、图像生成交互、资产上下文与控制方式缺少直接证据 | 当前更像说明文，不足以证明产品能力 |
 | AI‑Native 产品交付 | 交付流程、共享上下文、任务路由 | 完整工作流、PM 决策闸门、四层架构和案例三联证据不足 | 方法论存在，但缺乏可运行/可视化证据 |
 
@@ -140,6 +142,8 @@ Ask、Mode、Mention、Sketch 与反馈类原型已被人工归入 `纯UI过程�
 - `mvs_69b516b1__feedback_panel_demo.html`
 
 ### 4.2 Session‑Eval
+
+本项目下一阶段由 [`SESSION-EVAL-REBUILD-HANDOFF.md`](./SESSION-EVAL-REBUILD-HANDOFF.md) 单独接力。新对话必须先完成事实、叙事与交互差异审计，再修改页面；不可沿用下方“已验收”历史记录直接继续局部打磨。
 
 | 文件 | 可能证明的内容 | 最终方式 | 审阅状态 |
 |---|---|---|---|
@@ -243,7 +247,7 @@ Ask、Mode、Mention、Sketch 与反馈类原型已被人工归入 `纯UI过程�
 - [x] 本人建立 `handoff_html_2026-07-22` 分类目录
 - [ ] 为批准保留交互的素材建立站点专用脱敏副本与来源记录
 
-### Milestone B：Session‑Eval 高保真恢复
+### Milestone B：Session‑Eval 旧版高保真恢复（历史实现）
 
 - [x] 以 `session-eval-product-story.html` 为基线完成结构/交互差异核对
 - [x] 实现完整 5 维 19 Check 浏览器
@@ -253,7 +257,14 @@ Ask、Mode、Mention、Sketch 与反馈类原型已被人工归入 `纯UI过程�
 - [x] 清楚分隔已落地能力与目标态
 - [x] 将评测对象与五项产品能力沉淀补回原生页面
 - [x] 将交互证据嵌入七段 Product Narrative，移除独立 Evidence Map 与重复 Key Decision 层
-- [x] 本人完成新版交互验收
+- [x] 历史版本完成交互验收
+
+### Milestone B2：Session‑Eval 内容与证据叙事重审（当前）
+
+- [ ] 以项目总结、简历定稿和现页面完成事实／叙事／交互差异表
+- [ ] 确认“Benchmark + 线上 Session”双轨评测主线及个人归因边界
+- [ ] 补足业务负责人自助检索、完整多模态回放与结构化资产回归的产品价值
+- [ ] 经本人确认后再重构页面文案、证据模块与交互
 
 ### Milestone C：AI‑Native 高保真重构
 
@@ -292,14 +303,14 @@ Ask、Mode、Mention、Sketch 与反馈类原型已被人工归入 `纯UI过程�
 
 | ID | 工作流 | 来源/对象 | Human Review | 开发状态 | 本地 QA | 下一步 |
 |---|---|---|---|---|---|---|
-| S-01 | Session‑Eval | `session-eval-product-story.html` | 已批准：公开、已上线、保留交互 | 统一七段叙事完成（`a245f08`） | lint、build、路由与浏览器交互通过；本人已验收 | 保持冻结，随全站回归 |
+| S-01 | Session‑Eval | 项目总结、简历定稿、`session-eval-product-story.html` | 已批准：公开、已上线、个人主线 | 历史七段叙事实现存在；当前进入内容与证据叙事重审 | 历史 lint、build、路由与交互通过；需重新进行内容验收 | 按 `SESSION-EVAL-REBUILD-HANDOFF.md` 先审计后重构 |
 | H-01 | Agent Harness | `Agent Harness/` 核心材料 | 已批准：公开、联合推动、仅作依据 | 统一七段叙事完成（`9c1c338`） | lint、build、路由、ASK 状态与归因扫描通过 | 本人验收页面节奏 |
 | M-01 | 多模态 | 当前已上线截图 | 已批准：公开、已上线 | 统一七段叙事完成（`9f9de0a`） | lint、build、路由、图片放大与边界扫描通过 | 后续独立选择更多最新截图并脱敏 |
 | M-02 | 多模态 | 旧 Story/Chat HTML | 已批准：仅作依据 | 不接入 | — | 不再复刻旧 UI |
 | A-01 | AI‑Native | `agent-workflow-overview.html` | 已批准：公开、已上线、保留交互 | 统一七段叙事完成（`4c1bcc7`） | lint、build、路由、任务路由、六步流程与架构切换通过 | 本人验收页面节奏 |
 | SITE-01 | 共用能力 | 图片直连与放大 | 不需要 | 已修复优化器错误 | 已通过直链检查 | 后续回归 |
 | SITE-02 | 共用导航 | 项目页与简历页右上角 | 不需要 | 已增加“返回主页”入口 | 前端重启后验证通过 | 本人本地验收 |
-| SITE-03 | 版本治理 | Git / GitHub 私库 | 不需要 | 基线 `8567e7b`、标签 `portfolio-evidence-v1`、`main` 与 `refactor/unified-narrative` 已推送私库 | GitHub OAuth 具备 `repo` 权限；主分支仍保持基线 | 通过 Draft PR 审阅，未经四页最终验收不合并 |
+| SITE-03 | 版本治理 | Git / GitHub 私库 | 不需要 | `main` 已 fast-forward 至简历页首与当前叙事基线；后续内容继续在 `refactor/unified-narrative` 维护 | 本地 `main` 与当前分支在同一基线 | 每个单项目重构完成后再合入 `main` |
 | SITE-04 | 项目边界 | MiniMax 多模态 / RECITYGEN | 不需要 | 已从多模态页移除 RECITYGEN、NeurIPS 与 SAM（`4159526`）；简历独立项目保留 | lint、build、路由与边界断言通过 | 随统一叙事迁移继续回归 |
 
 状态词统一使用：`待审阅 / 待本人确认 / 已批准 / 已脱敏 / 开发中 / 待验收 / 已验收 / 排除`。
@@ -346,6 +357,7 @@ Ask、Mode、Mention、Sketch 与反馈类原型已被人工归入 `纯UI过程�
 | 2026-07-28 | 四页共用 NarrativeShell 与单一项目分发入口 | 删除旧 Evidence Map 和重复正文渲染路径，避免结构再次分叉 |
 | 2026-07-28 | AI‑Native、Agent Harness、多模态按独立提交完成迁移 | 保持每页可单独回滚，并让最终验收能够定位具体变化 |
 | 2026-07-28 | GitHub OAuth 权限修复并完成私库备份 | `main`、基线标签和重构分支均已推送；后续通过 Draft PR 审阅，不直接合并 |
+| 2026-08-03 | Session‑Eval 从“已验收／冻结”转为内容与证据叙事重审 | 当前页面未完整承接项目总结和简历定稿中的真实用户数据、业务自助检索与多模态回放价值；先审计再重构 |
 
 ## 10. 更新规则
 
