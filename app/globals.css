@@ -9,9 +9,19 @@
   --blue: #2447ff;
   --acid: #c7ff36;
   --coral: #ff6b4a;
-  --mono: "SFMono-Regular", "SF Mono", "Roboto Mono", ui-monospace, monospace;
-  --sans: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  --serif: Iowan Old Style, "Songti SC", STSong, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", "Roboto Mono", "Cascadia Mono", Consolas, monospace;
+  --sans: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --serif: "Iowan Old Style", "Songti SC", "Noto Serif SC", Georgia, serif;
+  --ink-soft: #34362f;
+  --tint-blue: #e6e9ff;
+  --tint-amber: #fff4d6;
+  --ink-amber: #785300;
+  --tint-red: #ffded7;
+  --ink-red: #9a2f1d;
+  --tint-green: #dcefc4;
+  --ink-green: #52671f;
+  --fill: rgba(22, 24, 19, 0.04);
+  --focus: rgba(199, 255, 54, 0.16);
 }
 
 * {
@@ -706,7 +716,7 @@ a {
 
 .unified-narrative__lead p:not(.eyebrow) {
   margin: 0 0 18px;
-  color: #34362f;
+  color: var(--ink-soft);
   font-size: 18px;
   line-height: 1.65;
 }
@@ -832,7 +842,7 @@ a {
 
 .case-sections p:not(.eyebrow) {
   margin: 0 0 20px;
-  color: #34362f;
+  color: var(--ink-soft);
   font-size: 18px;
   line-height: 1.65;
 }
@@ -1179,9 +1189,9 @@ a {
 }
 
 .status-chip--explore {
-  background: #fff4d6;
-  color: #8a5700;
-  border-color: #d8972a;
+  background: var(--tint-amber);
+  color: var(--ink-amber);
+  border-color: var(--ink-amber);
 }
 
 .evidence-section {
@@ -1229,14 +1239,14 @@ a {
       -45deg,
       transparent 0,
       transparent 12px,
-      rgba(22, 24, 19, 0.04) 12px,
-      rgba(22, 24, 19, 0.04) 13px
+      var(--fill) 12px,
+      var(--fill) 13px
     ),
     var(--paper-soft);
 }
 
 .decision-compare__chosen {
-  background: #edf2df;
+  background: var(--tint-green);
   color: var(--ink);
 }
 
@@ -1467,7 +1477,7 @@ a {
 }
 
 .architecture-shift > article:last-child {
-  background: #edf2df;
+  background: var(--tint-green);
   color: var(--ink);
 }
 
@@ -1501,14 +1511,14 @@ a {
 
 .architecture-stack--semantic span {
   border-color: #cbd3b8;
-  background: #f8faef;
+  background: var(--tint-green);
   color: var(--ink);
 }
 
 .architecture-stack--semantic span:nth-child(3),
 .architecture-stack--semantic span:last-child {
   border-color: #8fa34c;
-  color: #52671f;
+  color: var(--ink-green);
 }
 
 .architecture-shift__bridge {
@@ -1517,7 +1527,7 @@ a {
   gap: 18px;
   border-right: 1px solid var(--ink);
   border-left: 1px solid var(--ink);
-  background: #eaf1c7;
+  background: var(--tint-green);
   text-align: center;
 }
 
@@ -1537,7 +1547,7 @@ a {
   gap: 28px;
   border: 1px solid var(--ink);
   border-top: 0;
-  background: #e6e9ff;
+  background: var(--tint-blue);
 }
 
 .ownership-banner strong {
@@ -1686,12 +1696,12 @@ a {
 }
 
 .state-matrix .can-fold {
-  background: #e6f5d1;
+  background: var(--tint-green);
 }
 
 .state-matrix .must-break {
-  background: #ffe1da;
-  color: #8e2e1c;
+  background: var(--tint-red);
+  color: var(--ink-red);
   font-weight: 700;
 }
 
@@ -1902,7 +1912,7 @@ a {
   z-index: 1;
   display: block;
   border: 2px solid var(--blue);
-  background: rgba(199, 255, 54, .16);
+  background: var(--focus);
   opacity: 0;
   pointer-events: none;
   transition: opacity 160ms ease;
@@ -2090,7 +2100,7 @@ a {
   grid-template-columns: 180px 1fr;
   gap: 30px;
   border-left: 5px solid var(--blue);
-  background: #e6e9ff;
+  background: var(--tint-blue);
 }
 
 .boundary-note strong {
@@ -2285,18 +2295,18 @@ a {
 .severity {
   width: fit-content;
   padding: 4px 6px;
-  border-radius: 4px;
+  border-radius: 8px;
   font: 700 9px/1 var(--mono);
 }
 
 .severity--严重 {
-  background: #ffded7;
-  color: #9a2f1d;
+  background: var(--tint-red);
+  color: var(--ink-red);
 }
 
 .severity--次要 {
-  background: #fff0bd;
-  color: #785300;
+  background: var(--tint-amber);
+  color: var(--ink-amber);
 }
 
 .capability-matrix {
@@ -2559,8 +2569,8 @@ a {
   min-height: 620px;
   border: 1px solid var(--ink);
   background:
-    linear-gradient(rgba(22, 24, 19, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(22, 24, 19, 0.04) 1px, transparent 1px),
+    linear-gradient(var(--fill) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fill) 1px, transparent 1px),
     var(--paper-soft);
   background-size: 28px 28px;
 }
