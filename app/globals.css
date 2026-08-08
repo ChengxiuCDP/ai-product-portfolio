@@ -1959,11 +1959,12 @@ a {
 
 .eval-loop-diagram > section {
   display: grid;
-  grid-template-columns: 150px 1fr;
+  grid-template-columns: 150px minmax(0, 1fr);
   gap: 18px;
   align-items: start;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--line);
+  min-width: 0;
 }
 
 .eval-loop-diagram > section:last-child {
@@ -2001,8 +2002,10 @@ a {
 }
 
 .eval-loop-diagram article strong {
+  min-width: 0;
   font-size: 15px;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .eval-loop-diagram i {
