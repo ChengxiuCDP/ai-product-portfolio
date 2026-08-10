@@ -14,6 +14,7 @@ export type EvidenceGroup = {
     src: string;
     alt: string;
     caption: string;
+    source: string;
     redaction: string;
   }[];
 };
@@ -92,7 +93,7 @@ export const projects: Project[] = [
     period: "2026",
     role: "AI 产品经理｜主导 Agent 体验语义与关键交互",
     summary:
-      "让复杂多模态创作 Agent 的任务过程可理解、可控制、可持续恢复。",
+      "把多模态 Agent 的底层执行变成用户可理解、可介入、可恢复的创作过程。",
     capabilities: [
       "Agent Harness",
       "Planning",
@@ -122,15 +123,17 @@ export const projects: Project[] = [
         status: "已上线",
         assets: [
           {
-            src: "/evidence/harness-before.png",
+            src: "/evidence/harness-before.webp",
             alt: "旧版对话中英文工具名和重复 Canvas 更新记录混杂在正文之间",
             caption: "Before｜工具名、Thinking 和重复更新把任务过程打碎。",
+            source: "真实脱敏截图",
             redaction: "截图不含用户身份、内部地址或账号信息。",
           },
           {
-            src: "/evidence/harness-after.png",
+            src: "/evidence/harness-after.webp",
             alt: "新版对话将编辑、思考和视频 Agent 等过程按任务语义聚合",
             caption: "After｜过程按编辑、思考与子任务语义聚合，主回复保持连续。",
+            source: "真实脱敏截图",
             redaction: "截图不含用户身份、内部地址或账号信息。",
           },
         ],
@@ -148,13 +151,7 @@ export const projects: Project[] = [
         status: "已上线",
       },
     ],
-    decisionComparisons: [
-      {
-        rejected: "按内部工具类型逐条展示，依赖字数阈值自动折叠。",
-        chosen: "按任务语义聚合，Confirm / Question / Error 等未解决状态强制打断。",
-        reason: "技术事件数量不等于用户价值；控制点不能被信息降噪吞没。",
-      },
-    ],
+    decisionComparisons: [],
     interactiveModules: ["HarnessStateMap", "CollapseMatrix", "FeedbackLoop"],
     sections: [
       {
@@ -165,14 +162,14 @@ export const projects: Project[] = [
         ],
       },
       {
-        title: "02｜信息降噪与可控性",
+        title: "02｜关键节点如何把决定权交还用户",
         body: [
-          "这对应简历中的“Agent 信息降噪与可控性”：复杂工具链、长任务和子任务协作会把工具名、参数与运行日志直接暴露给用户，用户却无法判断当前阶段、是否需要介入。",
-          "因此把底层事件按任务语义聚合：Plan 表达整体路径，Ask 与 Tool Confirm 明确控制点，Timeline 聚合可忽略过程，SubAgent 只呈现有决策价值的子任务；需要确认、补充信息或修复的问题不能被静默折叠。",
+          "复杂工具链、长任务和子任务协作会把工具名、参数与运行日志直接暴露给用户，用户却无法判断当前阶段、是否需要介入。产品方案的关键不是显示更多过程，而是让用户在需要理解或决定的时刻看到正确的信息。",
+          "Plan 表达整体路径，Ask 与 Tool Confirm 形成控制点，Timeline 聚合可忽略过程，SubAgent 只呈现有决策价值的子任务；需要确认、补充信息或修复的问题不能被静默折叠。",
         ],
       },
       {
-        title: "03｜失败、取消与恢复",
+        title: "03｜控制规则如何落到不同状态",
         body: [
           "通过真实 Session 回放、固定状态用例和交互原型验证信息层级，再用 PE 调试与 Vibe Coding 快速复现边界状态，重点检查 streaming、历史回放、取消、工具失败与子任务切换。",
           "验证目标不是界面是否更“干净”，而是用户能否判断当前阶段、下一控制点和失败后的有效动作。",
@@ -186,9 +183,9 @@ export const projects: Project[] = [
         ],
       },
       {
-        title: "05｜反馈如何回到体验迭代",
+        title: "05｜真实行为如何进入质量闭环",
         body: [
-          "持续完善埋点，并定义报错反馈的数据口径，让分析成为版本稳定性提升的有效锚点。",
+          "Harness 页面让用户看懂并控制任务过程；Session-Eval 页面则把同一条完整轨迹变成可筛选、可回放、可复核的质量资产。产品、内容和研发对行为判断不再只靠感觉，而能回到同一段真实证据。",
         ],
       },
       {
@@ -227,7 +224,7 @@ export const projects: Project[] = [
     ],
     ownership: "从 0 到 1 主导产品方案、数据与评审工作流、信息架构和关键交互，并完成大部分前端与交互实现；与评测、算法、研发联合建设标准与接入。",
     coreDecision: "Benchmark 负责重点任务与版本产物比较，真实 Session 负责问题发现与过程归因；让 Judge 逐项判断，人工校准边界，再按规则汇总结果。",
-    outcome: "把真实用户的完整创作过程沉淀为可组合筛选、回放、下载、复核与结构化回流的评测资产。",
+    outcome: "把真实用户的完整创作过程沉淀为可组合筛选、回放、下载、复核与结构化回流的评测资产，为后续 Benchmark 版本验证提供输入。",
     evidenceGroups: [
       {
         id: "scoring-shift",
@@ -281,7 +278,7 @@ export const projects: Project[] = [
       {
         title: "04｜结果",
         body: [
-          "将真实用户的完整创作 Session 组织成可筛选、可回放、可复核，并能回到 Benchmark 验证的评测资产。",
+          "将真实用户的完整创作 Session 组织成可筛选、可回放、可复核的评测资产，并将结构化标注回归 Benchmark，为后续版本验证提供输入。",
         ],
       },
     ],
@@ -290,22 +287,22 @@ export const projects: Project[] = [
     slug: "multimodal-creation",
     index: "03",
     title: "多模态内容创作",
-    subtitle: "可控、可编辑的生成体验",
+    subtitle: "Agent 可调用的创作能力",
     period: "",
     role: "产品经理｜模型能力产品化与交互设计",
     summary:
-      "把 20+ 前沿生成式模型能力组织成连续、可控、可编辑的创作任务。",
+      "把 20+ 前沿生成式模型 API 产品化为 Agent 可调用、用户可继续编辑的创作能力。",
     capabilities: [
       "Image Generation",
       "Video Generation",
       "Storyboarding",
       "Asset Reference",
-      "Context Control",
+      "Agent Tool Use",
     ],
     facts: [
       { value: "20+", label: "前沿生成式模型 API" },
       { value: "4 类", label: "核心创作工具" },
-      { value: "生成 → 编辑", label: "连续创作路径" },
+      { value: "Tool → 画布", label: "Agent 创作链路" },
     ],
     statusSummary: [
       { label: "生成模型接入与四类创作工具", status: "已上线" },
@@ -313,25 +310,27 @@ export const projects: Project[] = [
       { label: "结果上下文自动承接", status: "探索" },
     ],
     ownership: "负责模型能力产品化、创作工具交互规划与接口联调，协同推动多模态能力落地。",
-    coreDecision: "按用户创作动作组织能力，而不是按模型供应商或 API 列表组织产品。",
+    coreDecision: "按用户创作动作把异构模型能力抽象为 Agent 可调用的工具，而不是按模型供应商或 API 列表组织产品。",
     outcome: "将分散的模型能力转化为可控、可编辑、可继续创作的用户生产力基建。",
     evidenceGroups: [
       {
         id: "workspace",
-        title: "从模型能力到连续创作任务",
-        purpose: "展示生成、选择、编辑与资产引用如何承接同一个创作目标。",
+        title: "从模型 API 到 Agent 创作任务",
+        purpose: "展示生成、选择、编辑与资产引用如何成为 Agent 可调用、用户可继续编辑的同一条创作路径。",
         status: "已上线",
         assets: [
           {
-            src: "/evidence/multimodal-workspace.png",
+            src: "/evidence/multimodal-workspace.webp",
             alt: "多模态创作流程中视频、图片、文件与编辑能力共同协作",
             caption: "同一创作任务中的模型调用、资产引用与后续编辑。",
+            source: "真实脱敏截图",
             redaction: "截图不含用户身份、内部地址或账号信息。",
           },
           {
-            src: "/evidence/canvas-cursor.png",
+            src: "/evidence/canvas-cursor.webp",
             alt: "Canvas 光标体验从复杂高对比样式调整为更轻量的指针",
             caption: "Canvas 交互细节也服务于长期编辑的清晰度与控制感。",
+            source: "界面设计对比",
             redaction: "纯界面设计对比，不含业务数据。",
           },
         ],
@@ -343,35 +342,39 @@ export const projects: Project[] = [
         status: "已验证",
         assets: [
           {
-            src: "/evidence/canvas-layout-before.png",
+            src: "/evidence/canvas-layout-before.webp",
             alt: "较低缩放比例下的 Canvas 中脚本、角色图片与下载提示分散排列",
             caption: "Before｜创作资产分散在大画布中，脚本与生成结果难以连续阅读。",
+            source: "脱敏示例素材截图",
             redaction: "示例内容不含用户身份、内部地址或账号信息。",
           },
           {
-            src: "/evidence/canvas-layout-after.png",
+            src: "/evidence/canvas-layout-after.webp",
             alt: "优化后的 Canvas 将脚本、分镜、视频、图片与音频按创作关系组织",
             caption: "After｜脚本、分镜、视频和音频形成可追踪的连续创作关系。",
+            source: "脱敏示例素材截图",
             redaction: "隐藏无关内部标识；示例素材不含用户身份信息。",
           },
         ],
       },
       {
         id: "capability-matrix",
-        title: "按创作任务组织的能力矩阵",
-        purpose: "按创作任务而不是供应商归类 20+ 款生成式模型 API。",
+        title: "按创作任务组织的 Agent 工具能力矩阵",
+        purpose: "按创作任务而不是供应商归类 20+ 款生成式模型 API，并将其抽象为可调用的工具能力。",
         status: "已上线",
         assets: [
           {
-            src: "/evidence/audio-edit-before.png",
+            src: "/evidence/audio-edit-before.webp",
             alt: "英文界面的 Canvas 音频节点包含剪辑、语音处理和存为资产等工具",
             caption: "Before｜功能存在，但操作语言、播放状态和资产动作缺少一致性。",
+            source: "演示素材界面截图",
             redaction: "示例文件名为非用户身份的演示素材，不含内部 URL 或账号。",
           },
           {
-            src: "/evidence/audio-edit-after.png",
+            src: "/evidence/audio-edit-after.webp",
             alt: "优化后的中文 Canvas 音频节点展示剪辑、人声去噪、存为资产和播放进度",
             caption: "After｜剪辑、去噪、保存和播放状态被组织成一致的创作动作。",
+            source: "演示素材界面截图",
             redaction: "示例文件名为非用户身份的演示素材，不含内部 URL 或账号。",
           },
         ],
@@ -380,31 +383,31 @@ export const projects: Project[] = [
     decisionComparisons: [
       {
         rejected: "按模型名称堆入口，把参数理解和模型选择成本留给创作者。",
-        chosen: "按生成、增强、编辑与编排组织任务，并由 Agent 承接资产上下文。",
+        chosen: "按生成、增强、编辑与编排组织工具能力，让 Agent 承接创作目标与当前资产。",
         reason: "用户目标是完成内容，不是学习底层模型目录。",
       },
     ],
     interactiveModules: ["CreationPath", "CapabilityMatrix", "RecoveryCases"],
     sections: [
       {
-        title: "01｜为什么模型能力需要产品化",
+        title: "01｜为什么模型能力需要 Agent 化产品表达",
         body: [
           "内容创作者需要的不是更多模型入口，而是能够从生成、选择、修改到继续创作的稳定路径。不同模型的参数、输入输出和编辑方式差异很大，直接暴露 API 会把学习成本留给用户。",
-          "我的任务是统筹生成能力的交互规划与接口联调，将底层模型能力转成可控、可编辑的创作工具。",
+          "我的任务是统筹生成能力的交互规划与接口联调，将底层模型能力转成可控、可编辑，并能被 Agent 纳入任务的创作工具。",
         ],
       },
       {
-        title: "02｜模型能力如何变成创作路径",
+        title: "02｜模型能力如何成为 Agent 可调用的创作路径",
         body: [
           "不同模型的输入输出和参数差异，使用户难以判断该选择哪种能力、如何继续编辑，以及如何把多个结果组织成一条创作路径。",
-          "核心矛盾是生成自由度与创作控制感：一次性好看的结果不等于可用的生产工具。",
+          "当前 Hub 的机制背景是：媒体生成、编辑与资产操作以 MCP 工具面供 Agent 调用，模型 Provider 同时声明工具调用与多模态约束。这解释了能力如何进入 Agent 任务，但不代表我个人独占建设底层工具系统。",
         ],
       },
       {
         title: "03｜按创作动作组织能力",
         body: [
           "围绕多宫格分镜、全视角工坊、光影工作室、海螺 Agent、创作视频、创作图片、创作语音与创作音乐等真实工具入口组织能力，而不是把模型名称直接堆给用户。",
-          "将输入、生成、预览、编辑和下一步动作组织为连续路径，让结果能够被继续修改和复用。",
+          "将输入、生成、预览、编辑和下一步动作组织为连续路径：用户看到创作动作，Agent 据此选择工具并把结果交回可继续修改的画布与资产。",
         ],
       },
       {
@@ -421,16 +424,10 @@ export const projects: Project[] = [
         ],
       },
       {
-        title: "06｜共同验收标准",
+        title: "06｜验收标准与项目边界",
         body: [
-          "同时检查模型输出质量与系统可用性：输入是否有效、等待是否可理解、结果能否继续编辑、失败后是否可恢复、Agent 是否正确承接当前资产上下文。",
-        ],
-      },
-      {
-        title: "07｜结果与责任边界",
-        body: [
-          "形成覆盖模型接入与多模态创作工具的产品经验，并把“可控、可编辑、可继续创作”沉淀为共同验收标准。",
-          "Hub 的 Canvas 上下文回流、资产定位和失败恢复属于 Agent Harness 项目，不在本项目中重复归因。",
+          "验收不只看模型输出好不好，还看输入是否有效、等待是否可理解、结果能否继续编辑和复用，以及不同模型能力是否真正服务于当前创作目标。",
+          "本页证明我负责模型能力产品化、创作工具交互规划与接口联调；Hub 的任务状态、Canvas 上下文回流、资产定位和失败恢复属于 Agent Harness 项目，在对应页面展开。",
         ],
       },
     ],
@@ -440,16 +437,15 @@ export const projects: Project[] = [
     index: "04",
     title: "AI-Native 产品迭代",
     subtitle: "从产品判断到可运行验证",
-    period: "2025—2026",
-    role: "产品经理｜工作流设计、原型实现与跨角色验收",
+    period: "2025.12—2026.07",
+    role: "产品经理｜产品判断、原型验证与关键验收",
     summary:
       "用可运行、可比较的原型缩短产品判断到验证的距离，再用受约束的 AI 协作推进工程实现。",
     capabilities: [
-      "Claude Code",
-      "Codex",
-      "OpenCode",
-      "Multi-Agent",
-      "Worktree",
+      "工程可读 PRD",
+      "可运行原型",
+      "Rules + Skills",
+      "Review / Gate",
       "Vibe Coding",
     ],
     facts: [
@@ -524,7 +520,7 @@ export const projects: Project[] = [
       {
         title: "04｜可运行原型如何验证判断",
         body: [
-          "组合 Claude Code、Codex、OpenCode、worktree 与多 Agent 协作：从仓库规则、真实运行状态和既有组件建立事实，再生成原型、实现最小路径、运行测试并回看差异。",
+          "在仓库规则、真实运行状态、既有组件与多 Agent 协作约束下建立事实，再生成原型、实现最小路径、运行测试并回看差异。",
           "个人主导 replicate-ui-prototype，使多组件联动、方向未定的方案能够快速产出高保真、可比较、可分享的 HTML 原型。",
         ],
       },

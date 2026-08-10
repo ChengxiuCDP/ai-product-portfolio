@@ -32,14 +32,17 @@ export default function ResumePage() {
               <div className="resume-contact" aria-label="联系方式">
                 <span><strong>电话／微信：</strong>+86 15201025762</span>
                 <span><strong>邮箱：</strong>1452549837@qq.com</span>
-                <span><strong>年龄：</strong>24</span>
+                <span>
+                  <strong>作品集：</strong>
+                  <a href="https://ai-product-portfolio.pages.dev">ai-product-portfolio.pages.dev</a>
+                </span>
               </div>
             </div>
             <p>AI 产品经理｜Agent Harness · AI Evals · AI‑Native Product</p>
           </div>
           <Image
             className="resume-avatar"
-            src="/resume-avatar.png"
+            src="/resume-avatar.webp"
             alt="尹承修职业头像"
             width={68}
             height={68}
@@ -51,8 +54,8 @@ export default function ResumePage() {
         <section className="resume-summary">
           <h2>个人简介</h2>
           <p>
-            聚焦 Agent 产品体验、真实用户数据闭环与多模态产品化；将模型能力转化为可完成、可控制、可持续修改的用户任务，
-            并通过评测、实验与 AI-Native 工作流推动体验、质量和业务迭代。
+            聚焦 Agent 产品体验、真实用户数据闭环与多模态产品化；以用户研究、UI/UX、AI 技术与数据分析，将模型、工具等复杂能力转化为可控、可介入的任务体验，
+            并从真实任务、评测与实验中持续优化。
           </p>
           <div className="resume-tags">
             {coreCapabilities.map((capability) => (

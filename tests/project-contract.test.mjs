@@ -21,6 +21,7 @@ test("keeps the project-page instruction chain active", async () => {
   assert.match(agents, /EVIDENCE-INTERACTION-CONTRACT\.md/);
   assert.match(brief, /四个项目的当前主线/);
   assert.match(contract, /Session-Eval 最低覆盖/);
+  assert.match(contract, /Harness Human-in-the-Loop 讲解图/);
 });
 
 test("keeps project slugs, evidence assets, and route generation aligned", async () => {
@@ -52,7 +53,12 @@ test("keeps public-page privacy and state boundaries explicit", () => {
   assert.match(contentSource, /status: "已上线"/);
   assert.match(contentSource, /status: "已验证"/);
   assert.match(contentSource, /status: "探索"/);
+  assert.match(contentSource, /source: "真实脱敏截图"/);
+  assert.match(contentSource, /source: "脱敏示例素材截图"/);
+  assert.match(evidenceSource, /来源：\{asset\.source\}/);
   assert.match(contentSource, /与评测、算法、研发联合建设/);
+  assert.match(contentSource, /并完成大部分前端与交互实现/);
+  assert.match(evidenceSource, /红箭头为公开讲解标注/);
   assert.match(evidenceSource, /机器结果不是最终结论/);
 });
 

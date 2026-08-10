@@ -51,9 +51,11 @@ export function ProjectNarrative({ project }: { project: Project }) {
 function EvidenceGallery({
   group,
   layout = "compare",
+  density = "default",
 }: {
   group: EvidenceGroup;
   layout?: "compare" | "feature";
+  density?: "default" | "compact";
 }) {
   const [active, setActive] = useState<number | null>(null);
 
@@ -70,7 +72,7 @@ function EvidenceGallery({
 
   return (
     <>
-      <div className={`evidence-gallery evidence-gallery--${layout}`}>
+      <div className={`evidence-gallery evidence-gallery--${layout} evidence-gallery--${density}`}>
         {group.assets.map((asset, index) => (
           <figure key={asset.src}>
             <button
@@ -90,7 +92,7 @@ function EvidenceGallery({
             </button>
             <figcaption>
               <strong>{asset.caption}</strong>
-              <small>隐私检查：{asset.redaction}</small>
+              <small>来源：{asset.source} · 隐私检查：{asset.redaction}</small>
             </figcaption>
           </figure>
         ))}
@@ -126,14 +128,16 @@ function EvidenceSection({
   children,
   hideTitle = false,
   hideMeta = false,
+  id,
 }: {
   group: EvidenceGroup;
   children: React.ReactNode;
   hideTitle?: boolean;
   hideMeta?: boolean;
+  id?: string;
 }) {
   return (
-    <section className="evidence-section" id={`evidence-${group.id}`}>
+    <section className="evidence-section" id={id ?? `evidence-${group.id}`}>
       {!hideMeta && (
         <div className="evidence-section__meta">
           <StatusChip status={group.status} />
@@ -164,6 +168,8 @@ type ScreenshotEvidenceView = {
   eyebrow: string;
   title: string;
   description: string;
+  sourceNote?: string;
+  defaultFocusDescription?: string;
   src: string;
   alt: string;
   width: number;
@@ -253,7 +259,7 @@ function ScreenshotEvidence({ views }: { views: ScreenshotEvidenceView[] }) {
             </span>
           </button>
           <div className="screenshot-evidence__caption">
-            <span>真实脱敏截图｜点击索引查看对应区域</span>
+            <span>{view.sourceNote ?? "真实脱敏截图"}｜点击索引查看对应区域</span>
             <span>点击图片放大</span>
           </div>
           {view.supportingAssets && view.supportingAssets.length > 0 && (
@@ -308,7 +314,7 @@ function ScreenshotEvidence({ views }: { views: ScreenshotEvidenceView[] }) {
           </div>
           <div className="screenshot-evidence__selected" aria-live="polite">
             <strong>{focus ? focus.title : "选择一个证据区域"}</strong>
-            <p>{focus ? focus.description : "默认保持截图干净；点击右侧索引后显示对应区域的轻量高亮。"}</p>
+            <p>{focus ? focus.description : view.defaultFocusDescription ?? "默认保持截图干净；点击右侧索引后显示对应区域的轻量高亮。"}</p>
           </div>
         </aside>
       </div>
@@ -338,6 +344,27 @@ function ScreenshotEvidence({ views }: { views: ScreenshotEvidenceView[] }) {
 
 export function HarnessNarrative({ project }: { project: Project }) {
   const [state, setState] = useState("plan");
+  const humanInLoopViews: ScreenshotEvidenceView[] = [
+    {
+      id: "human-in-the-loop",
+      label: "待确认节点",
+      eyebrow: "02 / HUMAN-IN-THE-LOOP",
+      title: "Agent 可以推进，但关键决定必须交还用户",
+      description: "同一任务中，计划、资产锚点、待确认状态和询问模式共同让用户知道当前正在发生什么，以及下一步由谁决定。",
+      sourceNote: "真实脱敏截图｜红箭头为公开讲解标注",
+      defaultFocusDescription: "红箭头是已批准的公开讲解标注；点击右侧索引后会额外显示对应区域的轻量高亮。",
+      src: "/evidence/harness-human-in-the-loop.webp",
+      alt: "MiniMax Hub 创作任务：画布资产通过连线进入右侧制作计划，资产锚点步骤处于待确认状态，底部展示自动与询问模式。",
+      width: 2036,
+      height: 1544,
+      focuses: [
+        { id: "stage", index: "01", title: "计划与阶段", label: "PLAN", description: "制作计划把当前任务显示为 2/6；用户知道 Agent 不是在无边界地执行，而是正在推进一条可见的路径。", left: "50%", top: "4%", width: "48%", height: "27%" },
+        { id: "confirm", index: "02", title: "待确认状态", label: "HUMAN GATE", description: "资产锚点明确处于“待确认”。这里不能被后台日志淹没，用户需要看到并决定是否继续。", left: "50%", top: "10%", width: "48%", height: "18%" },
+        { id: "assets", index: "03", title: "资产锚点与画布", label: "CONTEXT", description: "素材、角色与场景作为当前任务上下文保留在画布中；后续生成和修改应围绕这些已选对象继续。", left: "1%", top: "10%", width: "48%", height: "82%" },
+        { id: "mode", index: "04", title: "自动／询问模式与继续动作", label: "CONTROL", description: "自动模式减少低风险打断；询问模式在关键生成动作前把选择权交还用户，并提供继续入口。", left: "59%", top: "59%", width: "35%", height: "31%" },
+      ],
+    },
+  ];
   const states = [
     ["plan", "PLAN", "说明任务路径和当前阶段", "保持可见"],
     ["ask", "ASK", "关键歧义需要用户决定", "强制打断"],
@@ -372,24 +399,13 @@ export function HarnessNarrative({ project }: { project: Project }) {
         </div>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[1]} hideTitle hideMeta>
+      <EvidenceSection group={groups[1]} hideTitle hideMeta id="evidence-state-controls">
         <NarrativeLead section={project.sections[1]} />
-        <div className="decision-compare">
-          <article className="decision-compare__rejected">
-            <span>否决路径</span>
-            <h3>{project.decisionComparisons[0].rejected}</h3>
-          </article>
-          <div className="decision-compare__arrow" aria-hidden="true">→</div>
-          <article className="decision-compare__chosen">
-            <span>最终判断</span>
-            <h3>{project.decisionComparisons[0].chosen}</h3>
-            <p>{project.decisionComparisons[0].reason}</p>
-          </article>
-        </div>
-        <div className="architecture-shift" aria-label="Agent Harness 从 V1 到 V2 的产品架构演进">
+        <ScreenshotEvidence views={humanInLoopViews} />
+        <div className="architecture-shift" aria-label="Agent Harness 从系统事件到用户任务语义的体验转译">
           <article>
-            <p className="eyebrow">V1 · EVENT-ORIENTED</p>
-            <h3>消息与工具事件直接进入对话</h3>
+            <p className="eyebrow">原始信息组织</p>
+            <h3>系统事件直接进入对话</h3>
             <div className="architecture-stack">
               <span>Message</span>
               <span>Thinking</span>
@@ -400,11 +416,11 @@ export function HarnessNarrative({ project }: { project: Project }) {
             <p>系统发生了什么很完整，但用户难以判断任务阶段、控制点与恢复路径。</p>
           </article>
           <div className="architecture-shift__bridge" aria-hidden="true">
-            <span>联合推动的产品转译</span>
+            <span>主导体验方案／联合落地</span>
             <b>→</b>
           </div>
           <article>
-            <p className="eyebrow">V2 · TASK-ORIENTED</p>
+            <p className="eyebrow">用户任务语义</p>
             <h3>按用户任务语义组织过程</h3>
             <div className="architecture-stack architecture-stack--semantic">
               <span>计划与阶段</span>
@@ -416,10 +432,51 @@ export function HarnessNarrative({ project }: { project: Project }) {
             <p>内部事件仍被保留，但界面优先回答“现在到哪、是否需要我、失败后怎么办”。</p>
           </article>
         </div>
+        <div className="harness-control-rules" aria-label="Agent Harness 的三条用户控制规则">
+          <article>
+            <span>01 / 系统推进</span>
+            <h3>可忽略的过程可以聚合</h3>
+            <p>读取、搜索和已完成动作按任务语义收纳，但保留任务仍在推进的主要反馈。</p>
+          </article>
+          <article>
+            <span>02 / 用户介入</span>
+            <h3>未解决的控制点必须出现</h3>
+            <p>关键歧义、确认、失败和取消不能被静默折叠，用户应在当下看到下一步动作。</p>
+          </article>
+          <article>
+            <span>03 / 局部恢复</span>
+            <h3>子任务独立显示目标与状态</h3>
+            <p>局部失败只影响对应任务；用户能够理解影响范围，并从可恢复动作继续创作。</p>
+          </article>
+        </div>
+        <section className="harness-mechanism-context" aria-labelledby="harness-mechanism-title">
+          <div>
+            <p className="eyebrow">MECHANISM CONTEXT</p>
+            <h3 id="harness-mechanism-title">代码／文档机制背景，不代表个人独占归因</h3>
+          </div>
+          <div className="harness-mechanism-context__cards">
+            <article>
+              <strong>计划有稳定阶段</strong>
+              <p>用户看到当前阶段与下一步，不必从零散事件中猜测任务是否仍在推进。</p>
+            </article>
+            <article>
+              <strong>失败只补失败子集</strong>
+              <p>成功产物保留，失败集中到可恢复动作，避免长任务因局部异常整体重来。</p>
+            </article>
+            <article>
+              <strong>修改只影响相关阶段</strong>
+              <p>画布与资产变化成为后续对话上下文，让修改继续围绕已确认对象发生。</p>
+            </article>
+          </div>
+        </section>
       </EvidenceSection>
 
       <EvidenceSection group={groups[1]} hideTitle hideMeta>
         <NarrativeLead section={project.sections[2]} />
+        <div className="harness-detail-intro">
+          <strong>规则明细</strong>
+          <p>下面的状态原型与矩阵用于验证同一套规则在不同事件和阶段中是否成立。</p>
+        </div>
         <div className="harness-anatomy">
           <div className="harness-anatomy__tabs" role="tablist">
             {states.map(([id, label]) => (
@@ -523,11 +580,10 @@ export function HarnessNarrative({ project }: { project: Project }) {
         <NarrativeLead section={project.sections[4]} />
         <Flow
           steps={[
-            ["SIGNAL", "真实 Session / 用户反馈"],
-            ["CLUSTER", "按产品模块归类"],
-            ["DECIDE", "判断是体验、能力还是故障"],
-            ["VERIFY", "原型与边界状态验证"],
-            ["LOOP", "结构化需求入口"],
+            ["HARNESS", "产生可解释的任务行为"],
+            ["SESSION", "保留完整创作轨迹"],
+            ["EVAL", "用 Check 与 Evidence 复核问题"],
+            ["DECIDE", "回到体验与版本判断"],
           ]}
         />
         <NarrativeLead section={project.sections[5]} />
@@ -622,19 +678,18 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
       eyebrow: "01 / QUEUE",
       title: "从待评队列定位目标 Session",
       description: "MiniMax Hub 产研团队先在批次工作台中组合筛选、查看产物与过程分数，再进入需要复核的具体 Session。",
-      src: "/evidence/session-eval-batch-overview.png",
+      src: "/evidence/session-eval-batch-overview.webp",
       alt: "Agent Eval 批次总览工作台：保存视图、搜索筛选、Session 队列和过程维度结果",
       width: 2878,
       height: 1622,
       focuses: [
         { id: "views", index: "01", title: "保存视图与筛选", label: "FILTER", description: "不同角色可以从同一批次中组合定位需要查看的 Session。", left: "4%", top: "21%", width: "92%", height: "12%" },
         { id: "queue", index: "02", title: "待评队列", label: "QUEUE", description: "队列行保留 Session、任务描述和资产缩略图，支持从候选进入详情。", left: "4%", top: "33%", width: "95%", height: "63%" },
-        { id: "signals", index: "03", title: "过程结果与效率信号", label: "SIGNALS", description: "过程分数、Rubric 维度和效率信息并列呈现，用于定位问题，不把效率混入 Rubric。", left: "51%", top: "33%", width: "48%", height: "63%" },
         { id: "review", index: "04", title: "进入人工复核", label: "REVIEW", description: "从队列选择目标 Session 后进入详情，继续完成证据定位与人审校准。", left: "78%", top: "9%", width: "20%", height: "23%" },
       ],
       supportingAssets: [
-        { src: "/evidence/eval工作台筛选filter.png", title: "组合筛选展开", description: "筛选字段如何从 Session、产物和效率信号中组合。", width: 677, height: 611 },
-        { src: "/evidence/生成产物查看.png", title: "生成产物查看", description: "从队列中的素材缩略图进入完整产物查看。", width: 1440, height: 811 },
+        { src: "/evidence/eval工作台筛选filter.webp", title: "组合筛选展开", description: "筛选字段如何从 Session、产物和效率信号中组合。", width: 677, height: 611 },
+        { src: "/evidence/生成产物查看.webp", title: "生成产物查看", description: "从队列中的素材缩略图进入完整产物查看。", width: 1440, height: 811 },
       ],
     },
     {
@@ -643,7 +698,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
       eyebrow: "02 / TRACE",
       title: "在同一 Session 中完成深度复核",
       description: "详情页把用户目标、完整轨迹、Rubric Check、证据定位和人工校准放回同一个创作过程。",
-      src: "/evidence/session-eval-session-detail.png",
+      src: "/evidence/session-eval-session-detail.webp",
       alt: "Agent Eval Session 详情工作台：完整对话轨迹、Rubric Check、Evidence 和人工校准",
       width: 2876,
       height: 1624,
@@ -655,7 +710,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
         { id: "human", index: "05", title: "人工复核与校准", label: "HUMAN REVIEW", description: "评分说明、手工修正和下一条操作共同构成校准入口，机器结果不是最终结论。", left: "75%", top: "66%", width: "23%", height: "31%" },
       ],
       supportingAssets: [
-        { src: "/evidence/对话产物筛选.png", title: "对话与产物筛选", description: "在 Session 内区分输入素材与最终交付产物。", width: 964, height: 452 },
+        { src: "/evidence/对话产物筛选.webp", title: "对话与产物筛选", description: "在 Session 内区分输入素材与最终交付产物。", width: 964, height: 452 },
       ],
     },
   ];
@@ -697,7 +752,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
               <i aria-hidden="true">→</i>
               <article><b>RETURN</b><strong>结构化标注回流 Benchmark</strong></article>
               <i aria-hidden="true">→</i>
-              <article><b>ITERATE</b><strong>支持 Agent 版本验证</strong></article>
+              <article><b>ITERATE</b><strong>为后续 Agent 版本验证提供输入</strong></article>
             </div>
           </section>
         </div>
@@ -924,13 +979,17 @@ export function MultimodalNarrative({ project }: { project: Project }) {
             <p>生成结果进入选择、编辑与资产编排，而不是一次性下载终点。</p>
           </div>
         </div>
+        <div className="project-scope-note">
+          <strong>证据来源与项目边界</strong>
+          <p>海螺 AI 的截图证明模型接入与创作工具产品化；MiniMax Hub 的 Canvas 截图证明资产如何进入后续创作。两类证据共同解释“连续创作”的产品判断，不代表同一产品交付。</p>
+        </div>
       </EvidenceSection>
 
       <EvidenceSection group={groups[1]} hideTitle hideMeta>
         <NarrativeLead
           section={project.sections[2]}
           before={evidenceImage(
-            "/evidence/multimodal-hailuo-tools.png",
+            "/evidence/multimodal-hailuo-tools.webp",
             "海螺 AI 创作工具首页",
             "海螺 AI｜多宫格分镜、全视角工坊、光影工作室、海螺 Agent、创作视频、创作图片、创作语音与创作音乐。",
             2880,
@@ -951,23 +1010,24 @@ export function MultimodalNarrative({ project }: { project: Project }) {
         </div>
         <NarrativeLead section={project.sections[3]} />
         <Flow
+          density="compact"
           steps={[
             ["01", "生成候选"],
             ["02", "选择与比较"],
             ["03", "局部编辑"],
             ["04", "资产引用"],
-            ["05", "Agent 继续创作"],
+            ["05", "Agent 继续任务"],
             ["06", "交付 / 再编辑"],
           ]}
         />
-        <EvidenceGallery group={groups[1]} />
+        <EvidenceGallery group={groups[1]} density="compact" />
       </EvidenceSection>
 
       <EvidenceSection group={groups[2]} hideTitle hideMeta>
         <NarrativeLead
           section={project.sections[4]}
           before={evidenceImage(
-            "/evidence/multimodal-hub-canvas.png",
+            "/evidence/multimodal-hub-canvas.webp",
             "MiniMax Hub Canvas 与创作协作界面",
             "MiniMax Hub｜Canvas 中的创作指南、资产节点、预设生成与对话协作。",
             2880,
@@ -988,11 +1048,6 @@ export function MultimodalNarrative({ project }: { project: Project }) {
         <div className="boundary-note">
           <strong>共同验收标准</strong>
           <p>同时检查输入有效性、生成反馈、继续编辑、结果可复用，以及不同模型能力是否真正服务于当前创作目标。</p>
-        </div>
-        <NarrativeLead section={project.sections[6]} />
-        <div className="ownership-banner">
-          <strong>结果边界</strong>
-          <p>本页聚焦 MiniMax Hub 中多模态能力的产品化与创作路径；任务状态、失败恢复等 Harness 语义在 Agent Harness 页面展开。</p>
         </div>
       </EvidenceSection>
     </NarrativeShell>
@@ -1067,14 +1122,7 @@ export function AiNativeNarrative({ project }: { project: Project }) {
       gate: "人工发布决策完成",
     },
   ];
-  const prioritizedDeliverySteps = [
-    deliverySteps[3],
-    deliverySteps[4],
-    deliverySteps[5],
-    deliverySteps[1],
-    deliverySteps[0],
-    deliverySteps[2],
-  ].map((step, index) => ({ ...step, index: String(index + 1).padStart(2, "0") }));
+  const prioritizedDeliverySteps = deliverySteps;
   const toolStages = [
     {
       name: "需求澄清",
@@ -1276,7 +1324,7 @@ export function AiNativeNarrative({ project }: { project: Project }) {
         </div>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[1]} hideTitle hideMeta>
+      <EvidenceSection group={groups[1]} hideTitle hideMeta id="evidence-collaboration-layers">
         <NarrativeLead section={project.sections[4]} />
         <ProjectCollaborationLayers />
         <div className="toolbox-browser">
@@ -1350,9 +1398,9 @@ export function AiNativeNarrative({ project }: { project: Project }) {
   );
 }
 
-function Flow({ steps }: { steps: string[][] }) {
+function Flow({ steps, density = "default" }: { steps: string[][]; density?: "default" | "compact" }) {
   return (
-    <div className="evidence-flow">
+    <div className={`evidence-flow evidence-flow--${density}`}>
       {steps.map(([label, text], index) => (
         <div className="evidence-flow__step" key={`${label}-${text}`}>
           <article>

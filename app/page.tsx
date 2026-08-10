@@ -10,7 +10,7 @@ import { ProjectCard, SiteFooter, SiteHeader, Tag } from "./components";
 export const metadata: Metadata = {
   title: "AI 产品经理",
   description:
-    "AI 产品经理作品集：Agent Harness、Agent 质量评测与多模态内容创作。",
+    "设计驱动的 AI 产品经理作品集：Agent Harness、真实数据闭环与多模态创作。",
 };
 
 export default function Home() {
@@ -22,21 +22,31 @@ export default function Home() {
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero__status">
             <span className="status-dot" aria-hidden="true" />
-            AI PRODUCT MANAGER · PORTFOLIO 2026
+            AI PRODUCT MANAGER · AGENT × PRODUCT × DESIGN · 2026
           </div>
           <h1 id="hero-title">
             Agent 产品体验
             <br />
-            <em>与质量闭环</em>
+            <em>与真实任务闭环</em>
           </h1>
           <div className="hero__bottom">
-            <p>
-              聚焦 Agent 产品体验、真实用户数据闭环、多模态产品化与 AI-Native 交付。
-            </p>
+            <div className="hero__intro">
+              <p>
+                具备商业判断、用户体验与 AI 技术理解的 AI 产品经理：能从真实场景和业务目标中定义问题，把复杂模型能力、任务流程与交互系统组织成清晰、可控的用户体验；既重视 UI/UX 细节与信息架构，也用数据分析、实验和行为信号持续验证判断，推动产品从可用走向可增长。
+              </p>
+              <p>
+                理解模型能力、Harness 与大部分编程语言；与算法、研发共同定义方案和验收标准，通过 vibe coding 快速构建原型、验证需求并打磨交互；再结合真实 Agent Trace、线上数据与用户反馈，定位任务中的异常、失败和机会，持续优化产品体验与质量。
+              </p>
+            </div>
             <div className="hero__actions">
-              <Link className="button button--primary" href="#map">
-                查看能力地图 ↓
-              </Link>
+              <a
+                className="button button--primary"
+                href="https://www.figma.com/proto/SuxBO6F056ax07JE0WUtT3/%E5%B0%B9%E6%89%BF%E4%BF%AE%EF%BC%9A%E5%9C%A8%E7%BA%BF%E7%AE%80%E5%8E%86?node-id=21-8519&t=0jUPaEPiNVNYMCrV-1"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                浏览过往作品 ↗
+              </a>
               <Link className="button" href="/resume">
                 阅读新版简历
               </Link>
@@ -131,21 +141,19 @@ export default function Home() {
               </article>
             ))}
           </div>
-          <Link className="text-link" href="/resume">
-            查看完整经历与教育背景 →
-          </Link>
-        </section>
-
-        <section className="closing">
-          <p className="eyebrow">HOW I WORK</p>
-          <blockquote>
-            理解业务与用户，找到真正限制体验的矛盾；
-            <br />
-            用可运行验证缩短判断距离，再把结论变成团队能执行的产品合同。
-          </blockquote>
-          <Link className="button button--light" href="/resume">
-            打开打印版简历
-          </Link>
+          <div className="experience-actions">
+            <Link className="text-link" href="/resume">
+              查看完整经历与教育背景 →
+            </Link>
+            <a
+              className="button button--primary"
+              href="https://www.figma.com/proto/SuxBO6F056ax07JE0WUtT3/%E5%B0%B9%E6%89%BF%E4%BF%AE%EF%BC%9A%E5%9C%A8%E7%BA%BF%E7%AE%80%E5%8E%86?node-id=21-8519&t=0jUPaEPiNVNYMCrV-1"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              浏览过往作品集（实习与在校项目）→
+            </a>
+          </div>
         </section>
 
         <SiteFooter />

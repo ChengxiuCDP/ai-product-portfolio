@@ -60,7 +60,7 @@ a {
 }
 
 .page-shell {
-  width: min(1440px, calc(100% - 48px));
+  width: min(1280px, calc(100% - 80px));
   margin: 0 auto;
 }
 
@@ -137,7 +137,7 @@ a {
   align-self: center;
   margin: 24px 0 32px;
   max-width: 1200px;
-  font: 700 clamp(38px, 5vw, 48px) / 1 var(--sans);
+  font: 700 clamp(38px, 5vw, 48px) / 1.1 var(--sans);
   letter-spacing: -0.06em;
 }
 
@@ -149,18 +149,24 @@ a {
 
 .hero__bottom {
   display: grid;
-  grid-template-columns: minmax(300px, 700px) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  justify-content: space-between;
   gap: 40px;
 }
 
-.hero__bottom > p {
+.hero__intro {
+  max-width: 860px;
+}
+
+.hero__intro p {
   margin: 0;
-  max-width: 650px;
-  font-size: clamp(18px, 1.7vw, 25px);
+  font-size: clamp(16px, calc(1.7vw - 2px), 23px);
   line-height: 1.45;
   letter-spacing: 0;
+}
+
+.hero__intro p + p {
+  margin-top: 12px;
 }
 
 .hero__bottom strong {
@@ -512,22 +518,12 @@ a {
   font: 700 12px/1 var(--mono);
 }
 
-.closing {
-  margin: 0 calc(50% - 50vw);
-  padding: 110px max(24px, calc((100vw - min(1440px, calc(100vw - 48px))) / 2));
-  background: var(--ink);
-  color: var(--paper-soft);
-}
-
-.closing .eyebrow {
-  color: var(--acid);
-}
-
-.closing blockquote {
-  max-width: 1100px;
-  margin: 32px 0 55px;
-  font: 400 clamp(34px, 5vw, 70px) / 1.2 var(--serif);
-  letter-spacing: 0;
+.experience-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  margin-top: 32px;
 }
 
 .site-footer {
@@ -548,8 +544,8 @@ a {
 .case-hero {
   padding: 60px 0 80px;
   display: grid;
-  grid-template-columns: 190px 1fr;
-  gap: 40px;
+  grid-template-columns: minmax(120px, 150px) minmax(0, 1fr);
+  gap: 32px;
 }
 
 .back-link {
@@ -559,12 +555,12 @@ a {
 }
 
 .case-hero__number {
-  font: 500 clamp(80px, 11vw, 170px) / 0.8 var(--serif);
+  font: 500 clamp(80px, 11vw, 150px) / 0.8 var(--serif);
   color: var(--blue);
 }
 
 .case-hero__title h1 {
-  margin: 0 0 32px;
+  margin: 0 0 24px;
   font-size: clamp(62px, 8vw, 118px);
   line-height: 1;
   letter-spacing: -0.06em;
@@ -999,6 +995,13 @@ a {
   color: var(--ink);
 }
 
+.resume-contact a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
 .resume-avatar {
   flex: none;
   align-self: start;
@@ -1360,6 +1363,10 @@ a {
   height: 360px;
 }
 
+.evidence-gallery--compact figure > button {
+  height: 360px;
+}
+
 .evidence-gallery figure > button img {
   width: 100%;
   height: 100%;
@@ -1465,6 +1472,7 @@ a {
 }
 
 .architecture-shift {
+  margin-top: 32px;
   display: grid;
   grid-template-columns: 1fr 150px 1fr;
   border: 1px solid var(--ink);
@@ -1540,6 +1548,126 @@ a {
 
 .architecture-shift__bridge b {
   font-size: 35px;
+}
+
+.harness-control-rules {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--ink);
+  background: var(--paper-soft);
+}
+
+.harness-control-rules article {
+  min-width: 0;
+  min-height: 200px;
+  padding: 24px;
+  border-right: 1px solid var(--ink);
+}
+
+.harness-control-rules article:last-child {
+  border-right: 0;
+  background: var(--tint-green);
+}
+
+.harness-control-rules span,
+.harness-detail-intro strong,
+.project-scope-note strong {
+  color: var(--blue);
+  font: 700 10px/1.4 var(--mono);
+}
+
+.harness-control-rules h3 {
+  margin: 18px 0 10px;
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.harness-control-rules p,
+.harness-detail-intro p,
+.project-scope-note p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.harness-detail-intro {
+  margin-top: 32px;
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 20px;
+  border: 1px solid var(--ink);
+  background: var(--tint-blue);
+}
+
+.harness-mechanism-context {
+  margin-top: 32px;
+  padding: 24px;
+  border: 1px solid var(--ink);
+  background: var(--paper-soft);
+}
+
+.harness-mechanism-context > div:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.5fr;
+  gap: 24px;
+  align-items: end;
+}
+
+.harness-mechanism-context h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.harness-mechanism-context__cards {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--line);
+}
+
+.harness-mechanism-context__cards article {
+  min-width: 0;
+  min-height: 160px;
+  padding: 18px;
+  border-right: 1px solid var(--line);
+}
+
+.harness-mechanism-context__cards article:last-child {
+  border-right: 0;
+}
+
+.harness-mechanism-context__cards strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.harness-mechanism-context__cards p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.harness-detail-intro p {
+  color: var(--ink-soft);
+}
+
+.project-scope-note {
+  margin-top: 32px;
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 28px;
+  border: 1px solid var(--ink);
+  background: var(--tint-blue);
 }
 
 .ownership-banner {
@@ -1741,6 +1869,15 @@ a {
 .evidence-flow__step article strong {
   font-size: 16px;
   line-height: 1.4;
+}
+
+.evidence-flow--compact .evidence-flow__step article {
+  min-height: 120px;
+  padding: 18px;
+}
+
+.evidence-flow--compact .evidence-flow__step article strong {
+  font-size: 14px;
 }
 
 .evidence-flow__step > b {
@@ -2841,7 +2978,6 @@ a {
 
   .hero__bottom {
     grid-template-columns: 1fr;
-    display: grid;
     align-items: start;
   }
 
@@ -2855,6 +2991,12 @@ a {
 
   .screenshot-evidence__layout {
     grid-template-columns: 1fr;
+  }
+
+  /* Evidence indexes remain the explanatory layer on small screens; only the
+     page-level case navigation aside is removed below. */
+  .case-body .screenshot-evidence__index {
+    display: block;
   }
 
   .capability-map {
@@ -2920,6 +3062,7 @@ a {
 
   .case-hero {
     grid-template-columns: 120px 1fr;
+    gap: 24px;
   }
 
   .case-body {
@@ -2979,6 +3122,15 @@ a {
 
   .architecture-shift {
     grid-template-columns: 1fr 95px 1fr;
+  }
+
+  .harness-control-rules h3 {
+    font-size: 18px;
+  }
+
+  .harness-mechanism-context > div:first-child {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .check-explorer {
@@ -3064,19 +3216,25 @@ a {
   }
 
   .site-header nav {
-    gap: 14px;
-  }
-
-  .site-header nav a:first-child {
-    display: none;
+    gap: 8px;
+    font-size: 11px;
   }
 
   .hero h1 {
     margin: 28px 0;
   }
 
-  .hero__bottom > p {
-    font-size: 19px;
+  .hero__intro p {
+    font-size: 17px;
+  }
+
+  .experience-actions {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .experience-actions .button {
+    justify-self: start;
   }
 
   .capability-section,
@@ -3110,11 +3268,6 @@ a {
 
   .experience-list article > p {
     grid-column: 1;
-  }
-
-  .closing {
-    padding-top: 80px;
-    padding-bottom: 80px;
   }
 
   .site-footer {
@@ -3202,6 +3355,11 @@ a {
     min-height: 350px;
   }
 
+  .evidence-gallery--compact figure > button {
+    height: 360px;
+    min-height: 0;
+  }
+
   .harness-anatomy__tabs {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -3232,6 +3390,40 @@ a {
 
   .architecture-shift__bridge b {
     transform: rotate(90deg);
+  }
+
+  .harness-control-rules {
+    grid-template-columns: 1fr;
+  }
+
+  .harness-control-rules article {
+    min-height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .harness-control-rules article:last-child {
+    border-bottom: 0;
+  }
+
+  .harness-detail-intro,
+  .project-scope-note {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .harness-mechanism-context__cards {
+    grid-template-columns: 1fr;
+  }
+
+  .harness-mechanism-context__cards article {
+    min-height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .harness-mechanism-context__cards article:last-child {
+    border-bottom: 0;
   }
 
   .ownership-banner {
@@ -3411,7 +3603,7 @@ a {
 
   .resume-page {
     /* 屏幕版保留模块呼吸感；打印版回收最近放大的纵向留白，避免教育区被单独推到第二页。 */
-    --resume-section-padding-y: 8px;
+    --resume-section-padding-y: 6px;
     --resume-item-gap: 12px;
     --resume-group-gap: 4px;
     --resume-paragraph-gap: 2px;
@@ -3447,6 +3639,7 @@ a {
   .resume-item:not(:first-child) {
     break-inside: avoid;
   }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

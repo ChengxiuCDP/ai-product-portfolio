@@ -10,9 +10,10 @@
 ## 1. 核心原则
 
 - 样式服务于证据链：不因视觉统一降低已验收原型的信息密度、关键状态或键盘可达性。
+- 空间必须承担信息：短标签、摘要或线性步骤不得仅为了“卡片感”使用大面积固定高度；固定高度只服务于图片比例、空间关系、可交互状态或已验证原型。
 - 不新增无理由的颜色、字号、间距、字距或断点；新值必须来自本规范的 token 或阶梯。
 - 视觉修改同时检查对应截图与页面密度；涉及证据组件时先读 `EVIDENCE-INTERACTION-CONTRACT.md`。
-- 移动端（≤620px）不得横向溢出；任何新组件必须通过第 10 节验收矩阵。
+- 移动端（≤620px）不得横向溢出；任何新组件必须通过第 11 节验收矩阵。
 
 ## 2. 设计 Token（`app/globals.css` `:root`）
 
@@ -44,7 +45,7 @@
 | `--fill` | `rgba(22, 24, 19, 0.04)` | 弱填充（落选卡片、背景层） |
 | `--focus` | `rgba(199, 255, 54, 0.16)` | 证据高亮遮罩 |
 
-规则：**新样式**中的颜色一律引用 token，禁止新增硬编码十六进制或 rgba；存量硬编码中性色见第 11 节"存量中性色待清理"，遇到相关组件修改时替换为对应 token 或登记例外，不得扩散。
+规则：**新样式**中的颜色一律引用 token，禁止新增硬编码十六进制或 rgba；存量硬编码中性色见第 13 节"存量中性色待清理"，遇到相关组件修改时替换为对应 token 或登记例外，不得扩散。
 
 ### 字体栈
 
@@ -61,10 +62,11 @@
 | 档位 | 字号 | 行高 | 字距 | 适用 |
 |---|---|---|---|---|
 | display-1 | `clamp(62px, 8vw, 118px)` | 1 | -0.06em | 项目页 h1（`case-hero__title h1`） |
-| display-2 | `clamp(38px, 5vw, 48px)` | 1 | -0.06em | 首页 h1（`hero h1`） |
+| display-2 | `clamp(38px, 5vw, 48px)` | 1.1 | -0.06em | 首页 h1（`hero h1`） |
 | h2-home | `clamp(40px, 5vw, 68px)` | 1 | -0.04em | 首页区块标题（`section-heading h2`） |
 | h2-project | `clamp(28px, 3vw, 44px)` | 1.35 | -0.04em | 项目页章节标题（`unified-narrative__lead h2`、`case-sections h2`、`evidence-section > h2`） |
 | body | 18px | 1.65 | 0 | 叙事正文（`case-sections p`、`unified-narrative__lead p`） |
+| hero-lead | `clamp(16px, calc(1.7vw - 2px), 23px)` | 1.45 | 0 | 首页引导段（`.hero__intro p`；≤620px 为 17px） |
 | aux | 14px | 1.5 | 0 | 说明/辅助文本 |
 | caption | 12px | 1.5 | 0 | 截图说明、脚注（`screenshot-evidence__caption` 等） |
 | micro | 11px | 1.3 | +0.08em | eyebrow 类大写标签（`eyebrow`） |
@@ -74,6 +76,7 @@
 
 - 组件内部层级尺寸（check-explorer、harness-anatomy、architecture-*、capability-map 等）保留各自的层级字号，只要求字距与间距遵循本规范；不得为了对齐而压扁密集证据组件。
 - 中文大标题行高不得低于 1；正文行高统一 1.65，不再出现 1.7–1.85 的离群值。
+- 流程步骤、事实标签和说明型卡片使用 aux 档（14px）或既有组件微标签；不得以放大字号或固定高度弥补信息量不足。
 
 ## 4. 字距档位（letter-spacing）
 
@@ -105,27 +108,46 @@
 
 只允许 0 / 8px（卡片）/ 99px（pill）/ 50%（图形）；当前实现已无 4px。
 
-## 7. 断点与布局
+## 7. 组件密度与高度
+
+### 内容优先（默认）
+
+- 事实卡、线性流程卡、能力矩阵、说明型卡片和非交互对比卡默认由内容决定高度；除为消除同一行轻微抖动外，不设置大于内容所需的 `min-height`。
+- 同一组卡片可使用一致的 padding、边框和对齐，但不得用 `min-height: 150px/190px/220px` 一类全局值制造空白。
+- 短流程以顺序、编号和连接关系表达步骤；不把步骤卡做成海报。
+
+### 证据与空间关系（允许例外）
+
+- 真实截图与对比图容器优先使用图片比例、`aspect-ratio` 或自然内容高度；使用 `object-fit: contain` 时不得再配通用的超高固定容器或 `65vh` 规则。
+- 只有当视觉空间本身表达关系或状态时，才允许显式高度／最低高度：能力地图、Canvas/上下文关系图、可交互工作台、状态原型、长文本详情面板。
+- 每个例外必须在 JSX 相邻注释或第 12 节登记其“空间承担的论证作用”；不能说明作用的固定高度视为待删除。
+
+### 本轮迁移约束
+
+- `evidence-flow`、`fact-grid`、`evidence-gallery--compare`、`capability-matrix` 与 AI-Native 的说明型卡片均属于内容优先组件，必须按 `GLOBAL-DENSITY-REFACTOR-PLAN.md` 迁移。
+- `harness-state`、`context-bus` 等空间关系组件不能因统一压缩被静默削弱；修改前需保留其状态、连接关系与手机端阅读路径。
+
+## 8. 断点与布局
 
 - 全站只有两个断点：`@media (max-width: 900px)` 与 `@media (max-width: 620px)`。
-- `.page-shell`：≥901px 为 `min(1440px, calc(100% - 48px))`；≤900px 为 `min(100% - 30px, 800px)`；≤620px 为 `100% - 30px`。
+- `.page-shell`：≥901px 为 `min(1280px, calc(100% - 80px))`；≤900px 为 `min(100% - 30px, 800px)`；≤620px 为 `100% - 30px`。桌面端以更清晰的外边距区分内容区与纸张背景；窄屏保持既有可读宽度。
 - 组件折叠必须落在 900 或 620；网格内容需要收缩时使用 `minmax(0, 1fr)` + `min-width: 0`（参考 `.eval-loop-diagram > section` 的修复模式），不新增猜测性断点规则。
-- 新组件必须通过第 10 节宽度矩阵，否则视为未完成。
+- 新组件必须通过第 11 节宽度矩阵，否则视为未完成。
 
-## 8. 证据组件硬规则
+## 9. 证据组件硬规则
 
 - 截图默认保持干净，不叠加永久标签；索引/高亮/放大交互遵守 `EVIDENCE-INTERACTION-CONTRACT.md`。
 - 截图说明用 caption 档（12px/1.5）；证据索引用 micro 档。
 - 键盘可达：索引、截图按钮、关闭按钮可 Tab 到达，Enter/Space 等价点击，Escape 关闭大图。
 - 证据来源必须区分真实/脱敏/模拟/演示；不得混写已上线、已验证、探索。
 
-## 9. 死代码治理
+## 10. 死代码治理
 
 - 每个 CSS 类必须有 JSX 引用；新增类后同步在 JSX 使用，删除组件时同步清理 CSS。
 - 以下动态类在 JSX 中通过模板拼接生成，**不得**按静态分析误删：`severity--严重/次要`、`status-chip--live/verified/explore`、`evidence-gallery--compare/feature`、`map-node--1..4`、`context-node--1..4`、`state-visual--ask/confirm/error/subagent/timeline`、`case-study--*`（四个 slug）、`fact-grid--*`。
 - 删除死 CSS 后必须：`rg` 确认零残留 + 5 路由渲染 + 宽度矩阵 + lint/test/build。
 
-## 10. 验收矩阵（每次样式修改后必跑）
+## 11. 验收矩阵（每次样式修改后必跑）
 
 ```bash
 npm run lint
@@ -140,20 +162,23 @@ npm run build
 - 5 路由 `.eyebrow` 计算字号均为 11px。
 - 390px 下标题、事实卡、截图说明无溢出与无意义留白。
 - 至少一组桌面（1440）与一组手机（390）人工目检。
+- 对所有改动的卡片／证据容器，记录“容器高度、可见内容、固定高度理由”；短文本容器不得因统一高度留下超过一行正文的无意义空区。
+- 对比截图在 1440 与 390 下确认图片可读面积优先于灰色容器面积；不得以固定视口高度裁切或稀释证据。
 
-## 11. 已知例外（不得扩散）
+## 12. 已知例外（不得扩散）
 
 | 位置 | 例外 | 原因 |
 |---|---|---|
-| `.hero__bottom > p` | 行高 1.45 | 首页引导段层级，保持 |
+| `.hero__intro p` | 行高 1.45；两段均使用正文色，第一段为能力总起、第二段为方法说明 | 首页引导段层级，保持 |
 | `.closing` | 110px + calc 复合间距 | 全出血带，保持 |
 | `architecture-stack--semantic` | 边框绿 `#cbd3b8`、`#8fa34c` | 图内语义分层色，保持 |
 | 密集组件微标签 | 10px（map-center small、check-explorer small、eval-loop b 等） | 组件内部信息密度，保持 |
 | `.evidence-section > h2`、`.evidence-section__meta` | 当前从不渲染 | 所有 `EvidenceSection` 均传 `hideTitle hideMeta`；若将来启用，h2 必须用 h2-project 档位 |
+| `harness-state`、`context-bus` | 显式空间高度 | 承担任务状态／上下文关系，不属于短文本卡；修改时必须保留状态和关系语义 |
 
 新增例外必须在此表登记，并附原因。
 
-## 12. 存量中性色待清理（不属于新代码规范）
+## 13. 存量中性色待清理（不属于新代码规范）
 
 以下硬编码色为收敛时保留的中性色残留，遇到相关组件修改时优先替换为 token 或登记例外，不新增同类值：
 

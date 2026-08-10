@@ -13,8 +13,8 @@ const required = [
   "projects/ai-native-delivery/index.html",
   "404.html",
   "assets",
-  "evidence/session-eval-batch-overview.png",
-  "evidence/session-eval-session-detail.png",
+  "evidence/session-eval-batch-overview.webp",
+  "evidence/session-eval-session-detail.webp",
   "evidence/ai-native/cases/chat-message-redesign.html",
 ];
 

@@ -30,12 +30,21 @@ test("renders the capability-map homepage", async () => {
 
   const html = await response.text();
   assert.match(html, /Agent 产品体验/);
+  assert.match(html, /与真实任务闭环/);
+  assert.match(html, /AGENT × PRODUCT × DESIGN/);
+  assert.match(html, /具备商业判断、用户体验与 AI 技术理解的 AI 产品经理/);
+  assert.match(html, /数据分析、实验和行为信号持续验证判断/);
+  assert.match(html, /理解模型能力、Harness 与大部分编程语言/);
+  assert.match(html, /真实 Agent Trace、线上数据与用户反馈/);
+  assert.match(html, /通过 vibe coding 快速构建原型、验证需求并打磨交互/);
+  assert.match(html, /浏览过往作品 ↗/);
+  assert.match(html, /target="_blank"[^>]*>浏览过往作品 ↗/);
   assert.match(html, /能力地图/);
   assert.match(html, /Agent Harness 产品设计/);
   assert.match(html, /Agent 质量评测/);
   assert.match(html, /多模态内容创作/);
   assert.match(html, /AI-Native 产品迭代/);
-  assert.doesNotMatch(html, /从问题发现到质量闭环|每个项目都以产品判断和证据链展开|贯穿项目的方法/);
+  assert.doesNotMatch(html, /具备产品、设计与技术协作的复合能力|从问题发现到质量闭环|每个项目都以产品判断和证据链展开|贯穿项目的方法/);
   assert.doesNotMatch(html, /gitlab|merge request|xaminim|user_id/i);
 });
 
@@ -45,9 +54,13 @@ test("renders every project narrative and the public resume", async () => {
       "/projects/agent-harness",
       /执行状态体验契约/,
       /从技术日志到任务进度/,
-      /信息降噪与可控性/,
+      /关键节点如何把决定权交还用户/,
       /主导 Agent-first 创作闭环、任务状态、过程反馈与失败恢复的产品方案/,
-      /V1 · EVENT-ORIENTED/,
+      /原始信息组织/,
+      /系统事件直接进入对话/,
+      /harness-human-in-the-loop\.webp/,
+      /红箭头为公开讲解标注/,
+      /代码／文档机制背景，不代表个人独占归因/,
     ],
     [
       "/projects/session-eval",
@@ -59,7 +72,8 @@ test("renders every project narrative and the public resume", async () => {
     ],
     [
       "/projects/multimodal-creation",
-      /可控、可编辑的创作路径/,
+      /模型能力如何成为 Agent 可调用的创作路径/,
+      /MCP 工具面供 Agent 调用/,
       /多宫格分镜、全视角工坊、光影工作室、海螺 Agent/,
     ],
     [
@@ -72,11 +86,11 @@ test("renders every project narrative and the public resume", async () => {
     [
       "/resume",
       /返回作品集/,
-      /src="\/resume-avatar.png"/,
+      /src="\/resume-avatar.webp"/,
       /alt="尹承修职业头像"/,
       /电话／微信：<\/strong>\+86 15201025762/,
       /邮箱：<\/strong>1452549837@qq\.com/,
-      /年龄：<\/strong>24/,
+      /作品集：<\/strong><a href="https:\/\/ai-product-portfolio\.pages\.dev">ai-product-portfolio\.pages\.dev<\/a>/,
       /NeurIPS 2024｜Creative AI Track/,
       /RECITYGEN 是一个集成 Diffusion 与 Segment Anything Model 的 AIGC 设计工具/,
       /于 2024 年 12 月温哥华现场「创造性人工智能」session5&amp;6 进行论文演讲/,
@@ -90,6 +104,7 @@ test("renders every project narrative and the public resume", async () => {
       /Context Engineering/,
       /Agent 产品体验设计/,
       /聚焦 Agent 产品体验、真实用户数据闭环与多模态产品化/,
+      /以用户研究、UI\/UX、AI 技术与数据分析，将模型、工具等复杂能力转化为可控、可介入的任务体验/,
       /哥伦比亚大学｜计算机设计硕士（交叉学科）/,
       /多模态 Agent 创作主链路/,
       /<strong>agent-first 创作闭环<\/strong>/,
@@ -128,6 +143,10 @@ test("renders every project narrative and the public resume", async () => {
     for (const expected of expectedPatterns) {
       assert.match(html, expected, path);
     }
+    if (path.startsWith("/projects/")) {
+      const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+      assert.equal(new Set(ids).size, ids.length, `${path} must not repeat HTML ids`);
+    }
     if (path !== "/resume") {
       assert.doesNotMatch(html, /15201025762|1452549837@qq\.com/, path);
     }
@@ -161,10 +180,10 @@ test("renders every project narrative and the public resume", async () => {
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       for (const chapter of [
         "01｜用户为什么会迷失",
-        "02｜信息降噪与可控性",
-        "03｜失败、取消与恢复",
+        "02｜关键节点如何把决定权交还用户",
+        "03｜控制规则如何落到不同状态",
         "04｜画布上下文如何回流",
-        "05｜反馈如何回到体验迭代",
+        "05｜真实行为如何进入质量闭环",
         "06｜结果与责任边界",
       ]) {
         assert.equal(
@@ -173,6 +192,9 @@ test("renders every project narrative and the public resume", async () => {
           chapter,
         );
       }
+      for (const marker of ["计划与阶段", "待确认状态", "资产锚点与画布", "自动／询问模式与继续动作"]) {
+        assert.match(html, new RegExp(marker), path);
+      }
     }
     if (path === "/projects/session-eval") {
       assert.match(html, /完整 Session/, path);
@@ -180,12 +202,12 @@ test("renders every project narrative and the public resume", async () => {
       assert.match(html, /评测维度/, path);
       assert.match(html, /组合筛选/, path);
       assert.match(html, /按规则汇总已确认结果/, path);
-      assert.match(html, /session-eval-batch-overview\.png/, path);
-      assert.match(html, /eval工作台筛选filter\.png/, path);
-      assert.match(html, /生成产物查看\.png/, path);
+      assert.match(html, /session-eval-batch-overview\.webp/, path);
+      assert.match(html, /eval工作台筛选filter\.webp/, path);
+      assert.match(html, /生成产物查看\.webp/, path);
       const evidenceSource = await readFile(new URL("../app/project-evidence.tsx", import.meta.url), "utf8");
-      assert.match(evidenceSource, /session-eval-session-detail\.png/, path);
-      assert.match(evidenceSource, /对话产物筛选\.png/, path);
+      assert.match(evidenceSource, /session-eval-session-detail\.webp/, path);
+      assert.match(evidenceSource, /对话产物筛选\.webp/, path);
       assert.match(html, /批次总览/, path);
       assert.match(html, /Session 详情/, path);
       assert.match(html, /人工复核与校准/, path);
@@ -233,21 +255,20 @@ test("renders every project narrative and the public resume", async () => {
       assert.doesNotMatch(html, /RECITYGEN|NeurIPS|SAM/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
       assert.match(html, /多模态内容创作/, path);
-      assert.match(html, /multimodal-hailuo-tools\.png/, path);
-      assert.match(html, /multimodal-hub-canvas\.png/, path);
+      assert.match(html, /multimodal-hailuo-tools\.webp/, path);
+      assert.match(html, /multimodal-hub-canvas\.webp/, path);
       assert.match(html, /多宫格分镜/, path);
       assert.match(html, /海螺 Agent/, path);
       assert.match(html, /创作音乐/, path);
       assert.doesNotMatch(html, /这不是把两个产品混成一个项目|海螺 AI × MiniMax Hub|Agent、Canvas、资产引用与持续创作上下文|20\+ 款生成式模型 API 在产品层/, path);
       assert.doesNotMatch(html, /INPUT 输入素材|EDIT 局部编辑|COMPOSE 资产编排/, path);
       for (const chapter of [
-        "01｜为什么模型能力需要产品化",
-        "02｜模型能力如何变成创作路径",
+        "01｜为什么模型能力需要 Agent 化产品表达",
+        "02｜模型能力如何成为 Agent 可调用的创作路径",
         "03｜按创作动作组织能力",
         "04｜连续创作如何验证",
         "05｜能力矩阵与工具证据",
-        "06｜共同验收标准",
-        "07｜结果与责任边界",
+        "06｜验收标准与项目边界",
       ]) {
         assert.equal(
           (html.match(new RegExp(`<h2>${chapter}</h2>`, "g")) ?? []).length,
@@ -300,7 +321,7 @@ test("keeps the approved resume presentation tokens", async () => {
   assert.match(css, /\.resume-avatar \{[\s\S]*width: var\(--resume-avatar-size\);[\s\S]*height: var\(--resume-avatar-size\);[\s\S]*border: 0;/);
   assert.match(css, /@media print \{[\s\S]*\.resume-sheet \{[\s\S]*background: white;/);
   assert.doesNotMatch(css, /\.resume-contact::after/);
-  assert.match(css, /@media print \{[\s\S]*\.resume-page \{[\s\S]*--resume-section-padding-y: 8px;[\s\S]*--resume-item-gap: 12px;[\s\S]*--resume-group-gap: 4px;[\s\S]*--resume-paragraph-gap: 2px;/);
+  assert.match(css, /@media print \{[\s\S]*\.resume-page \{[\s\S]*--resume-section-padding-y: 6px;[\s\S]*--resume-item-gap: 12px;[\s\S]*--resume-group-gap: 4px;[\s\S]*--resume-paragraph-gap: 2px;/);
   assert.match(page, /className="resume-item--representative-project"/);
 });
 

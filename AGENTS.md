@@ -37,3 +37,21 @@ npm run build
 实现与 brief 或 Evidence Contract 不一致时，先更新规范或明确记录例外，再提交代码。
 
 至少检查一个桌面宽度和一个手机宽度；重点看标题、事实卡、截图说明是否溢出、串行或产生无意义留白。
+
+## 部署与上线
+
+- 默认不主动部署；只有用户明确要求发布时才执行。当前生产托管为 Cloudflare Pages（项目 `ai-product-portfolio`，正式地址 https://ai-product-portfolio.pages.dev，账号邮箱 cy2757@columbia.edu）。版本与分支管理仍以 Git/GitHub 为主；发布托管环节在 Cloudflare，不依赖 GitHub Pages/Actions，也不受 GitHub 账号状态影响（账号锁定不影响上线）。
+- 发布流程（先本地验证，再发布）：
+
+  ```bash
+  npm run lint
+  npm test
+  npm run build
+  node scripts/export-static.mjs
+  node scripts/verify-static.mjs
+  npx wrangler pages deploy dist/pages --project-name ai-product-portfolio --branch main --commit-dirty=true
+  ```
+
+- 默认按根路径部署：不设置 `GITHUB_PAGES` / `NEXT_PUBLIC_BASE_PATH`。只有回退到 GitHub Pages 子路径时，才需要以 `GITHUB_PAGES=true` 构建，并以 `NEXT_PUBLIC_BASE_PATH=/ai-product-portfolio` 导出。
+- 本机未登录 Cloudflare 时先运行 `npx wrangler login`（浏览器授权 cy2757@columbia.edu），再执行发布。
+- 发布后在正式地址核对线上内容；若与本地不一致，先排除浏览器/CDN 缓存，可用本次部署的 `https://<deployment-id>.ai-product-portfolio.pages.dev` 预览地址直接验证。
