@@ -40,3 +40,8 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+
+# local-only work products
+/tmp/
+/output/
+.vscode/
