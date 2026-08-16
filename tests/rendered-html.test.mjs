@@ -44,6 +44,16 @@ test("renders the capability-map homepage", async () => {
   assert.match(html, /Agent 质量评测/);
   assert.match(html, /多模态内容创作/);
   assert.match(html, /AI-Native 产品迭代/);
+  assert.match(html, /从 0 到 1 主导真实 Session 评测的产品方案、信息架构和关键交互/);
+  assert.match(html, /20\+ 生成式模型 API 产品化/);
+  assert.match(html, /改版全量上线首日增长超 50%、月收入 3 倍/);
+  assert.match(html, /Cursor Agent 重构 RPM 艺术节官网，覆盖 200\+ 页面，开发效率提升 60%/);
+  assert.match(html, /用户查找时间由 3\.2 分钟降至 1\.1 分钟，跳出率从 58% 降至 35%/);
+  assert.match(html, /Digital Temple 学习平台设计迭代/);
+  assert.match(html, /两个月完成 Instagram 从 0 到 2000 粉丝冷启动，互动率达 6\.2%/);
+  assert.match(html, /代表项目/);
+  assert.match(html, /NeurIPS 2024｜Creative AI Track/);
+  assert.match(html, /RECITYGEN 集成 Diffusion 与 Segment Anything Model/);
   assert.doesNotMatch(html, /具备产品、设计与技术协作的复合能力|从问题发现到质量闭环|每个项目都以产品判断和证据链展开|贯穿项目的方法/);
   assert.doesNotMatch(html, /gitlab|merge request|xaminim|user_id/i);
 });
@@ -56,19 +66,22 @@ test("renders every project narrative and the public resume", async () => {
       /从技术日志到任务进度/,
       /关键节点如何把决定权交还用户/,
       /主导 Agent-first 创作闭环、任务状态、过程反馈与失败恢复的产品方案/,
-      /原始信息组织/,
-      /系统事件直接进入对话/,
+      /V1 \/ SINGLE MEDIA-AGENT/,
+      /一个角色集中组织执行/,
+      /把 thinking、工具事件和子代理输出完整堆进对话/,
+      /按用户任务语义组织计划与阶段/,
       /harness-human-in-the-loop\.webp/,
       /红箭头为公开讲解标注/,
-      /代码／文档机制背景，不代表个人独占归因/,
+      /Stage Execution Plan/,
     ],
     [
       "/projects/session-eval",
       /真实 Session 如何进入评测闭环/,
       /日均 1 万\+ 完整用户 Session/,
-      /用户意图被稳定兑现/,
+      /评测意图兑现的全过程/,
       /19 条 Check 各自只判断一个故障信号/,
       /结构化标注回流 Benchmark/,
+      /逐 Check \+ Evidence/,
     ],
     [
       "/projects/multimodal-creation",
@@ -78,10 +91,10 @@ test("renders every project narrative and the public resume", async () => {
     ],
     [
       "/projects/ai-native-delivery",
-      /六段式交付链/,
-      /共享上下文而不是孤立工具/,
-      /AI-Native 六步交付流程/,
-      /不可自动化的三个决策闸门/,
+      /两条并行提效路径/,
+      /HTML 原型 \/ 项目级 Harness/,
+      /四类可执行视觉约束/,
+      /一键部署内网/,
     ],
     [
       "/resume",
@@ -181,10 +194,11 @@ test("renders every project narrative and the public resume", async () => {
       for (const chapter of [
         "01｜用户为什么会迷失",
         "02｜关键节点如何把决定权交还用户",
-        "03｜控制规则如何落到不同状态",
-        "04｜画布上下文如何回流",
-        "05｜真实行为如何进入质量闭环",
-        "06｜结果与责任边界",
+        "03｜Agent 如何从单一执行走向职责链",
+        "04｜控制规则如何落到不同状态",
+        "05｜画布上下文如何回流",
+        "06｜真实行为如何进入质量闭环",
+        "07｜结果与责任边界",
       ]) {
         assert.equal(
           (html.match(new RegExp(`<h2>${chapter}</h2>`, "g")) ?? []).length,
@@ -218,13 +232,17 @@ test("renders every project narrative and the public resume", async () => {
       assert.doesNotMatch(html, /业务负责人可以|业务负责人先/, path);
     }
     if (path === "/projects/ai-native-delivery") {
-      assert.match(html, /AI-Native 六步交付流程/, path);
-      assert.match(html, /工具箱/, path);
-      assert.match(html, /AI-Native 四层架构/, path);
+      assert.match(html, /先判断不确定性，再选择协作路径/, path);
+      assert.match(html, /ROUTE A · PROTOTYPE/, path);
+      assert.match(html, /ROUTE B · PROJECT HARNESS/, path);
+      assert.match(html, /SHARED PRODUCT &amp; VISUAL CONTRACT/, path);
+      assert.match(html, /Semantic Token 与 Light \/ Dark/, path);
+      assert.match(html, /视觉修改不越过功能逻辑/, path);
       assert.match(html, /项目级 AI 协作体系/, path);
       assert.match(html, /项目规则/, path);
       assert.match(html, /MCP Tool/, path);
       assert.match(html, /把复杂消息流重组为用户可理解的执行过程/, path);
+      assert.match(html, /Review、MR Gate 与回滚属于该团队体系的工程背景/, path);
       for (const prototype of [
         "/evidence/ai-native/cases/chat-message-redesign.html",
         "/evidence/ai-native/cases/mode-selector-v2.html",
@@ -236,13 +254,13 @@ test("renders every project narrative and the public resume", async () => {
       }
       assert.doesNotMatch(html, /可运行原型与边界状态截图位置|REAL SCREENSHOT/, path);
       assert.doesNotMatch(html, /EVIDENCE MAP|KEY DECISION/, path);
+      assert.doesNotMatch(html, /无人参与的全自动发布|六段式交付链|AI-Native 六步交付流程|不可自动化的三个决策闸门/, path);
       for (const chapter of [
-        "01｜为什么需要可运行验证",
-        "02｜哪些判断不能交给自动化",
-        "03｜如何把模糊输入变成工程问题",
-        "04｜可运行原型如何验证判断",
-        "05｜AI 协作如何受约束",
-        "06｜结果",
+        "01｜为什么直接 Vibe Coding 成本高",
+        "02｜先判断不确定性，再选择协作路径",
+        "03｜路线 A：HTML 原型降低决策成本",
+        "04｜路线 B：视觉约束如何进入项目级 Harness",
+        "05｜结果与责任边界",
       ]) {
         assert.equal(
           (html.match(new RegExp(`<h2>${chapter}</h2>`, "g")) ?? []).length,
@@ -250,6 +268,15 @@ test("renders every project narrative and the public resume", async () => {
           chapter,
         );
       }
+      const chapterPositions = [
+        "为什么直接 Vibe Coding 成本高",
+        "先判断不确定性，再选择协作路径",
+        "路线 A：HTML 原型降低决策成本",
+        "路线 B：视觉约束如何进入项目级 Harness",
+        "结果与责任边界",
+      ].map((chapter) => html.indexOf(chapter));
+      assert.ok(chapterPositions.every((position) => position >= 0), path);
+      assert.deepEqual(chapterPositions, [...chapterPositions].sort((a, b) => a - b), path);
     }
     if (path === "/projects/multimodal-creation") {
       assert.doesNotMatch(html, /RECITYGEN|NeurIPS|SAM/, path);
@@ -330,6 +357,10 @@ test("keeps the interactive evidence catalogs complete", async () => {
     new URL("../app/project-evidence.tsx", import.meta.url),
     "utf8",
   );
+  const content = await readFile(
+    new URL("../app/content.ts", import.meta.url),
+    "utf8",
+  );
 
   const catalogStart = source.indexOf("const checkCatalog");
   const catalogEnd = source.indexOf("function toCheck", catalogStart);
@@ -340,9 +371,12 @@ test("keeps the interactive evidence catalogs complete", async () => {
     "Session-Eval must keep exactly 19 checks",
   );
 
-  assert.match(source, /const deliverySteps = \[/);
-  assert.match(source, /const architectureLayers = \[/);
-  assert.match(source, /const toolStages = \[/);
+  assert.match(content, /export const aiNativeDeliveryModel/);
+  assert.equal((content.match(/label: "ROUTE [AB] · (?:PROTOTYPE|PROJECT HARNESS)"/g) ?? []).length, 2);
+  assert.equal((content.match(/title: "(?:Semantic Token 与 Light \/ Dark|复用 shadcn 与统一图标体系|灰阶、热区与嵌套圆角|视觉修改不越过功能逻辑)"/g) ?? []).length, 4);
+  assert.match(source, /aiNativeDeliveryModel\.tracks/);
+  assert.match(source, /aiNativeDeliveryModel\.constraints/);
+  assert.match(source, /aiNativeDeliveryModel\.prototypeCases/);
   assert.match(source, /复核与校准/);
   assert.match(source, /按规则汇总已确认结果/);
 });

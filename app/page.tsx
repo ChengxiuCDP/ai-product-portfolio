@@ -4,6 +4,7 @@ import {
   capabilityGroups,
   experiences,
   projects,
+  representativeProject,
 } from "./content";
 import { ProjectCard, SiteFooter, SiteHeader, Tag } from "./components";
 
@@ -137,9 +138,20 @@ export default function Home() {
                   <h3>{experience.company}</h3>
                   <p>{experience.role}</p>
                 </div>
-                <p>{experience.summary}</p>
+                <div className="experience-summary">
+                  {experience.summary.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
               </article>
             ))}
+            <article className="experience-list__project">
+              <span>{representativeProject.label}</span>
+              <div>
+                <h3>{representativeProject.title}</h3>
+              </div>
+              <p>{representativeProject.summary}</p>
+            </article>
           </div>
           <div className="experience-actions">
             <Link className="text-link" href="/resume">

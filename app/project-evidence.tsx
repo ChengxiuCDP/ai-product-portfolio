@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import type { EvidenceGroup, Project, ProjectStatus } from "./content";
+import { aiNativeDeliveryModel, type EvidenceGroup, type Project, type ProjectStatus } from "./content";
 
 const statusClass: Record<ProjectStatus, string> = {
   已上线: "status-chip--live",
@@ -54,7 +54,7 @@ function EvidenceGallery({
   density = "default",
 }: {
   group: EvidenceGroup;
-  layout?: "compare" | "feature";
+  layout?: "compare" | "feature" | "timeline";
   density?: "default" | "compact";
 }) {
   const [active, setActive] = useState<number | null>(null);
@@ -70,33 +70,69 @@ function EvidenceGallery({
 
   if (!group.assets) return null;
 
+  const renderFigure = (asset: NonNullable<EvidenceGroup["assets"]>[number], index: number) => (
+    <figure key={asset.src}>
+      <button
+        type="button"
+        onClick={() => setActive(index)}
+        aria-label={`放大查看：${asset.caption}`}
+      >
+        <Image
+          src={asset.src}
+          alt={asset.alt}
+          width={asset.width}
+          height={asset.height}
+          sizes="(max-width: 700px) 90vw, 45vw"
+          unoptimized
+        />
+        <span aria-hidden="true">↗</span>
+      </button>
+      <figcaption>
+        <strong>{asset.caption}</strong>
+        <small>来源：{asset.source} · 隐私检查：{asset.redaction}</small>
+      </figcaption>
+    </figure>
+  );
+
+  const timelinePhases = [
+    { id: "initial", title: "最初暴露", description: "工具参数、思考和系统执行状态直接进入用户视野。" },
+    { id: "intermediate", title: "中间调优", description: "过程已经开始收敛，任务语义仍在继续调整。" },
+    { id: "current", title: "最新调整", description: "过程按任务语义聚合，主回复保持连续。" },
+  ] as const;
+
+  const renderPhase = (phase: (typeof timelinePhases)[number]) => {
+    const assets = group.assets?.filter((asset) => asset.phase === phase.id) ?? [];
+    return (
+      <section className={`evidence-gallery__phase evidence-gallery__phase--${phase.id}`} key={phase.id}>
+        <header className="evidence-gallery__phase-header">
+          <div>
+            <p className="eyebrow">{phase.id.toUpperCase()}</p>
+            <h3>{phase.title}</h3>
+          </div>
+          <p>{phase.description}</p>
+        </header>
+        <div className="evidence-gallery__phase-assets">
+          {assets.map((asset) => renderFigure(asset, group.assets?.indexOf(asset) ?? 0))}
+        </div>
+      </section>
+    );
+  };
+
   return (
     <>
-      <div className={`evidence-gallery evidence-gallery--${layout} evidence-gallery--${density}`}>
-        {group.assets.map((asset, index) => (
-          <figure key={asset.src}>
-            <button
-              type="button"
-              onClick={() => setActive(index)}
-              aria-label={`放大查看：${asset.caption}`}
-            >
-              <Image
-                src={asset.src}
-                alt={asset.alt}
-                width={1200}
-                height={1600}
-                sizes="(max-width: 700px) 90vw, 45vw"
-                unoptimized
-              />
-              <span aria-hidden="true">↗</span>
-            </button>
-            <figcaption>
-              <strong>{asset.caption}</strong>
-              <small>来源：{asset.source} · 隐私检查：{asset.redaction}</small>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
+      {layout === "timeline" ? (
+        <div className={`evidence-gallery evidence-gallery--timeline evidence-gallery--${density}`}>
+          {renderPhase(timelinePhases[0])}
+          <div className="evidence-gallery__phase-pair">
+            {renderPhase(timelinePhases[1])}
+            {renderPhase(timelinePhases[2])}
+          </div>
+        </div>
+      ) : (
+        <div className={`evidence-gallery evidence-gallery--${layout} evidence-gallery--${density}`}>
+          {group.assets.map((asset, index) => renderFigure(asset, index))}
+        </div>
+      )}
       {active !== null && (
         <div
           className="evidence-lightbox"
@@ -111,8 +147,8 @@ function EvidenceGallery({
           <Image
             src={group.assets[active].src}
             alt={group.assets[active].alt}
-            width={1600}
-            height={2400}
+            width={group.assets[active].width}
+            height={group.assets[active].height}
             sizes="95vw"
             unoptimized
             onClick={(event) => event.stopPropagation()}
@@ -379,7 +415,7 @@ export function HarnessNarrative({ project }: { project: Project }) {
     <NarrativeShell project={project}>
       <EvidenceSection group={groups[0]} hideTitle hideMeta>
         <NarrativeLead section={project.sections[0]} />
-        <EvidenceGallery group={groups[0]} />
+        <EvidenceGallery group={groups[0]} layout="timeline" />
         <div className="annotation-strip">
           <div>
             <span>01</span>
@@ -399,39 +435,75 @@ export function HarnessNarrative({ project }: { project: Project }) {
         </div>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[1]} hideTitle hideMeta id="evidence-state-controls">
+      <EvidenceSection group={groups[1]} hideTitle hideMeta id="evidence-decision">
         <NarrativeLead section={project.sections[1]} />
-        <ScreenshotEvidence views={humanInLoopViews} />
-        <div className="architecture-shift" aria-label="Agent Harness 从系统事件到用户任务语义的体验转译">
+        <div className="decision-compare">
+          <article className="decision-compare__rejected">
+            <span>否决路径</span>
+            <h3>{project.decisionComparisons[0].rejected}</h3>
+          </article>
+          <div className="decision-compare__arrow" aria-hidden="true">→</div>
+          <article className="decision-compare__chosen">
+            <span>最终判断</span>
+            <h3>{project.decisionComparisons[0].chosen}</h3>
+            <p>{project.decisionComparisons[0].reason}</p>
+          </article>
+        </div>
+      </EvidenceSection>
+
+      <EvidenceSection group={groups[1]} hideTitle hideMeta id="evidence-architecture">
+        <NarrativeLead section={project.sections[2]} />
+        <div className="architecture-shift" aria-label="Agent Harness 从 V1 单一 media-agent 到 V2 四角色执行链">
           <article>
-            <p className="eyebrow">原始信息组织</p>
-            <h3>系统事件直接进入对话</h3>
+            <p className="eyebrow">V1 / SINGLE MEDIA-AGENT</p>
+            <h3>一个角色集中组织执行</h3>
             <div className="architecture-stack">
-              <span>Message</span>
-              <span>Thinking</span>
-              <span>Tool Call</span>
-              <span>Canvas Event</span>
-              <span>SubAgent Event</span>
+              <span>意图理解</span>
+              <span>路径选择</span>
+              <span>计划组织</span>
+              <span>工具协调</span>
+              <span>结果交付</span>
             </div>
-            <p>系统发生了什么很完整，但用户难以判断任务阶段、控制点与恢复路径。</p>
+            <p>执行组织集中在单一 media-agent 中，状态、计划和恢复边界容易依赖上下文维持。</p>
           </article>
           <div className="architecture-shift__bridge" aria-hidden="true">
-            <span>主导体验方案／联合落地</span>
+            <span>职责拆分／状态外显</span>
             <b>→</b>
           </div>
           <article>
-            <p className="eyebrow">用户任务语义</p>
-            <h3>按用户任务语义组织过程</h3>
+            <p className="eyebrow">V2 / RESPONSIBILITY CHAIN</p>
+            <h3>四个角色共同推进任务</h3>
             <div className="architecture-stack architecture-stack--semantic">
-              <span>计划与阶段</span>
-              <span>执行进度</span>
-              <span>用户控制点</span>
-              <span>子任务目标</span>
-              <span>失败与恢复</span>
+              <span>media-agent / 意图与交付</span>
+              <span>router / 最小路由</span>
+              <span>planner / 有状态计划</span>
+              <span>executor / work item</span>
+              <span>状态、结果与恢复</span>
             </div>
-            <p>内部事件仍被保留，但界面优先回答“现在到哪、是否需要我、失败后怎么办”。</p>
+            <p>planner 维护 Stage Execution Plan，executor 返回结果与失败项，任务因此可以被修改、恢复和局部推进。</p>
           </article>
         </div>
+        <section className="harness-mechanism-context" aria-labelledby="harness-mechanism-title">
+          <div>
+            <p className="eyebrow">EXECUTION FRAMEWORK</p>
+            <h3 id="harness-mechanism-title">计划、状态和局部恢复如何连在一起</h3>
+          </div>
+          <div className="harness-mechanism-context__cards">
+            <article>
+              <strong>Stage Execution Plan</strong>
+              <p>阶段、依赖和产物清单成为有状态的执行骨架，进度不再藏在 Prompt 和上下文里。</p>
+            </article>
+            <article>
+              <strong>task id + delta</strong>
+              <p>用户修改需求时找回原计划，只 patch 受影响阶段，已完成部分不重复执行。</p>
+            </article>
+            <article>
+              <strong>item-level retry</strong>
+              <p>只重试失败 work item，保留成功产物；防空转、限重试和上下文管理共同支撑恢复。</p>
+            </article>
+          </div>
+        </section>
+        <ScreenshotEvidence views={humanInLoopViews} />
         <div className="harness-control-rules" aria-label="Agent Harness 的三条用户控制规则">
           <article>
             <span>01 / 系统推进</span>
@@ -449,30 +521,10 @@ export function HarnessNarrative({ project }: { project: Project }) {
             <p>局部失败只影响对应任务；用户能够理解影响范围，并从可恢复动作继续创作。</p>
           </article>
         </div>
-        <section className="harness-mechanism-context" aria-labelledby="harness-mechanism-title">
-          <div>
-            <p className="eyebrow">MECHANISM CONTEXT</p>
-            <h3 id="harness-mechanism-title">代码／文档机制背景，不代表个人独占归因</h3>
-          </div>
-          <div className="harness-mechanism-context__cards">
-            <article>
-              <strong>计划有稳定阶段</strong>
-              <p>用户看到当前阶段与下一步，不必从零散事件中猜测任务是否仍在推进。</p>
-            </article>
-            <article>
-              <strong>失败只补失败子集</strong>
-              <p>成功产物保留，失败集中到可恢复动作，避免长任务因局部异常整体重来。</p>
-            </article>
-            <article>
-              <strong>修改只影响相关阶段</strong>
-              <p>画布与资产变化成为后续对话上下文，让修改继续围绕已确认对象发生。</p>
-            </article>
-          </div>
-        </section>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[1]} hideTitle hideMeta>
-        <NarrativeLead section={project.sections[2]} />
+      <EvidenceSection group={groups[1]} hideTitle hideMeta id="evidence-state-controls">
+        <NarrativeLead section={project.sections[3]} />
         <div className="harness-detail-intro">
           <strong>规则明细</strong>
           <p>下面的状态原型与矩阵用于验证同一套规则在不同事件和阶段中是否成立。</p>
@@ -562,7 +614,7 @@ export function HarnessNarrative({ project }: { project: Project }) {
       </EvidenceSection>
 
       <section className="evidence-section">
-        <NarrativeLead section={project.sections[3]} />
+        <NarrativeLead section={project.sections[4]} />
         <div className="boundary-note">
           <strong>上下文回流</strong>
           <p>画布与资产的变化以 diff 形式回流至每轮对话，让 Agent 感知当前创作对象、已完成修改和下一步上下文。</p>
@@ -577,7 +629,7 @@ export function HarnessNarrative({ project }: { project: Project }) {
       </section>
 
       <EvidenceSection group={groups[2]} hideTitle hideMeta>
-        <NarrativeLead section={project.sections[4]} />
+        <NarrativeLead section={project.sections[5]} />
         <Flow
           steps={[
             ["HARNESS", "产生可解释的任务行为"],
@@ -586,7 +638,7 @@ export function HarnessNarrative({ project }: { project: Project }) {
             ["DECIDE", "回到体验与版本判断"],
           ]}
         />
-        <NarrativeLead section={project.sections[5]} />
+        <NarrativeLead section={project.sections[6]} />
       </EvidenceSection>
     </NarrativeShell>
   );
@@ -773,21 +825,48 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
 
       <EvidenceSection group={groups[2]} hideTitle hideMeta>
         <NarrativeLead section={project.sections[2]} />
-        <div className="check-explorer">
+        <section className="check-explorer" aria-label="Rubric 设计画布">
           <div className="check-explorer__intro">
             <div>
               <span>Rubric 设计目标</span>
-              <strong>用户意图被稳定兑现</strong>
+              <strong>评测意图兑现的全过程</strong>
             </div>
             <p>
-              不是只看最后一句回答或产物好不好看，而是把目标承接、工具执行、多轮收敛与最终交付拆成可核验的故障信号。
+              用户目标会穿过素材与上下文、Agent 编排、工具与子任务、多轮修改和最终交付；过程 Rubric 让每一步都能被回看、判断与复核。
             </p>
-            <div className="check-explorer__chain" aria-label="Rubric 判断链">
-              <span>用户主张</span><i aria-hidden="true">→</i>
-              <span>故障 Check</span><i aria-hidden="true">→</i>
-              <span>成对 Evidence</span><i aria-hidden="true">→</i>
-              <span>Judge 命中／N/A</span>
+          </div>
+          <div className="check-explorer__journey" aria-label="用户意图到最终交付的创作过程">
+            <span><b>01 / INTENT</b>用户目标与约束</span>
+            <i aria-hidden="true">→</i>
+            <span><b>02 / HARNESS</b>Agent 编排与执行</span>
+            <i aria-hidden="true">→</i>
+            <span><b>03 / ITERATION</b>多轮修改与失败处理</span>
+            <i aria-hidden="true">→</i>
+            <span><b>04 / DELIVERY</b>交付与遗留风险</span>
+          </div>
+          <div className="check-explorer__decision" aria-label="为什么使用过程 Rubric">
+            <div>
+              <span>为什么不只看最终产物或总分？</span>
+              <p>一次结果看似成立，仍无法说明用户意图和关键约束是否被稳定承接。</p>
             </div>
+            <div className="check-explorer__decision-paths">
+              <article>
+                <b>一次总分</b>
+                <p>只能知道表现高低，难以定位问题、稳定归因或指导修复。</p>
+              </article>
+              <i aria-hidden="true">→</i>
+              <article>
+                <b>逐 Check + Evidence</b>
+                <p>回到原始 Session，判断哪一轮、哪次执行或哪项交付没有兑现目标。</p>
+              </article>
+            </div>
+          </div>
+          <p className="check-explorer__reference">行业参照：多步工具型 Agent 通常同时关注任务轨迹、工具执行与可验证结果；MiniMax Hub 的维度、Check 与证据规则来自实际评测体系。</p>
+          <div className="check-explorer__chain" aria-label="Rubric 判断链">
+            <span>用户主张</span><i aria-hidden="true">→</i>
+            <span>故障 Check</span><i aria-hidden="true">→</i>
+            <span>成对 Evidence</span><i aria-hidden="true">→</i>
+            <span>Judge 命中／N/A</span>
           </div>
           <div className="check-dimensions" role="tablist" aria-label="评测维度">
             {checkCatalog.map((item, index) => (
@@ -843,7 +922,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
               </div>
             </div>
           </div>
-        </div>
+        </section>
       </EvidenceSection>
 
       <section className="evidence-section evidence-section--result" id="evidence-result">
@@ -886,29 +965,21 @@ function renderNarrativeText(text: string) {
 }
 
 function ProjectCollaborationLayers() {
-  const layers = [
-    ["01", "项目规则", "CLAUDE.md / AGENTS.md 定义边界"],
-    ["02", "Skill", "把任务变成可执行工作流"],
-    ["03", "Agent", "按角色分解和推进任务"],
-    ["04", "MCP Tool", "执行文件、画布与服务动作"],
-    ["05", "Harness", "串联步骤、验证结果并处理失败"],
-  ];
-
   return (
     <section className="collaboration-layers" aria-labelledby="collaboration-layers-title">
       <div className="collaboration-layers__intro">
         <span>PROJECT-LEVEL AI COLLABORATION</span>
-        <h2 id="collaboration-layers-title">不是工具清单，而是一条可验证的协作链</h2>
+        <h2 id="collaboration-layers-title">从仓库规则到可验证执行</h2>
         <p>
-          对应简历中的项目级 AI 协作体系：规则、Skill、Agent、MCP Tool 与 Harness 共同把产品判断带入实现、测试和 Review。
+          视觉合同位于项目规则与任务工作流之间：它既约束产出长什么样，也约束 UI 修改不能越过哪些功能和数据边界。
         </p>
       </div>
       <div className="collaboration-layers__grid">
-        {layers.map(([index, title, description]) => (
-          <article key={title}>
-            <span>{index}</span>
-            <h3>{title}</h3>
-            <p>{description}</p>
+        {aiNativeDeliveryModel.collaborationLayers.map((layer) => (
+          <article key={layer.title}>
+            <span>{layer.label}</span>
+            <h3>{layer.title}</h3>
+            <p>{layer.description}</p>
           </article>
         ))}
       </div>
@@ -918,19 +989,14 @@ function ProjectCollaborationLayers() {
 
 function PrototypeCaseShowcase() {
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-  const cases = [
-    ["Chat Message redesign", "把复杂消息流重组为用户可理解的执行过程。", `${basePath}/evidence/ai-native/cases/chat-message-redesign.html`],
-    ["Mode Selector v2", "在既有组件和 Design-spec 约束下比较交互范式。", `${basePath}/evidence/ai-native/cases/mode-selector-v2.html`],
-    ["Mention Popover redesign", "验证多组件联动与上下文入口是否成立。", `${basePath}/evidence/ai-native/cases/mention-popover-redesign.html`],
-  ];
 
   return (
     <section className="prototype-case-showcase" aria-label="真实 prototype case">
       <div className="prototype-case-showcase__grid">
-        {cases.map(([title, description, src]) => (
-          <article key={src}>
-            <p>{description}</p>
-            <iframe title={title} src={src} loading="lazy" />
+        {aiNativeDeliveryModel.prototypeCases.map((prototypeCase) => (
+          <article key={prototypeCase.src}>
+            <p>{prototypeCase.description}</p>
+            <iframe title={prototypeCase.title} src={`${basePath}${prototypeCase.src}`} loading="lazy" />
           </article>
         ))}
       </div>
@@ -1056,342 +1122,136 @@ export function MultimodalNarrative({ project }: { project: Project }) {
 
 export function AiNativeNarrative({ project }: { project: Project }) {
   const groups = project.evidenceGroups;
-  const [task, setTask] = useState(0);
-  const [deliveryStep, setDeliveryStep] = useState(0);
-  const [toolStage, setToolStage] = useState(0);
-  const [architectureLayer, setArchitectureLayer] = useState(0);
-  const deliverySteps = [
-    {
-      index: "01",
-      title: "需求证据",
-      summary: "从用户、数据与业务信号建立问题事实。",
-      input: "一句模糊想法、反馈、行为数据或问题截图",
-      agent: "聚合证据、标注矛盾、形成待澄清问题",
-      decision: "这个问题是否值得进入产品流程",
-      output: "问题陈述与证据包",
-      gate: "证据足以支持继续澄清",
-    },
-    {
-      index: "02",
-      title: "产品澄清",
-      summary: "把模糊想法收敛为目标、范式与范围。",
-      input: "问题陈述与未决问题",
-      agent: "批量追问、挑战隐含假设、整理备选范式",
-      decision: "选择产品范式与成功标准",
-      output: "结构化需求记录",
-      gate: "关键歧义被 PM 拍板",
-    },
-    {
-      index: "03",
-      title: "产品合同",
-      summary: "让设计、工程和 Agent 对“什么算完成”达成一致。",
-      input: "结构化需求、边界与决策依据",
-      agent: "生成状态、交互、数据与验收草案",
-      decision: "确认本期范围与不可突破的边界",
-      output: "PRD / 产品合同",
-      gate: "工程可以无歧义地消费",
-    },
-    {
-      index: "04",
-      title: "隔离验证",
-      summary: "用最小可运行路径验证产品判断。",
-      input: "产品合同与现有设计/代码约束",
-      agent: "按任务类型生成原型、fixture 或隔离实现",
-      decision: "交互范式是否成立，是否值得工程化",
-      output: "可运行原型与验证记录",
-      gate: "关键路径和边界状态通过验证",
-    },
-    {
-      index: "05",
-      title: "Review / Test",
-      summary: "把风险、回归与验收条件显式化。",
-      input: "实现差异、测试结果与产品合同",
-      agent: "检查偏离、生成风险清单、运行回归",
-      decision: "风险是否可接受，是否需要退回修改",
-      output: "验收结论与阻塞项",
-      gate: "产品与工程共同确认可交付",
-    },
-    {
-      index: "06",
-      title: "发布与回写",
-      summary: "人工守住发布闸门，并把结果写回事实源。",
-      input: "通过验收的变更与回滚方案",
-      agent: "整理发布检查、变更摘要和回写内容",
-      decision: "发布时机、最终合入与异常回滚",
-      output: "发布结果与持续迭代上下文",
-      gate: "人工发布决策完成",
-    },
-  ];
-  const prioritizedDeliverySteps = deliverySteps;
-  const toolStages = [
-    {
-      name: "需求澄清",
-      tools: [
-        ["证据聚合", "整理反馈、数据和业务信号"],
-        ["批量追问", "一次提出高密度关键问题"],
-        ["假设挑战", "发现未被说明的范围与替代方案"],
-      ],
-    },
-    {
-      name: "产品合同",
-      tools: [
-        ["状态定义", "列出正常、等待、失败与恢复状态"],
-        ["验收生成", "把产品判断转为可验证条件"],
-        ["命名校验", "减少设计、工程和算法之间的语义损耗"],
-      ],
-    },
-    {
-      name: "隔离验证",
-      tools: [
-        ["并排原型", "方向未定时比较不同范式"],
-        ["受约束实现", "方向明确后只修改允许范围"],
-        ["Fixture 构造", "复现 streaming、失败和边界状态"],
-      ],
-    },
-    {
-      name: "Review / Test",
-      tools: [
-        ["风险分级", "区分安全、需检查与阻塞变更"],
-        ["回归验证", "检查既有路径是否被破坏"],
-        ["人工闸门", "产品与工程共同做最终判断"],
-      ],
-    },
-    {
-      name: "交付回写",
-      tools: [
-        ["发布检查", "确认依赖、回滚和观测条件"],
-        ["结果回写", "把上线状态与变化同步到事实源"],
-        ["下一轮输入", "将反馈与遗留问题转成新证据"],
-      ],
-    },
-  ];
-  const architectureLayers = [
-    ["入口层", "自然语言、用户反馈、数据、截图与已有文档", "把零散触点转成可追踪输入。"],
-    ["编排层", "任务分类、上下文管理、多 Agent 协作", "决定先澄清、先验证还是直接修复。"],
-    ["工作单元层", "需求澄清、产品合同、原型、Review 与回写", "每个单元有明确输入、输出和反甜点区。"],
-    ["工具与事实层", "文档、设计系统、代码、测试与版本事实", "所有 Agent 共用同一事实源，不靠口头转述。"],
-  ];
-  const tasks = [
-    ["探索", "方向未拍板", "并排原型验证", "PM 选择范式后再进入实现"],
-    ["UI 执行", "方向已明确", "受约束修改现有组件", "不得改变数据协议和默认行为"],
-    ["新功能", "需要业务与 UI 协同", "最小可运行路径 + 测试", "产品与工程共同确认边界"],
-    ["Bug 修复", "已有行为异常", "复现 → 根因 → 最小修改", "避免借修复扩大功能范围"],
-  ];
+  const [activeTrack, setActiveTrack] = useState(0);
+  const [activeConstraint, setActiveConstraint] = useState(0);
+  const track = aiNativeDeliveryModel.tracks[activeTrack];
+  const constraint = aiNativeDeliveryModel.constraints[activeConstraint];
 
   return (
     <NarrativeShell project={project}>
       <section className="evidence-section">
         <NarrativeLead section={project.sections[0]} />
+        <div className="ai-cost-chain" aria-label="方向未定时直接进入工程的成本链">
+          {aiNativeDeliveryModel.costItems.map((item) => (
+            <article key={item.label}>
+              <span>{item.label}</span>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </article>
+          ))}
+        </div>
         <div className="boundary-note">
-          <strong>任务边界</strong>
-          <p>目标不是让 Agent 替代产品与工程决策，而是缩短产品判断到可运行验证的距离。</p>
+          <strong>产品判断</strong>
+          <p>效率不等于更快地产生代码，而是让不确定性在成本最低的阶段被暴露和拍板。</p>
         </div>
       </section>
 
-      <EvidenceSection group={groups[1]} hideTitle hideMeta>
-        <NarrativeLead section={project.sections[1]} />
-        <div className="context-bus">
-          <div className="context-bus__center">
-            <span>SHARED CONTEXT</span>
-            <strong>同一份产品判断</strong>
-            <small>目标 · 范围 · 状态 · 风险 · 验收</small>
-          </div>
-          {[
-            ["需求证据", "为什么要做"],
-            ["PRD / 合同", "什么算完成"],
-            ["可运行原型", "交互是否成立"],
-            ["测试 / Review", "边界是否守住"],
-          ].map(([title, description], index) => (
-            <article className={`context-node context-node--${index + 1}`} key={title}>
-              <span>0{index + 1}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
-        <div className="artifact-triptych">
-          <article>
-            <span>INPUT</span>
-            <h3>原始问题</h3>
-            <p>“长任务执行过程太碎，用户不知道 Agent 还在做什么。”</p>
-          </article>
-          <article>
-            <span>PROTOTYPE</span>
-            <h3>可运行验证</h3>
-            <p>构造 streaming、工具重复、确认和失败状态，验证聚合与打断规则。</p>
-          </article>
-          <article>
-            <span>CONTRACT</span>
-            <h3>工程验收</h3>
-            <p>主回复开始、未解决控制点、历史回放与恢复状态成为明确验收条件。</p>
-          </article>
-        </div>
-      </EvidenceSection>
-
-      <EvidenceSection group={groups[2]} hideTitle hideMeta>
-        <NarrativeLead section={project.sections[2]} />
-        <div className="decision-compare">
-          <article className="decision-compare__rejected">
-            <span>否决路径</span>
-            <h3>{project.decisionComparisons[0].rejected}</h3>
-          </article>
-          <div className="decision-compare__arrow" aria-hidden="true">→</div>
-          <article className="decision-compare__chosen">
-            <span>最终判断</span>
-            <h3>{project.decisionComparisons[0].chosen}</h3>
-            <p>{project.decisionComparisons[0].reason}</p>
-          </article>
-        </div>
-        <div className="decision-gates" aria-label="不可自动化的三个决策闸门">
-          {[
-            ["01", "产品范式", "方向未拍板时，Agent 只能提供证据和备选方案。"],
-            ["02", "需求边界", "范围、成功标准与风险由产品和工程共同确认。"],
-            ["03", "发布与回滚", "Agent 可准备检查，但不能替代最终发布决定。"],
-          ].map(([index, title, description]) => (
-            <article key={index}>
-              <span>{index}</span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
-        <div className="task-router">
-          <div role="tablist" aria-label="Agent 任务路由">
-            {tasks.map(([name], index) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={task === index}
-                className={task === index ? "is-active" : ""}
-                onClick={() => setTask(index)}
-                key={name}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          <article role="tabpanel">
-            <p className="eyebrow">TASK ROUTING</p>
-            <h3>{tasks[task][0]}</h3>
-            <dl>
-              <div><dt>输入状态</dt><dd>{tasks[task][1]}</dd></div>
-              <div><dt>验证方式</dt><dd>{tasks[task][2]}</dd></div>
-              <div><dt>关键护栏</dt><dd>{tasks[task][3]}</dd></div>
-            </dl>
-          </article>
-        </div>
-      </EvidenceSection>
-
       <EvidenceSection group={groups[0]} hideTitle hideMeta>
-        <NarrativeLead section={project.sections[3]} />
-        <PrototypeCaseShowcase />
-        <div className="delivery-browser">
-          <div className="delivery-browser__steps" role="tablist" aria-label="AI-Native 六步交付流程">
-            {prioritizedDeliverySteps.map((step, index) => (
+        <NarrativeLead section={project.sections[1]} />
+        <div className="ai-shared-contract">
+          <span>SHARED PRODUCT &amp; VISUAL CONTRACT</span>
+          <h3>产品目标 · 真实组件 · 仓库上下文 · 视觉约束</h3>
+          <p>两条路径都从事实和约束出发；区别只在于当前更需要比较方向，还是进入受约束的真实实现。</p>
+        </div>
+        <div className="ai-track-browser">
+          <div className="ai-track-browser__tabs" role="tablist" aria-label="两条并行提效路径">
+            {aiNativeDeliveryModel.tracks.map((item, index) => (
               <button
-                key={step.index}
+                key={item.id}
                 type="button"
                 role="tab"
-                aria-selected={deliveryStep === index}
-                className={deliveryStep === index ? "is-active" : ""}
-                onClick={() => setDeliveryStep(index)}
+                aria-selected={activeTrack === index}
+                aria-controls="ai-track-detail"
+                className={activeTrack === index ? "is-active" : ""}
+                onClick={() => setActiveTrack(index)}
               >
-                <span>{step.index}</span>
-                <strong>{step.title}</strong>
-                <small>{step.summary}</small>
+                <span>{item.label}</span>
+                <strong>{item.id === "prototype" ? "方向不确定" : "方向已明确"}</strong>
+                <small>{item.title}</small>
               </button>
             ))}
           </div>
-          <article className="delivery-browser__detail" role="tabpanel" aria-live="polite">
-            <p className="eyebrow">STEP {prioritizedDeliverySteps[deliveryStep].index}</p>
-            <h3>{prioritizedDeliverySteps[deliveryStep].title}</h3>
-            <p>{prioritizedDeliverySteps[deliveryStep].summary}</p>
-            <dl>
-              <div><dt>输入</dt><dd>{prioritizedDeliverySteps[deliveryStep].input}</dd></div>
-              <div><dt>Agent 加速</dt><dd>{prioritizedDeliverySteps[deliveryStep].agent}</dd></div>
-              <div className="is-decision"><dt>人工决策</dt><dd>{prioritizedDeliverySteps[deliveryStep].decision}</dd></div>
-              <div><dt>输出</dt><dd>{prioritizedDeliverySteps[deliveryStep].output}</dd></div>
-              <div><dt>进入下一步</dt><dd>{prioritizedDeliverySteps[deliveryStep].gate}</dd></div>
-            </dl>
+          <article id="ai-track-detail" className="ai-track-browser__detail" role="tabpanel" aria-live="polite">
+            <p className="eyebrow">{track.label}</p>
+            <h3>{track.title}</h3>
+            <p>{track.summary}</p>
+            <div className="ai-track-browser__steps">
+              {track.steps.map((step) => (
+                <article key={step.label}>
+                  <span>{step.label}</span>
+                  <strong>{step.title}</strong>
+                </article>
+              ))}
+            </div>
+            <div className="ai-track-browser__value">
+              <strong>核心价值</strong>
+              <p>{track.value}</p>
+            </div>
           </article>
         </div>
+        <p className="ai-track-browser__handoff">
+          轻量连接：当某个原型方向被确认且需要正式工程化时，它可以成为路线 B 的明确输入；但两条路径并不构成所有任务必须遵循的固定先后顺序。
+        </p>
+      </EvidenceSection>
+
+      <EvidenceSection group={groups[1]} hideTitle hideMeta>
+        <NarrativeLead section={project.sections[2]} />
+        <PrototypeCaseShowcase />
         <div className="boundary-note">
-          <strong>纠偏后的核心表达</strong>
-          <p>
-            Agent 可以加速证据整理、原型和测试，但不会自行决定产品范式，也不会绕过人工 Review
-            直接推向生产。
-          </p>
+          <strong>原型职责</strong>
+          <p>用可运行对比推进产品拍板；不把探索原型伪装成已经进入正式工程或上线的功能。</p>
         </div>
       </EvidenceSection>
 
-      <EvidenceSection group={groups[1]} hideTitle hideMeta id="evidence-collaboration-layers">
-        <NarrativeLead section={project.sections[4]} />
+      <EvidenceSection group={groups[2]} hideTitle hideMeta id="evidence-collaboration-layers">
+        <NarrativeLead section={project.sections[3]} />
         <ProjectCollaborationLayers />
-        <div className="toolbox-browser">
-          <div className="toolbox-browser__tabs" role="tablist" aria-label="AI-Native 能力工具箱">
-            {toolStages.map((stage, index) => (
+        <div className="ai-constraint-browser">
+          <div className="ai-constraint-browser__tabs" role="tablist" aria-label="四类可执行视觉约束">
+            {aiNativeDeliveryModel.constraints.map((item, index) => (
               <button
-                key={stage.name}
+                key={item.id}
                 type="button"
                 role="tab"
-                aria-selected={toolStage === index}
-                className={toolStage === index ? "is-active" : ""}
-                onClick={() => setToolStage(index)}
+                aria-selected={activeConstraint === index}
+                aria-controls="ai-constraint-detail"
+                className={activeConstraint === index ? "is-active" : ""}
+                onClick={() => setActiveConstraint(index)}
               >
-                {stage.name}
+                {item.title}
               </button>
             ))}
           </div>
-          <div className="toolbox-browser__cards" role="tabpanel">
-            {toolStages[toolStage].tools.map(([name, description]) => (
-              <article key={name}>
-                <span>CAPABILITY</span>
-                <h3>{name}</h3>
-                <p>{description}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-        <div className="architecture-browser">
-          <div className="architecture-browser__layers" role="tablist" aria-label="AI-Native 四层架构">
-            {architectureLayers.map(([name], index) => (
-              <button
-                key={name}
-                type="button"
-                role="tab"
-                aria-selected={architectureLayer === index}
-                className={architectureLayer === index ? "is-active" : ""}
-                onClick={() => setArchitectureLayer(index)}
-              >
-                <span>L{index + 1}</span>
-                {name}
-              </button>
-            ))}
-          </div>
-          <article role="tabpanel" aria-live="polite">
-            <p className="eyebrow">ARCHITECTURE L{architectureLayer + 1}</p>
-            <h3>{architectureLayers[architectureLayer][0]}</h3>
-            <strong>{architectureLayers[architectureLayer][1]}</strong>
-            <p>{architectureLayers[architectureLayer][2]}</p>
+          <article id="ai-constraint-detail" className="ai-constraint-browser__detail" role="tabpanel" aria-live="polite">
+            <header>
+              <p className="eyebrow">{constraint.label}</p>
+              <h3>{constraint.title}</h3>
+            </header>
+            <dl>
+              <div><dt>规则</dt><dd>{constraint.rule}</dd></div>
+              <div><dt>避免的问题</dt><dd>{constraint.risk}</dd></div>
+              <div><dt>对 AI Coding 的作用</dt><dd>{constraint.effect}</dd></div>
+            </dl>
           </article>
         </div>
       </EvidenceSection>
 
       <EvidenceSection group={groups[3]} hideTitle hideMeta>
-        <NarrativeLead section={project.sections[5]} />
-        <div className="external-proof">
-          <div>
-            <span>INPUT</span>
-            <p>一句话、截图与真实仓库约束</p>
-          </div>
-          <div>
-            <span>COMPARE</span>
-            <p>并排原型与关键取舍</p>
-          </div>
-          <div>
-            <span>GATE</span>
-            <p>Review、测试与人工发布</p>
-          </div>
+        <NarrativeLead section={project.sections[4]} />
+        <div className="ai-outcomes">
+          {aiNativeDeliveryModel.outcomes.map((item) => (
+            <article key={item.label}>
+              <span>{item.label}</span>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </article>
+          ))}
+        </div>
+        <div className="boundary-note">
+          <strong>责任边界</strong>
+          <p>
+            个人主导 replicate-ui-prototype，并与设计、研发共同沉淀视觉约束；项目级 AI 协作体系由研发主导，本人参与建设。Review、MR Gate 与回滚属于该团队体系的工程背景，不作为个人重点成果展开。
+          </p>
         </div>
       </EvidenceSection>
     </NarrativeShell>

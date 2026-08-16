@@ -1,6 +1,6 @@
 # 全站信息密度重构计划
 
-> 状态：待实施
+> 状态：实施中（共享普通内容卡与图集规则已纳入本轮；空间关系组件仍需逐项保留语义）
 > 范围：首页与四个项目页；不改简历打印样式、项目事实、证据来源或交互契约。
 > 依据：VISUAL-SPEC.md 第 7 节、PROJECT-SITE-BRIEF.md、EVIDENCE-INTERACTION-CONTRACT.md。
 
@@ -28,12 +28,12 @@
 
 | 优先级 | 组件 | 当前表现 | 影响页面 | 判断 |
 |---|---|---|---|---|
-| P0 | evidence-flow step | 固定最小 150px；Session-Eval 步骤仅 11–15 字 | Harness、Session-Eval、多模态 | 线性步骤只需顺序与连接关系，不需海报高度 |
-| P0 | evidence gallery button | 桌面通用高度最高 720px；手机通用 65vh / 549px | Harness、多模态 | contain 使截图周围出现大面积灰底 |
-| P1 | fact grid | 三栏统一 190px | 四个项目页 | 37–81 字的事实摘要被放大，首屏密度不足 |
-| P1 | capability matrix | 每格 220px，常仅 18–23 字 | 多模态 | 能力目录被做成空卡片 |
-| P1 | AI-Native 说明卡 | 工具卡/外部证据 220px，产物卡 250px，决策闸门约 207px | AI-Native | 文本量不足以支撑统一最低高度 |
-| P1 | architecture shift | 两侧约 84–105 字但高约 481px | Harness | 需保留对照，但应收紧纵向结构 |
+| P0 | evidence-flow step | 固定最小 150px；Session-Eval 步骤仅 11–15 字 | Harness、Session-Eval、多模态 | 已迁移为内容优先；线性步骤只需顺序与连接关系，不需海报高度 |
+| P0 | evidence gallery button | 桌面通用高度最高 720px；手机通用 65vh / 549px | Harness、多模态 | 已迁移为图片自然比例；可读面积不再被灰底稀释 |
+| P1 | fact grid | 三栏统一 190px | 四个项目页 | 已迁移为内容优先；37–81 字的事实摘要不再被放大 |
+| P1 | capability matrix | 每格 220px，常仅 18–23 字 | 多模态 | 已迁移为内容优先，能力目录不再被做成空卡片 |
+| P1 | AI-Native 说明卡 | 工具卡/外部证据 220px，产物卡 250px，决策闸门约 207px | AI-Native | 已迁移为内容优先；仅长详情与空间关系面板保留例外 |
+| P1 | architecture shift | 两侧约 84–105 字但高约 481px | Harness | 暂不迁移：需先在独立原型中验证收紧后仍能表达对照关系 |
 
 以下暂不纳入统一压缩：
 
