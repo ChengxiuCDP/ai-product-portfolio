@@ -24,6 +24,15 @@
 - 面对页面反馈先判断它属于事实、叙事结构、证据关系还是排版问题；涉及内容时必须同时检查对应截图和页面密度，涉及样式时必须确认没有削弱简历主线和证据含义。
 - 每个章节都要回答一个简历可追溯的问题，并紧跟相应判断或证据；不为“看起来完整”新增孤立章节，也不通过加大字号、留白或重复说明掩盖内容不清。
 
+## 开发目录与分支治理
+
+- 唯一开发目录是 `portfolio-site-unified`（git 主工作区，分支 `main`）；所有新 session 一律从该目录打开，直接在 `main` 上开发。
+- `portfolio-site` 是指向 `portfolio-site-unified` 的兼容符号链接，仅为保护历史 codex 会话的旧路径而存在；不得在链接路径下创建新任务或执行目录级操作。
+- 不保留长期 worktree；仅在负责人明确要求并行任务时创建（命名 `portfolio-site-<topic>`），内容合入 `main` 后立即 `git worktree remove` 并删除分支。
+- 临时 feature 分支合入 `main` 后立即删除；长期保留的分支只有 `main`、`gh-pages`（GitHub Pages 回退）与 `archive/*`（历史存档）。
+- `tmp/`、`output/`、`.vscode/`、`dist/` 等本地产物不入库；PDF 与 HTML 原型等导出产物统一备份到仓库外的 `portfolio-archive-outputs/`。
+- 延续历史会话时，若其记忆中的目录或分支与当前状态不符，先同步当前 git 状态（唯一目录 = `portfolio-site-unified`，分支 = `main`）再继续。
+
 ## Agent 协作协议
 
 - 负责人负责确认事实、个人归因、公开边界、叙事主线、产品方向与最终取舍；Agent 负责整体架构、技术方案、组件结构，以及内容—证据—实现的一致性。
