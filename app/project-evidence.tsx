@@ -737,7 +737,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
       focuses: [
         { id: "views", index: "01", title: "保存视图与筛选", label: "FILTER", description: "不同角色可以从同一批次中组合定位需要查看的 Session。", left: "4%", top: "21%", width: "92%", height: "12%" },
         { id: "queue", index: "02", title: "待评队列", label: "QUEUE", description: "队列行保留 Session、任务描述和资产缩略图，支持从候选进入详情。", left: "4%", top: "33%", width: "95%", height: "63%" },
-        { id: "review", index: "04", title: "进入人工复核", label: "REVIEW", description: "从队列选择目标 Session 后进入详情，继续完成证据定位与人审校准。", left: "78%", top: "9%", width: "20%", height: "23%" },
+        { id: "review", index: "03", title: "进入人工复核", label: "REVIEW", description: "从队列选择目标 Session 后进入详情，继续完成证据定位与人审校准。", left: "78%", top: "9%", width: "20%", height: "23%" },
       ],
       supportingAssets: [
         { src: "/evidence/eval工作台筛选filter.webp", title: "组合筛选展开", description: "筛选字段如何从 Session、产物和效率信号中组合。", width: 677, height: 611 },

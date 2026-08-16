@@ -44,7 +44,6 @@ export type Project = {
   outcome: string;
   evidenceGroups: EvidenceGroup[];
   decisionComparisons: DecisionComparison[];
-  interactiveModules: string[];
   sections: ProjectSection[];
 };
 
@@ -193,18 +192,6 @@ export const capabilityGroups = [
   },
 ];
 
-export const supportingCapabilities = [
-  "用户研究",
-  "指标拆解",
-  "产品策略",
-  "PE 调试",
-  "Vibe Coding",
-  "工作流验证",
-  "MCP",
-  "Memory",
-  "多 Agent 协作",
-];
-
 export const projects: Project[] = [
   {
     slug: "agent-harness",
@@ -315,7 +302,6 @@ export const projects: Project[] = [
         reason: "用户需要判断当前阶段、是否需要介入和失败后如何继续，而不是理解内部事件发生了多少次。",
       },
     ],
-    interactiveModules: ["HarnessStateMap", "CollapseMatrix", "FeedbackLoop"],
     sections: [
       {
         title: "01｜用户为什么会迷失",
@@ -423,7 +409,6 @@ export const projects: Project[] = [
         reason: "分数必须可复算、证据必须可定位、人机分歧必须落到同一判断单元。",
       },
     ],
-    interactiveModules: ["ScoringMethodToggle", "CheckExplorer", "CalibrationDemo"],
     sections: [
       {
         title: "01｜双轨评测与真实 Session",
@@ -571,7 +556,6 @@ export const projects: Project[] = [
         reason: "用户目标是完成内容，不是学习底层模型目录。",
       },
     ],
-    interactiveModules: ["CreationPath", "CapabilityMatrix", "RecoveryCases"],
     sections: [
       {
         title: "01｜为什么模型能力需要 Agent 化产品表达",
@@ -678,7 +662,6 @@ export const projects: Project[] = [
         reason: "效率来自在成本最低的阶段暴露不确定性，而不是更快地产生错误方向的代码。",
       },
     ],
-    interactiveModules: ["DualTrackBrowser", "PrototypeCaseShowcase", "DesignConstraintBrowser"],
     sections: [
       {
         title: "01｜为什么直接 Vibe Coding 成本高",
