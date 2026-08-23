@@ -1,0 +1,294 @@
+.figure {
+  margin: 40px 0 0;
+  min-width: 0;
+}
+
+.figure figcaption {
+  margin: 0 0 20px;
+  color: var(--blue);
+  font: 700 10px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.figureCaption {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font: 600 11px/1.5 var(--mono);
+}
+
+.growthWrap {
+  overflow-x: auto;
+}
+
+.growthSvg {
+  display: block;
+  min-width: 560px;
+  width: 100%;
+  height: auto;
+}
+
+.growthLine {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2px;
+}
+
+.growthDot {
+  fill: var(--blue);
+}
+
+.growthBaseline,
+.growthGridline {
+  stroke: var(--line);
+  stroke-width: 1px;
+}
+
+.growthValue {
+  font: 700 11px/1 var(--mono);
+  fill: var(--ink-soft);
+}
+
+.growthAxis {
+  font: 600 10px/1 var(--mono);
+  fill: var(--muted);
+}
+
+.gapGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.gapGroupLabel {
+  display: block;
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  font: 700 11px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 12px;
+}
+
+.barRow + .barRow {
+  margin-top: 12px;
+}
+
+.barName {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.barTrack {
+  height: 16px;
+  background: var(--fill);
+}
+
+.barFill {
+  display: block;
+  height: 16px;
+  background: var(--ink-soft);
+}
+
+.barFillEmpty {
+  display: block;
+  height: 16px;
+  width: 4px;
+  background: var(--coral);
+}
+
+.barValue {
+  color: var(--ink-soft);
+  font: 700 11px/1.3 var(--mono);
+  text-align: right;
+}
+
+.layerStack {
+  display: grid;
+  gap: 20px;
+}
+
+.layer,
+.layerHighlight {
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 8px 24px;
+  background: var(--paper-soft);
+}
+
+.layerHighlight {
+  background: var(--tint-blue);
+}
+
+.layer + .layer,
+.layer + .layerHighlight,
+.layerHighlight + .layer {
+  position: relative;
+}
+
+.layer + .layer::before,
+.layer + .layerHighlight::before,
+.layerHighlight + .layer::before {
+  content: "↓";
+  position: absolute;
+  top: -18px;
+  left: 24px;
+  color: var(--blue);
+  font: 700 12px/1 var(--mono);
+}
+
+.layerLabel {
+  color: var(--blue);
+  font: 700 11px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+}
+
+.layerItems {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.layerNote {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.scoreTrack {
+  display: flex;
+  height: 8px;
+  background: var(--fill);
+}
+
+.scoreSegment {
+  min-width: 0;
+  display: block;
+  background: var(--ink-soft);
+  border-left: 1px solid var(--paper);
+}
+
+.scoreLegend {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.scoreLegendItem {
+  min-width: 0;
+  padding-right: 8px;
+  display: grid;
+  gap: 4px;
+}
+
+.scoreLegendValue {
+  color: var(--ink-soft);
+  font: 700 11px/1.3 var(--mono);
+}
+
+.scoreLegendLabel {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.scopeBars {
+  display: grid;
+  gap: 16px;
+}
+
+.roadmapList {
+  margin-top: 0;
+}
+
+.scopeRow {
+  display: grid;
+  grid-template-columns: 40px 220px minmax(0, 1fr) 64px;
+  column-gap: 16px;
+  row-gap: 4px;
+  align-items: center;
+}
+
+.scopeIndex {
+  color: var(--blue);
+  font: 700 11px/1.3 var(--mono);
+}
+
+.scopeName {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.scopeTrack {
+  height: 8px;
+  background: var(--fill);
+}
+
+.scopeFill {
+  display: block;
+  height: 8px;
+  background: var(--blue);
+}
+
+.scopeValue {
+  color: var(--ink-soft);
+  font: 700 11px/1.3 var(--mono);
+  text-align: right;
+}
+
+.scopeNote {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 620px) {
+  .gapGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .layer,
+  .layerHighlight {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .layerNote {
+    grid-column: 1;
+  }
+
+  .scoreLegend {
+    row-gap: 8px;
+  }
+
+  .scoreLegendItem {
+    min-width: 104px;
+  }
+
+  .scopeRow {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+
+  .scopeTrack {
+    grid-column: 2 / -1;
+  }
+
+  .scopeValue {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .scopeNote {
+    grid-column: 2 / -1;
+  }
+}

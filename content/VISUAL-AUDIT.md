@@ -18,6 +18,7 @@
 - 现状：组件固有最小宽度约 687px（section 网格为 `150px 1fr`，steps 为 flex）。实测 910px 溢出 6px、901px 溢出 15px、621px 溢出 104px；900px 与 620px 恰好恢复。
 - 原因：`1fr` 轨道实际是 `minmax(auto, 1fr)`，内容固有最小宽度撑开轨道；900/620 两个断点之间无适配。
 - 修复：section 网格改 `150px minmax(0, 1fr)` 并加 `min-width: 0`；若仍有 strong 文本溢出则允许换行。
+- 后续（已关闭）：`.eval-loop-diagram` 整体已被 `EvalLoopDiagram` 内联 SVG 取代，相关 CSS 已从 `globals.css` 删除；该组件改为固定 800 viewBox + `min-width: 720px` 内部横向滚动，621–910px 区间不再存在页面级横向溢出。登记见 `VISUAL-SPEC.md` 的「项目页结构示意图」条目。
 
 ## P1 — 同层级明显不统一
 

@@ -1,9 +1,10 @@
 # 全站视觉规范（Visual Consistency Spec）
 
 > 状态：当前开发规范
-> 范围：首页 + 4 项目页（`/`、`/projects/agent-harness`、`/projects/session-eval`、`/projects/multimodal-creation`、`/projects/ai-native-delivery`）；简历页有独立 `--resume-*` 体系与打印规则，不适用本规范
+> 范围：首页、4 项目页、More Work 项目容器与 Research 内容页；简历页有独立 `--resume-*` 体系与打印规则，不适用本规范
 > 基线：tag `pre-visual-consistency`；视觉收敛已落地于分支 `refactor/visual-consistency`
 > 配套：证据交互规则见 `EVIDENCE-INTERACTION-CONTRACT.md`；项目叙事与事实边界见 `PROJECT-SITE-BRIEF.md`
+> 主题范围：首页已确认局部深色主题；项目页、More Work 子路由、Research、About 与简历保持纸面主题。迁移边界与验证结论见 `VISUAL-THEME-MIGRATION.md`。
 
 本规范定义全站视觉系统的唯一合法取值。后续任何样式修改，新增值必须落在下列档位上；与规范冲突时先更新本文件或记录例外，再改代码，不得静默偏离。
 
@@ -14,6 +15,20 @@
 - 不新增无理由的颜色、字号、间距、字距或断点；新值必须来自本规范的 token 或阶梯。
 - 视觉修改同时检查对应截图与页面密度；涉及证据组件时先读 `EVIDENCE-INTERACTION-CONTRACT.md`。
 - 移动端（≤620px）不得横向溢出；任何新组件必须通过第 11 节验收矩阵。
+
+### More Work 与 Research 补充规则
+
+- Research 是长文证据页，使用内容优先的编辑型层级：标题、引导、证据、判断和边界按阅读顺序展开，不把每段正文都包装成同权重卡片。
+- 默认只使用 `paper / paper-soft / ink / ink-soft / muted / line / blue`；`acid / coral / tint-*` 只有在表达真实状态差异时才能局部出现，不能用多组底色装饰时间线或结论。
+- 首页 More Work 是低权重项目目录，区块标题使用 `h2-home`，项目卡使用自然高度，不复用项目详情首屏，也不展示关联资产入口。目录、项目容器和 Research 都不得出现开发者控制台、原型切换器、未来占位卡或解释页面结构的开发备注。
+- DeepSeek Harness 项目容器与 Research 必须复用全站背景网格、SiteHeader、SiteFooter 和 900/620px 断点；标题使用 `h2-home` 档位，避免照搬项目页 `display-1`。项目容器标题后直接承载同源静态 Viewer，不再插入来源项目卡、内容章节标题或 Viewer 说明头。Viewer 是全宽交互工作台 iframe（默认进入 C8 列表），按“交互工作台例外”登记高度桌面 960px、≤900px 720px、≤620px 640px，1px `line` 边框、`paper` 底色，不适用内容卡自然高度规则。Viewer 与下方真实 Session 复盘卡必须属于同一个全宽父容器，二者统一 `width: 100%` 与 `border-box`，不得对子项设置不同 `max-width`；复盘卡保留 hover/focus。
+- Research 正文采用最大宽度 860px 的居中单列阅读，不显示页面目录，不在页尾重复 Viewer 入口。通过 `02 / Session-Eval` 来源标记、关联项目行和 Session-Eval 工作台章节的反向项目卡建立视觉归属；不得设计成脱离作品集的独立研究博客。
+- 长程 Trace 按事件顺序组织，评分使用一个等式和维度明细，五项原因使用紧凑编号内容块。正文不依靠连续横线分隔章节和行项；除 Header、Footer、可点击项目卡等确实需要界定关系的位置外，优先通过留白、字号和浅底色建立层级。
+- dsh-plugin hub 叙事页复用 Research 页面架构与同一 research.module.css（hero、事实条、六章、时间线、证据卡、评分卡、980px 之外的内容卡规则不变）。证据链外链列表复用 `flow` 结构，链接使用 `blue` 色 + text-link 同款下划线语义（`text-decoration-color: transparent`、offset 5px、hover/focus 显示下划线），不新增档位；该叙事页的「线上产品」跳转卡沿用 `sourceProject` 卡片形态，外链新窗口打开。
+- 叙事页图表组件（`app/research/dsh-plugin-hub/charts.module.css`）登记如下：图表容器为 `figure`（顶部外边距 40px，是图表与上文之间的唯一间距来源），标题行使用 mono 10px `blue`（figcaption 档位，不强制 uppercase，保留 topic 等标识符原始大小写），说明行与轴标签使用 mono 11px `muted`；几何与轴线统一 1px `line`，数据主体使用 `blue`，填充使用 `fill` 与 `paper-soft`；`tint-blue` 只用于表达「本项目补上的层级」（状态差异），`coral` 只用于表达真空功能位（真实缺失，4px 槽）。层级卡片 padding 24px 28px（与研究模块内容卡一致）；柱条高度 8px（堆积条、范围条）与 16px（对比条），行间距 12px、分组间距 24px；SVG 曲线 viewBox 640×220 等比缩放，620px 以下通过内部横向滚动保持数值可读（滚动下限 560px）；层级图箭头使用与 `flow` 相同的箭头语义（文字 `↓`，`blue` 色）。图表内部不得再设置与 figure 重复的顶部外边距；620px 断点图表内部换行，不横向溢出。
+- 项目页结构示意图（`app/project-diagrams.tsx` + `app/globals.css` 的 `.project-diagram` / `.pdiag-*`）登记如下：这批图替代原先用 CSS 卡片加「→」拼出的流程块（`.eval-loop-diagram`、`.architecture-shift` / `.architecture-stack`、`.rule-cascade__ladder`、`.collaboration-layers__grid`、multimodal 的 `.annotation-strip` 与 01–06 `<Flow>`），原因是那种画法只能表达线性顺序，无法表达收敛比例、闭环回边、嵌套作用域和分层约束方向——而这几点正是各页的论点本身；上述选择器已从 `globals.css` 删除，不得复活。实现为**内联 SVG**而非位图或外链 `.svg`：只有内联才能引用 CSS token，文本才是可选中、可读屏、走 `--mono` 系统字体栈的真实 `<text>`。容器为 `figure.project-diagram`（顶部外边距 40px，是图与上文之间的唯一间距来源），标题行 `figcaption` 使用 mono 10px `blue` + 0.08em，说明行 `.project-diagram__caption` 使用 mono 11px `muted`。图内文字只有三档：`.pdiag-phase`（11px `blue`，阶段/作用域标识）、`.pdiag-label`（11px `ink` + 0.08em，主标签）、`.pdiag-value`（11px `muted`，数值与中文说明）；几何统一 1px 描边，`line` 为常规边框、`blue` 为箭头与强调边框，填充只用 `paper-soft`、`fill` 与 `tint-blue`，`tint-blue` 仅用于标记人工介入点、有状态骨架、判断闸门等**状态差异**，不作装饰。viewBox 宽度一律 800，对齐 `.page-shell` 的 800px 上限，桌面端 1:1 渲染以保证 11px 是真实 11px；高度按内容取值，不强制统一。`.project-diagram__svg` 设 `min-width: 720px`，视口收窄时不再等比缩小，改由 `.project-diagram__scroll` 内部横向滚动（有效字号下限 9.9px），页面本身在 620px 与 375px 均不得横向溢出。每张图必须带 `<title>` 与 `<desc>`，`<desc>` 用中文完整复述图形结构与关系，脱离视觉后语义仍然成立。图内一律不出现硬编码色值。
+- Research 页 hero h1（复用 h2-home 字号）行高为 1.1：多行中文大标题可读性例外（h2-home 档位行高 1 仅适用于单行区块标题）；≤620px 保持 40px 字号与 1.1 行高。
+- 路线图列表复用 Research 模块的 `reasonList` / `reasonItem` 卡片形态（padding 24px 28px、编号列 40px、标题列 220px、行间距 12px），放在图表 figure 容器内时通过 `roadmapList` 清零自带顶部外边距，由 figure 的 40px 承担与上文的间距。
 
 ## 2. 设计 Token（`app/globals.css` `:root`）
 
@@ -44,8 +59,20 @@
 | `--ink-green` | `#52671f` | 绿色文字 |
 | `--fill` | `rgba(22, 24, 19, 0.04)` | 弱填充（落选卡片、背景层） |
 | `--focus` | `rgba(199, 255, 54, 0.16)` | 证据高亮遮罩 |
+| `--home-void` | `#07090d` | 首页深色页面底 |
+| `--home-deep` | `#0d1524` | 首页 Field / More Work 的阅读深度 |
+| `--home-text` | `#f4f7ff` | 首页主文字与必要浅色表面 |
+| `--home-muted` | `#a0aec0` | 首页次级文字与降权内容 |
+| `--home-blue` | `#7bb4ff` | 首页唯一通用交互色：链接、hover、focus、选中与关系高亮 |
+| `--home-space` | 首页深色 token 的派生渐变 | Hero、Field 与首页 More Work 共用的连续背景画布 |
+| `--field-void` | `var(--home-void)` | 首页 Capability Field 深色空间终态，仅限该场景 |
+| `--field-deep` | `var(--home-deep)` | 首页 Capability Field 深度层，仅限该场景 |
+| `--field-signal` | `#ffd166` | Field Canvas 非交互远景信号；不用于选中或状态 |
+| `--field-line` | `#466788` | Capability Field 非选中关系线，仅限该场景 |
 
 规则：**新样式**中的颜色一律引用 token，禁止新增硬编码十六进制或 rgba；存量硬编码中性色见第 13 节"存量中性色待清理"，遇到相关组件修改时替换为对应 token 或登记例外，不得扩散。
+
+首页深色背景使用单一 `--home-space`：它只由 `--home-void`、`--home-deep`、`--home-blue` 与透明色派生，并由首页 `main` 单独绘制。Hero、Field 与首页 More Work 只作为透明内容层叠加；Field 不得绘制独立底色或遮罩，从而避免出现容器边界。不得新增紫色、独立装饰色或自动播放的背景动画。
 
 ### 字体栈
 
@@ -74,7 +101,7 @@
 
 规则：
 
-- 组件内部层级尺寸（check-explorer、harness-anatomy、architecture-*、capability-map 等）保留各自的层级字号，只要求字距与间距遵循本规范；不得为了对齐而压扁密集证据组件。
+- 组件内部层级尺寸（check-explorer、harness-anatomy、project-diagram、capability-map 等）保留各自的层级字号，只要求字距与间距遵循本规范；不得为了对齐而压扁密集证据组件。
 - 中文大标题行高不得低于 1；正文行高统一 1.65，不再出现 1.7–1.85 的离群值。
 - 流程步骤、事实标签和说明型卡片使用 aux 档（14px）或既有组件微标签；不得以放大字号或固定高度弥补信息量不足。
 
@@ -148,7 +175,7 @@
 
 - 全站只有两个断点：`@media (max-width: 900px)` 与 `@media (max-width: 620px)`。
 - `.page-shell`：≥901px 为 `min(1280px, calc(100% - 80px))`；≤900px 为 `min(calc(100% - 30px), 800px)`；≤620px 仍保持左右各 `15px`。桌面端以更清晰的外边距区分内容区与纸张背景；窄屏保持既有可读宽度。
-- 组件折叠必须落在 900 或 620；网格内容需要收缩时使用 `minmax(0, 1fr)` + `min-width: 0`（参考 `.eval-loop-diagram > section` 的修复模式），不新增猜测性断点规则。
+- 组件折叠必须落在 900 或 620；网格内容需要收缩时使用 `minmax(0, 1fr)` + `min-width: 0`（参考 `.harness-control-rules` 的 `repeat(3, minmax(0, 1fr))` 模式），不新增猜测性断点规则。
 - 新组件必须通过第 11 节宽度矩阵，否则视为未完成。
 
 ## 9. 证据组件硬规则
@@ -188,12 +215,12 @@ npm run build
 |---|---|---|
 | `.hero__intro p` | 行高 1.45；两段均使用正文色，第一段为能力总起、第二段为方法说明 | 首页引导段层级，保持 |
 | `.closing` | 110px + calc 复合间距 | 全出血带，保持 |
-| `architecture-stack--semantic` | 边框绿 `#cbd3b8`、`#8fa34c` | 图内语义分层色，保持 |
-| 密集组件微标签 | 10px（map-center small、check-explorer small、eval-loop b 等） | 组件内部信息密度，保持 |
+| 密集组件微标签 | 10px（map-center small、check-explorer small、project-diagram figcaption 等） | 组件内部信息密度，保持 |
 | `.evidence-section > h2`、`.evidence-section__meta` | 当前从不渲染 | 所有 `EvidenceSection` 均传 `hideTitle hideMeta`；若将来启用，h2 必须用 h2-project 档位 |
 | `harness-state`、`context-bus` | 显式空间高度 | 承担任务状态／上下文关系，不属于短文本卡；修改时必须保留状态和关系语义 |
-| `ai-track-browser` | 双轨可切换详情的最低高度 | 两条并行路径需要在切换前后保持阅读位置，并承载四步路径与核心价值；620px 以下恢复自然高度，不得将此例外扩散至普通说明卡 |
-| `architecture-shift__bridge` | 移动端 90px 连接区 | 仅用于竖向布局中保留两种架构之间的箭头关系；不能折叠为无语义留白 |
+| `ai-track-browser` | 可切换详情的最低高度 | 左轨承载 UI 改动路由（入口、判断、两个可选环节、合流），右侧详情需在切换前后保持阅读位置并承载四步路径与核心价值；静态节点用 `paper` 底色与无 hover 与可点击环节区分；620px 以下恢复自然高度，不得将此例外扩散至普通说明卡 |
+| `home-capability-scene` / `capability-field` / 首页 More Work | 仅桌面：220vh 场景与 100dvh sticky、全宽无边框的浅→深 2.5D 空间；More Work 承接深色终态后渐回纸面 | 首页用滚动完成“职业主张 → 能力与项目关系 → 次级目录”的单次转场；固定镜头，Canvas 只提供雾、微光、远近与有限视差，文本、路由与交互保持 HTML 层。≤900px 恢复内容自然高度与分簇阅读，不加载 WebGL 或连线。 |
+| `main.home-theme--midnight` | 首页连续黑蓝主题 | 用深色承接 Hero → Field → More Work → Experience；`paper / paper-soft` 在该范围内转为文字与必要浅色表面，蓝色统一交互态，暖黄只作为 Field Canvas 远景信号。项目页、Research、About 与简历不继承。 |
 
 新增例外必须在此表登记，并附原因。
 

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Part A 冻结构建产物：不在作品集内手工编辑，也不参与本仓 lint。
+    "public/more-work/deepseek-harness-session-eval/viewer/**",
   ]),
 ]);
 

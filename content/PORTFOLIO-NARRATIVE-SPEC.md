@@ -34,6 +34,20 @@
 
 项目集首页可以压缩表达这条能力链；项目详情页负责展开证据，不应让每一页重新发明自己的职业定位。
 
+### 2.1 More Work 与个人 Research 的次级层级
+
+个人项目与 Research 可以证明工作经历之外的主动研究、真实使用和产品复盘能力，但不能作为第五个同权重工作项目进入四项目能力链。
+
+首页在重点项目与经历之间设置 `MORE WORK / 03｜个人项目与研究`，只承担项目集合与入口，不展开项目首屏、完整结论或关联资产。每张目录卡只保留项目身份、类别、一句差异和唯一入口。
+
+当前 DeepSeek Harness 真实 Session 评测的唯一叙事基线为 [`DSH-TRACE-RESEARCH-NARRATIVE.md`](./DSH-TRACE-RESEARCH-NARRATIVE.md)。首页目录进入 `/more-work/deepseek-harness-session-eval` 项目容器；容器负责组织 C8 静态 Viewer 与真实 Session Research；Research 负责完整分析。它必须明确显示自己是 `02 / Session-Eval｜Agent 质量判断体系` 的延伸研究；Session-Eval 工作台章节保留反向项目卡，但 More Work 和 Research 都不进入 `projects` 数据、能力地图或项目页 Next Case 循环。
+
+若已有源产品仓库能够产出完全脱离后端的脱敏静态 Viewer，作品集不得复制第二套工作台或数据流。作品集只保存已验收的冻结公开构建产物：Viewer 静态目录整体导入 `public/more-work/deepseek-harness-session-eval/viewer/`，由项目容器同源嵌入，不在作品集内手工编辑；后续更新只能以新的完整交付目录整体替换。源仓库（Part A）仍是 Viewer 源码与数据生成的权威来源。Viewer 入口只属于 More Work 项目容器，不在首页目录或 Research 长文中重复出现。
+
+More Work、项目容器和 Research 的公开文案必须直接面向读者描述项目身份、研究问题、事实、判断、证据和边界。页面不得把“位于哪个区块之后”“上方内容保持不变”“这里只用于预览”“哪个仓库负责实现”或“等待另一端交付”等开发说明当成正文；这些信息只属于规范、原型标记或验收记录。也不得把“按叙事链”“把……写清”“而不是只列……”等解释页面写法的元说明写进正文。
+
+叙事页不得连续依赖纯文本块：凡是数据存在随时间变化、构成占比、范围递进或层级关系，必须为它配置对应的视觉结构（增长曲线、对比条、堆积条、层级图、流程或漏斗），并给图表标题、数值口径与必要说明。图表是证据的另一种呈现，不是装饰；图表数据与正文数据必须同源，禁止图表与文字各写一套数。
+
 ## 3. 单项目叙事契约
 
 每个项目都沿着以下链路组织：
@@ -224,6 +238,7 @@ Agent 应自动承担以下工作：
 | `EVIDENCE-INTERACTION-CONTRACT.md` | 证据素材和截图交互契约 |
 | `VISUAL-SPEC.md` | 全站视觉 token、密度、断点和响应式规则 |
 | `INTERVIEW-STAR-NARRATIVE.md` | 个人面试准备，不作为运行时或事实源 |
+| `DSH-TRACE-RESEARCH-NARRATIVE.md` | DSH 个人 Research 页的叙事顺序、事实、Viewer 分工与验收红线 |
 | `minimaxhub_benchmark/_agent_harness_explain_2026-08-08.md` | Agent Harness 与相关 AI 产品能力的最新分析和能力叙事主盘 |
 | `plan.md` | 当前一次任务的执行计划和验证记录 |
 | `content/archive/` | 历史材料，只用于追溯 |
