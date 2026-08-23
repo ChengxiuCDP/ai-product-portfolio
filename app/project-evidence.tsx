@@ -3,6 +3,15 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { aiNativeDeliveryModel, type EvidenceGroup, type Project, type ProjectStatus } from "./content";
+import { SessionEvalResearchCard } from "./research/deepseek-harness-session-eval/research-section";
+import {
+  ArchitectureShiftDiagram,
+  CollaborationStackDiagram,
+  CreationCycleDiagram,
+  EvalLoopDiagram,
+  MultimodalFoundationDiagram,
+  RuleCascadeDiagram,
+} from "./project-diagrams";
 
 const statusClass: Record<ProjectStatus, string> = {
   已上线: "status-chip--live",
@@ -453,36 +462,7 @@ export function HarnessNarrative({ project }: { project: Project }) {
 
       <EvidenceSection group={groups[1]} hideTitle hideMeta id="evidence-architecture">
         <NarrativeLead section={project.sections[2]} />
-        <div className="architecture-shift" aria-label="Agent Harness 从 V1 单一 media-agent 到 V2 四角色执行链">
-          <article>
-            <p className="eyebrow">V1 / SINGLE MEDIA-AGENT</p>
-            <h3>一个角色集中组织执行</h3>
-            <div className="architecture-stack">
-              <span>意图理解</span>
-              <span>路径选择</span>
-              <span>计划组织</span>
-              <span>工具协调</span>
-              <span>结果交付</span>
-            </div>
-            <p>执行组织集中在单一 media-agent 中，状态、计划和恢复边界容易依赖上下文维持。</p>
-          </article>
-          <div className="architecture-shift__bridge" aria-hidden="true">
-            <span>职责拆分／状态外显</span>
-            <b>→</b>
-          </div>
-          <article>
-            <p className="eyebrow">V2 / RESPONSIBILITY CHAIN</p>
-            <h3>四个角色共同推进任务</h3>
-            <div className="architecture-stack architecture-stack--semantic">
-              <span>media-agent / 意图与交付</span>
-              <span>router / 最小路由</span>
-              <span>planner / 有状态计划</span>
-              <span>executor / work item</span>
-              <span>状态、结果与恢复</span>
-            </div>
-            <p>planner 维护 Stage Execution Plan，executor 返回结果与失败项，任务因此可以被修改、恢复和局部推进。</p>
-          </article>
-        </div>
+        <ArchitectureShiftDiagram />
         <section className="harness-mechanism-context" aria-labelledby="harness-mechanism-title">
           <div>
             <p className="eyebrow">EXECUTION FRAMEWORK</p>
@@ -771,43 +751,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
     <NarrativeShell project={project}>
       <EvidenceSection group={groups[0]} hideTitle hideMeta>
         <NarrativeLead section={project.sections[0]} />
-        <div className="eval-loop-diagram" aria-label="Agent Eval 评测闭环">
-          <section>
-            <span className="eval-loop-diagram__phase">01 / 流量进入</span>
-            <div className="eval-loop-diagram__steps">
-              <article><b>TRAFFIC</b><strong>日均 1 万+ 完整用户 Session</strong></article>
-              <i aria-hidden="true">→</i>
-              <article><b>SCREEN</b><strong>11 个信号初筛</strong></article>
-              <i aria-hidden="true">→</i>
-              <article><b>QUEUE</b><strong>约 500 条／天待评队列</strong></article>
-            </div>
-            <p>初筛只建立待评队列，不直接给出质量结论。</p>
-          </section>
-          <section>
-            <span className="eval-loop-diagram__phase">02 / 深度评测</span>
-            <div className="eval-loop-diagram__steps">
-              <article><b>TRACE</b><strong>完整 Session</strong></article>
-              <i aria-hidden="true">→</i>
-              <article><b>RUBRIC</b><strong>5 个维度 · 19 条 Check</strong></article>
-              <i aria-hidden="true">→</i>
-              <article><b>EVIDENCE</b><strong>定位判断依据</strong></article>
-              <i aria-hidden="true">→</i>
-              <article><b>JUDGE</b><strong>逐项判断</strong></article>
-              <i aria-hidden="true">→</i>
-              <article><b>HUMAN</b><strong>复核与校准</strong></article>
-            </div>
-          </section>
-          <section>
-            <span className="eval-loop-diagram__phase">03 / 结果回流</span>
-            <div className="eval-loop-diagram__steps">
-              <article><b>RESULT</b><strong>按规则汇总已确认结果</strong></article>
-              <i aria-hidden="true">→</i>
-              <article><b>RETURN</b><strong>结构化标注回流 Benchmark</strong></article>
-              <i aria-hidden="true">→</i>
-              <article><b>ITERATE</b><strong>为后续 Agent 版本验证提供输入</strong></article>
-            </div>
-          </section>
-        </div>
+        <EvalLoopDiagram />
       </EvidenceSection>
 
       <EvidenceSection group={groups[1]} hideTitle hideMeta>
@@ -821,6 +765,7 @@ export function SessionEvalNarrative({ project }: { project: Project }) {
           ]}
         />
         <ScreenshotEvidence views={workbenchViews} />
+        <SessionEvalResearchCard />
       </EvidenceSection>
 
       <EvidenceSection group={groups[2]} hideTitle hideMeta>
@@ -965,23 +910,36 @@ function renderNarrativeText(text: string) {
 }
 
 function ProjectCollaborationLayers() {
+  const { ruleCascade, featureRun } = aiNativeDeliveryModel;
+
   return (
     <section className="collaboration-layers" aria-labelledby="collaboration-layers-title">
       <div className="collaboration-layers__intro">
         <span>PROJECT-LEVEL AI COLLABORATION</span>
         <h2 id="collaboration-layers-title">从仓库规则到可验证执行</h2>
         <p>
-          视觉合同位于项目规则与任务工作流之间：它既约束产出长什么样，也约束 UI 修改不能越过哪些功能和数据边界。
+          项目级 Harness 不是其中某一个工具，而是这五层的总和：规则约束能做什么，合同约束产出长什么样，流程约束按什么顺序做，工具约束在哪里执行，门禁决定能不能合入。
         </p>
       </div>
-      <div className="collaboration-layers__grid">
-        {aiNativeDeliveryModel.collaborationLayers.map((layer) => (
-          <article key={layer.title}>
-            <span>{layer.label}</span>
-            <h3>{layer.title}</h3>
-            <p>{layer.description}</p>
-          </article>
-        ))}
+      <CollaborationStackDiagram />
+
+      <div className="rule-cascade">
+        <header className="rule-cascade__head">
+          <p className="eyebrow">{ruleCascade.label}</p>
+          <h3>{ruleCascade.title}</h3>
+          <p>{ruleCascade.mechanism}</p>
+        </header>
+        <RuleCascadeDiagram />
+        <p className="rule-cascade__effect">{ruleCascade.effect}</p>
+      </div>
+
+      <div className="harness-run">
+        <header className="harness-run__head">
+          <p className="eyebrow">{featureRun.label}</p>
+          <h3>{featureRun.title}</h3>
+        </header>
+        <Flow steps={featureRun.steps} density="compact" />
+        <p className="harness-run__note">{featureRun.note}</p>
       </div>
     </section>
   );
@@ -1028,23 +986,7 @@ export function MultimodalNarrative({ project }: { project: Project }) {
         <NarrativeLead section={project.sections[0]} />
         <EvidenceGallery group={groups[0]} layout="feature" />
         <NarrativeLead section={project.sections[1]} />
-        <div className="annotation-strip">
-          <div>
-            <span>MODEL</span>
-            <strong>底层能力</strong>
-            <p>图像、视频、增强和编辑模型提供不同输入输出能力。</p>
-          </div>
-          <div>
-            <span>HARNESS</span>
-            <strong>任务编排</strong>
-            <p>Agent 决定调用什么能力，并把资产、约束和结果连成一条任务链。</p>
-          </div>
-          <div>
-            <span>WORKFLOW</span>
-            <strong>连续创作</strong>
-            <p>生成结果进入选择、编辑与资产编排，而不是一次性下载终点。</p>
-          </div>
-        </div>
+        <MultimodalFoundationDiagram />
         <div className="project-scope-note">
           <strong>证据来源与项目边界</strong>
           <p>海螺 AI 的截图证明模型接入与创作工具产品化；MiniMax Hub 的 Canvas 截图证明资产如何进入后续创作。两类证据共同解释“连续创作”的产品判断，不代表同一产品交付。</p>
@@ -1075,17 +1017,7 @@ export function MultimodalNarrative({ project }: { project: Project }) {
           </article>
         </div>
         <NarrativeLead section={project.sections[3]} />
-        <Flow
-          density="compact"
-          steps={[
-            ["01", "生成候选"],
-            ["02", "选择与比较"],
-            ["03", "局部编辑"],
-            ["04", "资产引用"],
-            ["05", "Agent 继续任务"],
-            ["06", "交付 / 再编辑"],
-          ]}
-        />
+        <CreationCycleDiagram />
         <EvidenceGallery group={groups[1]} density="compact" />
       </EvidenceSection>
 
@@ -1126,6 +1058,7 @@ export function AiNativeNarrative({ project }: { project: Project }) {
   const [activeConstraint, setActiveConstraint] = useState(0);
   const track = aiNativeDeliveryModel.tracks[activeTrack];
   const constraint = aiNativeDeliveryModel.constraints[activeConstraint];
+  const { uiRouting } = aiNativeDeliveryModel;
 
   return (
     <NarrativeShell project={project}>
@@ -1151,25 +1084,43 @@ export function AiNativeNarrative({ project }: { project: Project }) {
         <div className="ai-shared-contract">
           <span>SHARED PRODUCT &amp; VISUAL CONTRACT</span>
           <h3>产品目标 · 真实组件 · 仓库上下文 · 视觉约束</h3>
-          <p>两条路径都从事实和约束出发；区别只在于当前更需要比较方向，还是进入受约束的真实实现。</p>
+          <p>两个环节都从同一份事实和约束出发；区别只在于当前更需要比较方向，还是进入受约束的真实实现。</p>
         </div>
         <div className="ai-track-browser">
-          <div className="ai-track-browser__tabs" role="tablist" aria-label="两条并行提效路径">
-            {aiNativeDeliveryModel.tracks.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTrack === index}
-                aria-controls="ai-track-detail"
-                className={activeTrack === index ? "is-active" : ""}
-                onClick={() => setActiveTrack(index)}
-              >
-                <span>{item.label}</span>
-                <strong>{item.id === "prototype" ? "方向不确定" : "方向已明确"}</strong>
-                <small>{item.title}</small>
-              </button>
-            ))}
+          {/* 左轨即 UI 改动路由：入口与判断在上，两个可选环节居中，合流在下。 */}
+          <div className="ai-track-browser__rail">
+            <article className="track-rail__node">
+              <span>{uiRouting.entry.label}</span>
+              <strong>{uiRouting.entry.title}</strong>
+              <small>{uiRouting.entry.note}</small>
+            </article>
+            <article className="track-rail__node track-rail__node--gate">
+              <span>{uiRouting.gate.label}</span>
+              <strong>{uiRouting.gate.question}</strong>
+              <small>{uiRouting.gate.bypass}</small>
+            </article>
+            <div className="ai-track-browser__tabs" role="tablist" aria-label="UI 改动路由中的两个环节">
+              {aiNativeDeliveryModel.tracks.map((item, index) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTrack === index}
+                  aria-controls="ai-track-detail"
+                  className={activeTrack === index ? "is-active" : ""}
+                  onClick={() => setActiveTrack(index)}
+                >
+                  <span>{item.label}</span>
+                  <strong>{item.branch}</strong>
+                  <small>{item.title}</small>
+                </button>
+              ))}
+            </div>
+            <article className="track-rail__node track-rail__node--merge">
+              <span>{uiRouting.merge.label}</span>
+              <strong>{uiRouting.merge.title}</strong>
+              <small>{uiRouting.merge.note}</small>
+            </article>
           </div>
           <article id="ai-track-detail" className="ai-track-browser__detail" role="tabpanel" aria-live="polite">
             <p className="eyebrow">{track.label}</p>
@@ -1189,18 +1140,12 @@ export function AiNativeNarrative({ project }: { project: Project }) {
             </div>
           </article>
         </div>
-        <p className="ai-track-browser__handoff">
-          轻量连接：当某个原型方向被确认且需要正式工程化时，它可以成为路线 B 的明确输入；但两条路径并不构成所有任务必须遵循的固定先后顺序。
-        </p>
+        <p className="ai-track-browser__handoff">{uiRouting.correction}</p>
       </EvidenceSection>
 
       <EvidenceSection group={groups[1]} hideTitle hideMeta>
         <NarrativeLead section={project.sections[2]} />
         <PrototypeCaseShowcase />
-        <div className="boundary-note">
-          <strong>原型职责</strong>
-          <p>用可运行对比推进产品拍板；不把探索原型伪装成已经进入正式工程或上线的功能。</p>
-        </div>
       </EvidenceSection>
 
       <EvidenceSection group={groups[2]} hideTitle hideMeta id="evidence-collaboration-layers">
@@ -1233,6 +1178,18 @@ export function AiNativeNarrative({ project }: { project: Project }) {
               <div><dt>对 AI Coding 的作用</dt><dd>{constraint.effect}</dd></div>
             </dl>
           </article>
+        </div>
+        <div className="contract-enforcement">
+          <p className="eyebrow">HOW THE CONTRACT IS ENFORCED</p>
+          <div className="contract-enforcement__grid">
+            {aiNativeDeliveryModel.contractEnforcement.map((item) => (
+              <article key={item.label}>
+                <span>{item.label}</span>
+                <strong>{item.title}</strong>
+                <p>{item.description}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </EvidenceSection>
 

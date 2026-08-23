@@ -1,0 +1,178 @@
+.hero {
+  padding: 60px 0 48px;
+  max-width: 900px;
+}
+
+.hero h1 {
+  margin: 24px 0 32px;
+  font: 700 clamp(32px, 4.4vw, 48px) / 1.2 var(--sans);
+  letter-spacing: -0.06em;
+}
+
+.hero h1 em {
+  color: var(--blue);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.heroIntro {
+  margin: 0;
+  max-width: 640px;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.story {
+  padding: 40px 0 80px;
+  max-width: 860px;
+}
+
+.storyItem {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 32px;
+}
+
+.storyItem + .storyItem {
+  margin-top: 48px;
+}
+
+.storyLabel {
+  padding-top: 4px;
+  color: var(--blue);
+  font: 700 11px/1.5 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.storyItem p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.focus {
+  padding: 80px 0;
+  border-top: 1px solid var(--ink);
+}
+
+.focusGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+}
+
+.focusItem {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.focusItem h3 {
+  margin: 0 0 10px;
+  font: 700 12px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.focusItem p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.index {
+  padding: 80px 0;
+  border-top: 1px solid var(--ink);
+}
+
+.indexGroup {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 24px;
+}
+
+.indexGroup + .indexGroup {
+  margin-top: 32px;
+}
+
+.indexGroup > span {
+  color: var(--blue);
+  font: 700 11px/1.5 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.indexList {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.closing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding: 80px 0 100px;
+  border-top: 1px solid var(--ink);
+}
+
+.closing a {
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .focusGrid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .indexGroup {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .hero {
+    padding: 40px 0 40px;
+  }
+
+  .hero h1 {
+    margin: 20px 0 24px;
+  }
+
+  .story {
+    padding: 32px 0 60px;
+  }
+
+  .storyItem {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .storyItem + .storyItem {
+    margin-top: 32px;
+  }
+
+  .focus,
+  .index {
+    padding: 48px 0;
+  }
+
+  .indexGroup {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .indexGroup + .indexGroup {
+    margin-top: 24px;
+  }
+
+  .closing {
+    padding: 48px 0 80px;
+  }
+}

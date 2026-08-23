@@ -50,6 +50,7 @@ export type Project = {
 export type AiNativeTrack = {
   id: "prototype" | "project-harness";
   label: string;
+  branch: string;
   title: string;
   summary: string;
   steps: { label: string; title: string }[];
@@ -65,6 +66,14 @@ export type AiNativeConstraint = {
   effect: string;
 };
 
+export type AiNativeRuleLayer = {
+  id: "repo" | "app" | "client" | "package" | "service";
+  depth: number;
+  scope: string;
+  covers: string;
+  answers: string;
+};
+
 export const aiNativeDeliveryModel = {
   costItems: [
     { label: "01", title: "方向未定", description: "交互范式和信息层级还没有形成共同判断。" },
@@ -76,6 +85,7 @@ export const aiNativeDeliveryModel = {
     {
       id: "prototype",
       label: "ROUTE A · PROTOTYPE",
+      branch: "是 · 先做原型",
       title: "低成本比较交互方向",
       summary: "复刻真实界面与设计语言，在不触碰项目逻辑的环境中生成可运行方案，让最终效果在工程化之前被体验和拍板。",
       steps: [
@@ -89,15 +99,16 @@ export const aiNativeDeliveryModel = {
     {
       id: "project-harness",
       label: "ROUTE B · PROJECT HARNESS",
+      branch: "必经 · 无论是否走过原型",
       title: "在真实仓库中受约束执行",
-      summary: "当产品方向已经明确，Agent 读取项目规则、Design Contract 和任务 Skill，在真实组件与功能边界内实现并验证。",
+      summary: "当产品方向已经明确，难点从“选哪个方案”变成“不熟悉这块代码的人也不能改坏它”。Harness 的做法是：规则按目录深度自动叠加，任务按类型加载固定流程，产出再交给统一的检查。",
       steps: [
-        { label: "01", title: "CLAUDE / AGENTS" },
-        { label: "02", title: "Design Spec" },
-        { label: "03", title: "Skill / Agent / MCP" },
-        { label: "04", title: "受约束实现与验证" },
+        { label: "01", title: "分层项目规则" },
+        { label: "02", title: "Design Contract" },
+        { label: "03", title: "任务 Skill / Agent" },
+        { label: "04", title: "受约束实现与门禁" },
       ],
-      value: "让 AI Coding 理解项目上下文、复用既有组件，并避免视觉修改越过功能和数据边界。",
+      value: "让每个人拿到的都是当前目录该有的上下文和红线，而不是先读完整个仓库才敢动手。",
     },
   ] satisfies AiNativeTrack[],
   prototypeCases: [
@@ -118,11 +129,103 @@ export const aiNativeDeliveryModel = {
     },
   ],
   collaborationLayers: [
-    { label: "01", title: "项目规则", description: "CLAUDE.md / AGENTS.md 定义架构、目录与执行红线。" },
+    { label: "01", title: "分层项目规则", description: "CLAUDE.md / AGENTS.md 按目录逐层叠加，定义架构、边界与执行红线。" },
     { label: "02", title: "Design Contract", description: "Token、组件、密度、状态与 UI 安全边界。" },
-    { label: "03", title: "Skill / Agent", description: "按任务类型加载流程，并由明确角色推进。" },
-    { label: "04", title: "MCP Tool", description: "在授权边界内执行文件、画布与服务动作。" },
-    { label: "05", title: "Harness", description: "串联步骤、检查结果并处理执行失败。" },
+    { label: "03", title: "任务 Skill / Agent", description: "按任务类型加载固定流程，并由明确角色推进。" },
+    { label: "04", title: "MCP Tool", description: "在授权边界内执行文件与服务动作。" },
+    { label: "05", title: "门禁与验证", description: "类型、静态检查、测试与人工验收共同决定能否合入。" },
+  ],
+  ruleCascade: {
+    label: "LAYERED RULES",
+    title: "规则不是一份要背下来的大文档",
+    mechanism: "同一个仓库同时住着桌面端、共享能力包和云服务；没有人能记住全部规范。Harness 的解法是让规则跟着目录走：改到哪一层，就自动带上这一层以上的全部约束。",
+    inheritance: "下层只补充上层，不推翻上层；越深的规则越具体。",
+    layers: [
+      {
+        id: "repo",
+        depth: 0,
+        scope: "仓库根",
+        covers: "架构边界、依赖方向、通用命令与发布红线",
+        answers: "在这个仓库里什么绝对不能做",
+      },
+      {
+        id: "app",
+        depth: 1,
+        scope: "应用层",
+        covers: "运行时生命周期、跨模块依赖与构建约束",
+        answers: "这次改动会不会越过运行时边界",
+      },
+      {
+        id: "client",
+        depth: 2,
+        scope: "桌面客户端",
+        covers: "页面与模块组织、统一请求入口、配置与权限",
+        answers: "新代码该放在哪里、数据该从哪个入口取",
+      },
+      {
+        id: "package",
+        depth: 2,
+        scope: "共享能力包",
+        covers: "画布等共享包的内部模型、事件与测试要求",
+        answers: "改这里会影响哪些上层功能",
+      },
+      {
+        id: "service",
+        depth: 2,
+        scope: "云服务",
+        covers: "服务注册、接口生成与提交门禁",
+        answers: "接口变更要同步生成和验证什么",
+      },
+    ] satisfies AiNativeRuleLayer[],
+    effect: "这是“很多人和 Agent 能在同一个大仓库里并行 vibe coding”的前提：定位到要改的目录，就已经拿到该目录的正确上下文和红线，不依赖谁更熟悉这块历史代码。",
+  },
+  featureRun: {
+    label: "RUN 01 · FEATURE",
+    title: "一次功能改动如何穿过这五层",
+    steps: [
+      ["01", "需求进入"],
+      ["02", "加载任务流程"],
+      ["03", "叠加分层规则"],
+      ["04", "实现与自测"],
+      ["05", "质量检查"],
+      ["06", "人工验收与合入"],
+    ],
+    note: "顺序本身就是约束：规则和流程在写代码之前加载，检查在合入之前发生，人只在需要产品判断的节点介入。",
+  },
+  uiRouting: {
+    entry: {
+      label: "入口",
+      title: "先读 Design Contract",
+      note: "所有 UI 需求都先拿到 token、组件与安全边界。",
+    },
+    gate: {
+      label: "判断",
+      question: "布局或信息层级是否改变？",
+      bypass: "否：跳过原型，直接进入受约束执行。",
+    },
+    merge: {
+      label: "合流",
+      title: "回归用例与人工验收",
+      note: "走过原型的方向也回到同一套受影响用例，不因此跳过验证。",
+    },
+    correction: "责任边界：个人主导的是这条路由里“要不要先做原型”的判断标准与原型分支；受约束执行、门禁与回滚属于研发主导的项目级体系。",
+  },
+  contractEnforcement: [
+    {
+      label: "存在形式",
+      title: "写进项目规则与 UI 任务流程",
+      description: "视觉约束不是一份需要人记住的设计文档，而是每次 UI 改动都会被读到的固定输入。",
+    },
+    {
+      label: "加载时机",
+      title: "命中 UI 任务时自动带上",
+      description: "是否遵守不取决于个人当天有没有想起来，而取决于任务类型是否命中这条流程。",
+    },
+    {
+      label: "检查方式",
+      title: "越界改动在 diff 里可见",
+      description: "UI 任务默认只允许出现样式与布局层的改动；handler、state 与协议变更一旦出现，就是需要单独说明的越界项。",
+    },
   ],
   constraints: [
     {
@@ -164,33 +267,6 @@ export const aiNativeDeliveryModel = {
     { label: "QUALITY", title: "审美成为约束", description: "把视觉判断写成 Agent 能读取的合同，使真实组件、交互状态和产品边界保持一致。" },
   ],
 };
-
-export const capabilityGroups = [
-  {
-    title: "Agent Harness 产品设计",
-    project: "agent-harness",
-    description: "把自主执行过程组织成用户可理解、可控制、可恢复的工作体验。",
-    tags: ["Planning", "Tool Use", "Subagent", "Context Engineering", "Skills"],
-  },
-  {
-    title: "Agent 质量评测",
-    project: "session-eval",
-    description: "让 Benchmark 与真实 Session 共同进入可追溯、可复核的质量闭环。",
-    tags: ["Benchmark", "Session", "Trace", "Rubric", "Human Review"],
-  },
-  {
-    title: "多模态内容创作",
-    project: "multimodal-creation",
-    description: "把模型能力转译为可控、可编辑、可继续创作的用户路径。",
-    tags: ["Video Gen", "Image Gen", "Storyboarding", "AIGC", "Asset Workflow"],
-  },
-  {
-    title: "AI-Native 产品迭代",
-    project: "ai-native-delivery",
-    description: "先判断不确定性，再用原型与项目级约束降低对齐和返工成本。",
-    tags: ["Prototype", "Design Contract", "Rules + Skills", "Vibe Coding"],
-  },
-];
 
 export const projects: Project[] = [
   {
@@ -619,7 +695,7 @@ export const projects: Project[] = [
     ],
     facts: [
       { value: "先判断不确定性", label: "产品经理的起点" },
-      { value: "HTML 原型 / 项目级 Harness", label: "两条并行提效路径" },
+      { value: "HTML 原型 / 项目级 Harness", label: "同一条 UI 路由的两个环节" },
       { value: "Design Contract", label: "AI Coding 质量约束" },
     ],
     statusSummary: [
@@ -632,8 +708,8 @@ export const projects: Project[] = [
     evidenceGroups: [
       {
         id: "uncertainty-routing",
-        title: "两条并行提效路径",
-        purpose: "解释产品经理如何先判断不确定性，再选择原型比较或项目级执行。",
+        title: "UI 改动的真实路由",
+        purpose: "解释产品经理如何先判断不确定性，再决定要不要先做原型，以及两条分支如何回到同一套验收。",
         status: "已验证",
       },
       {
@@ -673,8 +749,8 @@ export const projects: Project[] = [
       {
         title: "02｜先判断不确定性，再选择协作路径",
         body: [
-          "HTML 原型和项目级 Harness 不是前后相接的固定流水线，而是面向不同任务状态的两条并行路径。它们共享产品目标、真实组件、仓库上下文和视觉约束，但解决的问题不同。",
-          "方向未定时先比较最终体验；方向明确后再让 Agent 在真实仓库和功能边界内执行。",
+          "所有 UI 改动都先读同一份 Design Contract，再回答一个问题：布局或信息层级是否改变。答案决定要不要先做原型，而不是由个人偏好决定。",
+          "原型不是与项目级 Harness 并列的另一套体系，而是这条路由里的条件分支；无论是否走过原型，最终都要回到真实仓库的约束和同一套验收。",
         ],
       },
       {
@@ -733,7 +809,7 @@ export const experiences = [
 ];
 
 export const representativeProject = {
-  label: "代表项目",
+  label: "2024.12",
   title: "NeurIPS 2024｜Creative AI Track",
   summary:
     "RECITYGEN 集成 Diffusion 与 Segment Anything Model，以自然语言和可视化交互支持方案生成与编辑；于 2024 年 12 月温哥华 Creative AI Session 5、6 进行演讲。",

@@ -10,11 +10,15 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const routes = [
   "/",
+  "/about",
   "/resume",
   "/projects/agent-harness",
   "/projects/session-eval",
   "/projects/multimodal-creation",
   "/projects/ai-native-delivery",
+  "/more-work/deepseek-harness-session-eval",
+  "/research/deepseek-harness-session-eval",
+  "/research/dsh-plugin-hub",
 ];
 
 const require = createRequire(import.meta.url);

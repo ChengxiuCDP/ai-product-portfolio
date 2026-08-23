@@ -1,7 +1,7 @@
 # 项目网站主线 Brief
 
 > 状态：当前开发规范
-> 范围：四个项目详情页、证据交互与全站项目页验收
+> 范围：四个项目详情页、More Work 项目容器、次级个人 Research、证据交互与全站项目页验收
 > 事实基线：`content/尹承修_新版简历.md` 的工作经历；本 Brief 只定义项目页如何展开这些事实
 
 ## 1. 网站目标
@@ -30,6 +30,14 @@ Hero → 项目事实 → 30 秒摘要 → 问题与判断 → 方案/工作流 
 
 截图交互统一遵守 [`EVIDENCE-INTERACTION-CONTRACT.md`](./EVIDENCE-INTERACTION-CONTRACT.md)。
 
+### 2.1 More Work 与次级个人 Research
+
+个人项目与 Research 不进入四个简历项目的统一页面模型。首页在重点项目之后使用 `MORE WORK / 03｜个人项目与研究` 目录，只显示项目身份、类别、简短摘要和唯一入口；不得在首页重复项目首屏、完整结论或子内容入口。四个项目的能力地图、项目卡、顺序和 Next Case 循环保持不变。
+
+DeepSeek Harness 真实 Session 评测按 [`DSH-TRACE-RESEARCH-NARRATIVE.md`](./DSH-TRACE-RESEARCH-NARRATIVE.md) 实施。首页目录进入 `/more-work/deepseek-harness-session-eval`；该项目容器在标题后直接承载 C8 静态 Viewer（同源嵌入 `public/more-work/deepseek-harness-session-eval/viewer/` 的冻结构建产物，默认进入 C8 列表），下方使用同宽项目卡链接真实 Session Research，Research 页只保留完整分析。容器不重复展示来源项目卡、内容章节标题或 Viewer 说明头；它与 Session-Eval 的关系由工作台本身及 Session-Eval 工作台章节现有的反向项目卡建立。作品集只保存已验收的脱敏静态 Viewer 构建产物，不复制 Session-Eval 工作台、不运行快照生成器、不连接评测后端。
+
+`dsh-plugin hub`（个人开源项目）作为目录区第二张卡，位于 Research 入口卡之下，入口为站内叙事页 `/research/dsh-plugin-hub`（复用 Research 页面架构：hero、事实条、五章、图表、证据卡、评分卡）。叙事页按 问题 → 判断取舍 → 方案 → 证据 → 验证/结果 五章实施，角色边界（个人主导 · AI 协作开发 · 公开数据）压缩进 hero 元信息行，不设独立章节；事实与口径基线为 `content/DSH-PLUGIN-HUB-NARRATIVE.md`（数量标注采集日期；awesome 列表表述为社区维护、非官方渠道）。叙事页的「线上产品」跳转卡外链生产站点 `https://dsh-plugin-hub-3t7.pages.dev`（新窗口打开），是目录区对外的唯一出口。该页不进入 `projects` 数据、能力地图或 Next Case 循环，也不在作品集内复制站点内容与结论；站点地址变更（如绑定自定义域名）时须同步更新本规范、叙事页与测试断言。
+
 ## 3. 四个项目的当前主线
 
 以下主线必须能回到简历工作经历中的对应模块；页面展开只能增加证据，不得改变事实边界。
@@ -48,7 +56,9 @@ Hero → 项目事实 → 30 秒摘要 → 问题与判断 → 方案/工作流 
 
 ### AI-Native 产品交付
 
-页面只证明一个主结论：产品经理如何先判断需求的不确定性，再用 AI Coding、可执行视觉约束和原型方法降低团队对齐与返工成本。HTML 原型与项目级 Harness 是两条并行提效路径，不强行写成固定先后流程：方向未定时，用真实组件约束下的高保真 HTML 原型快速比较交互方向并一键部署内网；方向明确后，用项目规则、Design Contract、Skill、Agent 与 MCP 约束真实实现。本人主导 `replicate-ui-prototype`，与设计、研发共同沉淀可执行视觉约束，并参与研发主导的项目级 AI 协作体系建设。
+页面只证明一个主结论：产品经理如何先判断需求的不确定性，再用 AI Coding、可执行视觉约束和原型方法降低团队对齐与返工成本。HTML 原型与项目级 Harness 是同一条 UI 路由中的两个环节，不是两套并列体系：方向未定时，用真实组件约束下的高保真 HTML 原型快速比较交互方向并一键部署内网；无论是否走过原型，最终都要用项目规则、Design Contract、Skill、Agent 与 MCP 约束真实实现，并回到同一套回归与人工验收。本人主导 `replicate-ui-prototype`，与设计、研发共同沉淀可执行视觉约束，并参与研发主导的项目级 AI 协作体系建设。
+
+项目级 Harness 必须讲清机制，不能停在名词罗列，页面固定回答三件事：① 规则按目录深度逐层叠加，改到哪一层就自动继承那一层以上的全部约束，下层只补充不推翻上层——这是很多人和 Agent 能在同一个大仓库并行工作的前提；② 一次功能改动依次穿过规则、合同、流程、工具与门禁五层，规则先于实现加载、检查先于合入发生；③ Design Contract 的执行方式必须写明（写进项目规则与 UI 任务流程、命中 UI 任务时自动加载、越界改动在 diff 中可见），不允许只声称“可执行、可检查”而不给出执行路径。UI 改动的真实路由是「先读 Design Contract → 判断布局或信息层级是否改变 → 是则先做原型比较、否则跳过原型 → 两条分支都进入受约束执行并回到同一套回归与验收」；因此原型是这条路由中的条件分支，不是与项目级 Harness 并列的另一套体系。该路由与两条路线必须由同一个组件承载，02 不得出现第二张同权重的流程图。开发 Harness（改代码）与产品运行时 Harness（用户创作、画布与资产）不得混写，画布类动作属于后者。
 
 页面以团队提效为主结论；对 AI Coding 的系统理解与审美能力通过两类证据证明：一类是可运行、可比较的真实原型，另一类是 semantic token、组件复用、视觉层级和 UI 安全边界等可执行 Design Contract。Review、MR Gate 与回滚只作为研发主导体系的事实边界保留，不作为个人重点成果展开。页面不讨论“无人参与的全自动发布”。
 
@@ -59,7 +69,7 @@ Hero → 项目事实 → 30 秒摘要 → 问题与判断 → 方案/工作流 
 - Agent Eval：Benchmark、线上完整 Session、11 个信号、约 500 条待评队列、5 个维度、19 条 Check、Judge、人审校准和 Benchmark 回流；
 - Agent Harness：Agent-first 创作闭环、任务状态、过程反馈、失败恢复、画布上下文回流，以及联合建设边界；
 - 多模态创作：20+ 生成式模型 API、超分、补帧、重绘涂抹、智能分镜，以及模型能力到连续创作任务的产品化；
-- AI-Native：工程可读 PRD、两条并行提效路径、项目级 AI 协作体系、共同沉淀的可执行视觉约束，以及个人主导 `replicate-ui-prototype`；Review/MR Gate/回滚只保留为参与边界；
+- AI-Native：工程可读 PRD、UI 改动路由中的两个环节、项目级 AI 协作体系（分层规则、任务流程、门禁）、共同沉淀的可执行视觉约束，以及个人主导 `replicate-ui-prototype`；Review/MR Gate/回滚只保留为参与边界；
 - 海螺 AI：AIGC 基础体验与多模态模型落地、App 商业化体系重构，不能被错误归入 MiniMax Hub。
 
 ### 两个项目的叙事分工

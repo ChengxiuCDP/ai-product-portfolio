@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Project } from "./content";
 
 export function SiteHeader({ compact = false }: { compact?: boolean }) {
   return (
@@ -34,28 +33,4 @@ export function SiteFooter() {
 
 export function Tag({ children }: { children: ReactNode }) {
   return <span className="tag">{children}</span>;
-}
-
-export function ProjectCard({ project }: { project: Project }) {
-  return (
-    <Link className="project-card" href={`/projects/${project.slug}`}>
-      <div className="project-card__meta">
-        <span>{project.index}</span>
-        {project.period && <span>{project.period}</span>}
-      </div>
-      <div>
-        <p className="eyebrow">{project.title}</p>
-        <h3>{project.subtitle}</h3>
-      </div>
-      <p>{project.summary}</p>
-      <div className="tag-list">
-        {project.capabilities.slice(0, 4).map((capability) => (
-          <Tag key={capability}>{capability}</Tag>
-        ))}
-      </div>
-      <span className="project-card__arrow" aria-hidden="true">
-        ↗
-      </span>
-    </Link>
-  );
 }

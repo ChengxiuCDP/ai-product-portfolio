@@ -1,0 +1,1 @@
+{"evidence_message_reference_count":48,"index_detail_ids_match":true,"passed":true,"safety_scan":{"passed":true,"raw_matches_in_report":0,"redaction_counts":{"environment":36,"internal_url":4,"path":1301,"private_identifier":2,"secret":11}},"schema_version":"dsh-session-eval-public-v1","session_count":50}

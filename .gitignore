@@ -45,3 +45,6 @@ next-env.d.ts
 /tmp/
 /output/
 .vscode/
+
+# typescript incremental build artifact
+tsconfig.tsbuildinfo

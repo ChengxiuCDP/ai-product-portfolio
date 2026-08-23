@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  capabilityGroups,
   experiences,
   projects,
   representativeProject,
 } from "./content";
-import { ProjectCard, SiteFooter, SiteHeader, Tag } from "./components";
+import { SiteFooter, SiteHeader } from "./components";
+import { HomeCapabilityScene } from "./home-capability-scene";
+import { MoreWorkHomeSection } from "./more-work/more-work-section";
 
 export const metadata: Metadata = {
   title: "AI 产品经理",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main>
+    <main className="home-theme--midnight">
       <div className="page-shell">
         <SiteHeader />
 
@@ -26,17 +27,17 @@ export default function Home() {
             AI PRODUCT MANAGER · AGENT × PRODUCT × DESIGN · 2026
           </div>
           <h1 id="hero-title">
-            Agent 产品体验
+            你好👋我是尹承修，
             <br />
-            <em>与真实任务闭环</em>
+            <em>我专注于 Agent 产品体验与真实任务的评测闭环</em>
           </h1>
           <div className="hero__bottom">
             <div className="hero__intro">
               <p>
-                具备商业判断、用户体验与 AI 技术理解的 AI 产品经理：能从真实场景和业务目标中定义问题，把复杂模型能力、任务流程与交互系统组织成清晰、可控的用户体验；既重视 UI/UX 细节与信息架构，也用数据分析、实验和行为信号持续验证判断，推动产品从可用走向可增长。
+                我长期解决两类 Agent 问题：把模型、工具与执行过程组织成可理解、可介入、可恢复的任务体验；把真实任务、用户反馈与 Agent Trace 转化为可追溯的评测信号，回到产品决策。前者落在 Agent Harness 与多模态创作，后者落在 Session-Eval 与 AI-Native 交付。
               </p>
               <p>
-                理解模型能力、Harness 与大部分编程语言；与算法、研发共同定义方案和验收标准，通过 vibe coding 快速构建原型、验证需求并打磨交互；再结合真实 Agent Trace、线上数据与用户反馈，定位任务中的异常、失败和机会，持续优化产品体验与质量。
+                理解模型能力、Harness 与大部分编程语言；发现问题后会直接进入开发环境，借助 AI Coding 复现问题、构建原型并验证方案，再与算法、研发共同定义验收标准；结合真实 Agent Trace、线上数据与用户反馈，持续定位任务中的异常、失败和机会。
               </p>
             </div>
             <div className="hero__actions">
@@ -55,79 +56,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="capability-section" id="map" aria-labelledby="map-title">
-          <div className="section-heading">
-            <p className="eyebrow">CAPABILITY MAP / 01</p>
-            <h2 id="map-title">能力地图</h2>
-            <p>
-              四个方向覆盖 Agent 体验、质量评测、多模态创作与 AI-Native 产品迭代。
-            </p>
-          </div>
+        <HomeCapabilityScene projects={projects} />
 
-          <div className="capability-map">
-            <div className="map-orbit map-orbit--outer" aria-hidden="true" />
-            <div className="map-orbit map-orbit--inner" aria-hidden="true" />
-            <div className="map-center">
-              <span>AI 产品经理</span>
-              <strong>产品体验</strong>
-              <small>体验 · 评测 · 创作 · 交付</small>
-            </div>
-            {capabilityGroups.map((group, index) => (
-              <Link
-                className={`map-node map-node--${index + 1}`}
-                href={`/projects/${group.project}`}
-                key={group.title}
-              >
-                <span>0{index + 1}</span>
-                <strong>{group.title}</strong>
-                <small>{group.description}</small>
-              </Link>
-            ))}
-          </div>
-
-          <div className="capability-mobile">
-            {capabilityGroups.map((group, index) => (
-              <Link href={`/projects/${group.project}`} key={group.title}>
-                <span>0{index + 1}</span>
-                <div>
-                  <strong>{group.title}</strong>
-                  <p>{group.description}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          <div className="capability-ledger">
-            {capabilityGroups.map((group) => (
-              <div key={group.title}>
-                <h3>{group.title}</h3>
-                <div className="tag-list">
-                  {group.tags.map((tag) => (
-                    <Tag key={tag}>{tag}</Tag>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="work-section" id="work" aria-labelledby="work-title">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">SELECTED WORK / 02</p>
-              <h2 id="work-title">重点项目</h2>
-            </div>
-          </div>
-          <div className="project-grid">
-            {projects.map((project) => (
-              <ProjectCard project={project} key={project.slug} />
-            ))}
-          </div>
-        </section>
+        <MoreWorkHomeSection />
 
         <section className="experience-section" aria-labelledby="experience-title">
           <div className="section-heading">
-            <p className="eyebrow">EXPERIENCE / 03</p>
+            <p className="eyebrow">EXPERIENCE / 04</p>
             <h2 id="experience-title">经历</h2>
           </div>
           <div className="experience-list">
@@ -154,9 +89,14 @@ export default function Home() {
             </article>
           </div>
           <div className="experience-actions">
-            <Link className="text-link" href="/resume">
-              查看完整经历与教育背景 →
-            </Link>
+            <div className="experience-actions__links">
+              <Link className="text-link" href="/resume">
+                查看完整经历与教育背景 →
+              </Link>
+              <Link className="text-link" href="/about">
+                了解我的路径 →
+              </Link>
+            </div>
             <a
               className="button button--primary"
               href="https://www.figma.com/proto/SuxBO6F056ax07JE0WUtT3/%E5%B0%B9%E6%89%BF%E4%BF%AE%EF%BC%9A%E5%9C%A8%E7%BA%BF%E7%AE%80%E5%8E%86?node-id=21-8519&t=0jUPaEPiNVNYMCrV-1"
